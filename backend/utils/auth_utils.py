@@ -1,7 +1,7 @@
 """
 Authentication utilities
 """
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError, jwt
 from datetime import datetime, timedelta
@@ -59,3 +59,26 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
     except Exception as e:
         logger.error("Error fetching user data: %s", e)
         raise credentials_exception
+
+
+async def require_user_scope(request: Request, current_user: User = Depends(get_current_user)) -> User:
+    """Require a logged-in user and block access to other users' data.
+
+    Any ``user_id`` given in the path, the query string or a top-level JSON
+    body field must match the authenticated user. Routes that use the service
+    role client (which bypasses RLS) depend on this for isolation.
+    """
+    candidates = [request.path_params.get("user_id"), request.query_params.get("user_id")]
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and \
+            request.headers.get("content-type", "").startswith("application/json"):
+        try:
+            body = await request.json()
+        except Exception:
+            body = None
+        if isinstance(body, dict):
+            candidates.append(body.get("user_id"))
+
+    for user_id in candidates:
+        if user_id is not None and str(user_id) != str(current_user.id):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+    return current_user

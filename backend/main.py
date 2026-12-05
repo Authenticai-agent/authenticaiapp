@@ -3,7 +3,7 @@ Ultra-Lean Authenticai Backend for $14.99/month SaaS
 Clean, consolidated endpoints without duplicates
 """
 
-from fastapi import FastAPI, Query, Body, Request
+from fastapi import FastAPI, Query, Body, Request, Depends, HTTPException
 from admin_endpoints import create_admin_endpoints
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -16,11 +16,17 @@ from datetime import datetime, timedelta
 from dotenv import load_dotenv
 from typing import Dict, Any, List
 import httpx
-from utils.env_loader import load_database_url
-from services.profile_service import update_profile as profile_update_service
+from utils.auth_utils import get_current_user as require_user, require_user_scope
+from models.schemas import User
 
 
 logger = logging.getLogger(__name__)
+
+
+def _require_same_user(user_id: str, current_user: User) -> None:
+    """Reject requests for another user's data."""
+    if str(current_user.id) != str(user_id):
+        raise HTTPException(status_code=403, detail="Forbidden")
 
 load_dotenv()
 
@@ -120,14 +126,14 @@ app.include_router(smart_home_router, prefix="/api/v1/smart-home", tags=["smart-
 app.include_router(forecast_router, prefix="/api/v1", tags=["forecast"])
 app.include_router(stripe_router, prefix="/api/v1/stripe", tags=["stripe"])
 app.include_router(monitoring_router, prefix="/api/v1/monitoring", tags=["monitoring"])
-app.include_router(wellness_router, prefix="/api/v1/wellness", tags=["wellness"])
+app.include_router(wellness_router, prefix="/api/v1/wellness", tags=["wellness"], dependencies=[Depends(require_user_scope)])
 app.include_router(admin_router, prefix="/api/v1/admin", tags=["admin"])
 app.include_router(inspirations_router, prefix="/api/v1/inspirations", tags=["inspirations"])
 app.include_router(affirmations_router, prefix="/api/v1/affirmations", tags=["affirmations"])
 app.include_router(challenges_router, prefix="/api/v1/challenges", tags=["challenges"])
-app.include_router(wellness_reports_router, prefix="/api/v1/wellness-reports", tags=["wellness-reports"])
+app.include_router(wellness_reports_router, prefix="/api/v1/wellness-reports", tags=["wellness-reports"], dependencies=[Depends(require_user_scope)])
 app.include_router(contact_router, prefix="/api/v1/contact", tags=["contact"])
-app.include_router(pollution_defense_router, prefix="/api/v1/pollution-defense", tags=["pollution-defense"])
+app.include_router(pollution_defense_router, prefix="/api/v1/pollution-defense", tags=["pollution-defense"], dependencies=[Depends(require_user_scope)])
 app.include_router(calendar_router, prefix="/api/v1/calendar", tags=["calendar"])
 app.include_router(locations_router, prefix="/api/v1", tags=["locations"])
 app.include_router(history_router, prefix="/api/v1", tags=["history"])
@@ -931,13 +937,13 @@ def generate_dynamic_user_profile(lat: float, lon: float) -> Dict[str, Any]:
 # Users receive incredible value without any manual interaction
 
 @app.post("/api/v1/automation/register-user")
-async def register_user_for_automation(user_data: Dict[str, Any]):
+async def register_user_for_automation(user_data: Dict[str, Any], current_user: User = Depends(require_user)):
     """Register user for automated intelligence - zero manual effort required"""
     try:
         from services.automation_engine import automation_engine, UserProfile
         
         user_profile = UserProfile(
-            user_id=user_data.get('user_id', 'user_123'),
+            user_id=str(current_user.id),
             location={
                 "lat": user_data.get('lat', 40.7128),
                 "lon": user_data.get('lon', -74.0060)
@@ -972,8 +978,9 @@ async def register_user_for_automation(user_data: Dict[str, Any]):
         return {"error": f"Failed to enable automation: {str(e)}"}
 
 @app.get("/api/v1/automation/user-activity/{user_id}")
-async def get_user_automation_activity(user_id: str, days: int = Query(7, description="Number of days to retrieve")):
+async def get_user_automation_activity(user_id: str, days: int = Query(7, description="Number of days to retrieve"), current_user: User = Depends(require_user)):
     """Get automated activity summary for user - shows incredible value delivered"""
+    _require_same_user(user_id, current_user)
     try:
         from services.automation_engine import automation_engine
         from datetime import datetime, timedelta
@@ -1237,8 +1244,9 @@ async def detect_location_automatic(
         return {"error": f"Location detection failed: {str(e)}"}
 
 @app.get("/api/v1/location/travel-summary/{user_id}")
-async def get_travel_summary(user_id: str, days: int = Query(7, description="Days to analyze")):
+async def get_travel_summary(user_id: str, days: int = Query(7, description="Days to analyze"), current_user: User = Depends(require_user)):
     """Get comprehensive travel summary for user's location history"""
+    _require_same_user(user_id, current_user)
     try:
         from services.location_intelligence import location_intelligence
         
@@ -1354,8 +1362,9 @@ async def trigger_location_environmental_update(location_data: Dict[str, Any]):
 create_admin_endpoints(app)
 
 @app.get("/api/v1/history/predictions/{user_id}")
-async def get_user_prediction_history(user_id: str, days: int = Query(3, description="Days of history to retrieve")):
+async def get_user_prediction_history(user_id: str, days: int = Query(3, description="Days of history to retrieve"), current_user: User = Depends(require_user)):
     """Get user's prediction history for review"""
+    _require_same_user(user_id, current_user)
     try:
         from services.history_storage import history_storage
         
@@ -1373,8 +1382,9 @@ async def get_user_prediction_history(user_id: str, days: int = Query(3, descrip
         return {"error": f"Failed to get prediction history: {str(e)}"}
 
 @app.get("/api/v1/history/recommendations/{user_id}")
-async def get_user_recommendation_history(user_id: str, days: int = Query(3, description="Days of history to retrieve")):
+async def get_user_recommendation_history(user_id: str, days: int = Query(3, description="Days of history to retrieve"), current_user: User = Depends(require_user)):
     """Get user's recommendation history for review"""
+    _require_same_user(user_id, current_user)
     try:
         from services.history_storage import history_storage
         
@@ -1392,8 +1402,9 @@ async def get_user_recommendation_history(user_id: str, days: int = Query(3, des
         return {"error": f"Failed to get recommendation history: {str(e)}"}
 
 @app.get("/api/v1/history/summary/{user_id}")
-async def get_user_history_summary(user_id: str):
+async def get_user_history_summary(user_id: str, current_user: User = Depends(require_user)):
     """Get comprehensive 3-day history summary"""
+    _require_same_user(user_id, current_user)
     try:
         from services.history_storage import history_storage
         
@@ -1403,224 +1414,6 @@ async def get_user_history_summary(user_id: str):
         
     except Exception as e:
         return {"error": f"Failed to get history summary: {str(e)}"}
-
-# 🔐 AUTHENTICATION ENDPOINTS
-# Essential user registration and login
-
-@app.post("/api/v1/auth/register")
-async def register_user(user_data: Dict[str, Any] = Body(...)):
-    """Register a new user in Supabase database"""
-    try:
-        import uuid
-        import bcrypt
-        
-        # Extract user data
-        email = user_data.get('email')
-        password = user_data.get('password', '')
-        first_name = user_data.get('first_name', '')
-        last_name = user_data.get('last_name', '')
-        full_name = f"{first_name} {last_name}".strip()
-        
-        if not email:
-            return {"error": "Email is required"}
-        
-        # Force read DATABASE_URL from .env file directly
-        DATABASE_URL = None
-        try:
-            with open('.env', 'r') as f:
-                for line in f:
-                    if line.startswith('DATABASE_URL='):
-                        DATABASE_URL = line.split('=', 1)[1].strip()
-                        break
-        except:
-            DATABASE_URL = os.getenv("DATABASE_URL")
-        
-        if DATABASE_URL and "supabase" in DATABASE_URL:
-            # Real Supabase connection
-            import psycopg2
-            conn = psycopg2.connect(DATABASE_URL)
-            cursor = conn.cursor()
-            
-            # Check if user already exists
-            cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
-            if cursor.fetchone():
-                return {"error": "User with this email already exists"}
-            
-            # Generate user ID and hash password
-            user_id = str(uuid.uuid4())
-            # Truncate password to 72 bytes for bcrypt compatibility
-            password_bytes = password.encode('utf-8')[:72]
-            password_truncated = password_bytes.decode('utf-8', errors='ignore')
-            hashed_password = bcrypt.hashpw(password_truncated.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-            
-            # Insert user into database
-            cursor.execute("""
-                INSERT INTO users (id, email, hashed_password, full_name, created_at)
-                VALUES (%s, %s, %s, %s, %s)
-            """, (user_id, email, hashed_password, full_name, datetime.utcnow()))
-            
-            conn.commit()
-            cursor.close()
-            conn.close()
-            
-            # Register user for background intelligence monitoring
-            # from services.background_intelligence import background_intelligence
-            # await background_intelligence.register_user_for_monitoring({
-            #     'user_id': user_id,
-            #     'location': {'lat': 40.7128, 'lon': -74.0060},
-            #     'timezone': 'UTC'
-            # })
-            
-            return {
-                "status": "success",
-                "message": "User registered successfully in Supabase",
-                "user_id": user_id,
-                "email": email,
-                "full_name": full_name,
-                "auth_token": f"auth_{datetime.utcnow().timestamp()}",
-                "background_intelligence_enabled": True,
-                "database": "supabase"
-            }
-        else:
-            # Demo mode since no Supabase connection configured
-            user_id = f"demo_{datetime.utcnow().timestamp()}"
-            
-            # Register user for background intelligence monitoring anyway
-            # from services.background_intelligence import background_intelligence
-            # await background_intelligence.register_user_for_monitoring({
-            #     'user_id': user_id,
-            #     'location': {'lat': 40.7128, 'lon': -74.0060},
-            #     'timezone': 'UTC'
-            # })
-            
-            return {
-                "status": "success",
-                "message": "User registered successfully (demo mode)",
-                "user_id": user_id,
-                "connection_status": "SUPABASE_DATABASE: demo",
-                "email": email,
-                "connection_status": "SUPABASE_DATABASE: demo",
-                "full_name": full_name,
-                "subscription": "free",
-                "auth_token": f"demo_{datetime.utcnow().timestamp()}",
-                "background_intelligence_enabled": True,
-                "note": "Configure SUPABASE_URL environment variable to enable real database storage"
-            }
-        
-    except Exception as e:
-        return {"error": f"Registration failed: {str(e)}"}
-
-@app.post("/api/v1/auth/login")
-async def login_user(user_data: Dict[str, Any]):
-    """Login a user with database verification"""
-    try:
-        import psycopg2
-        import bcrypt
-        
-        # Database connection
-        DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:password@localhost:5432/authenticai")
-        conn = psycopg2.connect(DATABASE_URL)
-        cursor = conn.cursor()
-        
-        email = user_data.get('email')
-        password = user_data.get('password', '')
-        
-        if not email:
-            return {"error": "Email is required"}
-        
-        # Get user from database
-        cursor.execute("SELECT id, email, hashed_password, full_name, subscription FROM users WHERE email = %s", (email,))
-        user = cursor.fetchone()
-        
-        cursor.close()
-        conn.close()
-        
-        if not user:
-            return {"error": "Invalid email or password"}
-        
-        user_id, db_email, hashed_password, full_name, subscription = user
-        
-        # Verify password (truncate to 72 bytes for bcrypt compatibility)
-        password_bytes = password.encode('utf-8')[:72]
-        password_truncated = password_bytes.decode('utf-8', errors='ignore')
-        if not bcrypt.checkpw(password_truncated.encode('utf-8'), hashed_password.encode('utf-8')):
-            return {"error": "Invalid email or password"}
-        
-        return {
-            "status": "success",
-            "message": "User logged in successfully",
-            "user_id": user_id,
-            "email": db_email,
-            "full_name": full_name,
-            "subscription": subscription,
-            "auth_token": f"auth_{datetime.utcnow().timestamp()}",
-            "background_intelligence_active": True
-        }
-        
-    except Exception as e:
-        return {"error": f"Login failed: {str(e)}"}
-
-@app.get("/api/v1/auth/me")
-async def get_current_user():
-    """Get current user info (connect to Supabase database)"""
-    try:
-        import psycopg2
-        
-        # Force read DATABASE_URL from .env file directly
-        DATABASE_URL = None
-        try:
-            with open('.env', 'r') as f:
-                for line in f:
-                    if line.startswith('DATABASE_URL='):
-                        DATABASE_URL = line.split('=', 1)[1].strip()
-                        break
-        except:
-            DATABASE_URL = os.getenv("DATABASE_URL")
-        
-        if DATABASE_URL and "supabase" in DATABASE_URL:
-            # Real Supabase connection - get latest user
-            conn = psycopg2.connect(DATABASE_URL)
-            cursor = conn.cursor()
-            
-            cursor.execute("SELECT id, email, full_name, created_at FROM users ORDER BY created_at DESC LIMIT 1")
-            user = cursor.fetchone()
-            
-            cursor.close()
-            conn.close()
-            
-            if user:
-                user_id, email, full_name, created_at = user
-                return {
-                    "status": "success",
-                    "user": {
-                        "id": user_id,
-                        "email": email,
-                        "first_name": full_name.split(' ')[0] if full_name else "User",
-                        "last_name": full_name.split(' ')[1] if full_name and ' ' in full_name else "Name",
-                        "is_authenticated": True,
-                        "background_intelligence_enabled": True,
-                        "registration_date": created_at.isoformat() if created_at else datetime.utcnow().isoformat()
-                    },
-                    "auth_status": "authenticated"
-                }
-        
-        # Fallback for demo mode or no recent user
-        return {
-            "status": "success",
-            "user": {
-                "id": "demo_user_001",
-                "email": "demo@authenticai.com",
-                "first_name": "Demo",
-                "last_name": "User",
-                "is_authenticated": True,
-                "background_intelligence_enabled": True,
-                "registration_date": datetime.utcnow().isoformat()
-            },
-            "auth_status": "authenticated"
-        }
-        
-    except Exception as e:
-        return {"error": f"Failed to get user info: {str(e)}"}
 
 @app.get("/api/v1/auth/logout")
 async def logout_user():
@@ -1635,127 +1428,17 @@ async def logout_user():
     except Exception as e:
         return {"error": f"Logout failed: {str(e)}"}
 
-@app.put("/api/v1/users/profile-update")
-async def update_user_profile(profile_data: Dict[str, Any]):
-    """Update user profile information (modular path)."""
-    import logging as log
-    auth_logger = log.getLogger("authenticai")
-    
-    try:
-        auth_logger.info("🔵 /profile-update endpoint called")
-        auth_logger.info(f"🔵 Profile data keys: {list(profile_data.keys())}")
-        if 'avatar' in profile_data:
-            avatar_preview = profile_data['avatar'][:50] if profile_data['avatar'] else "None"
-            auth_logger.info(f"🔵 Avatar in request: {avatar_preview}...")
-        else:
-            auth_logger.info("🔵 NO avatar key in profile_data")
-        
-        db_url = load_database_url()
-        auth_logger.info(f"🔵 Database URL loaded: {db_url[:50] if db_url else 'None'}...")
-        
-        if db_url and "supabase" in db_url:
-            auth_logger.info("🔵 Using Supabase - Calling profile_update_service")
-            result = profile_update_service(profile_data)
-            auth_logger.info(f"🔵 Service returned: {result.get('status')}")
-            return result
-        
-        auth_logger.info("🔵 No Supabase URL - using demo mode")
-        return {
-            "status": "success",
-            "message": "Profile updated successfully (demo mode)",
-            "user_id": "demo_user_001",
-            "profile_data": profile_data,
-            "background_intelligence_enabled": True,
-            "database": "demo"
-        }
-    except Exception as e:
-        return {"error": f"Failed to update profile: {str(e)}"}
-
-@app.get("/api/v1/test-database-connection")
-async def test_database_connection():
-    """Test Supabase database connection"""
-    try:
-        import psycopg2
-        
-        # Force read DATABASE_URL from .env file directly
-        DATABASE_URL = None
-        try:
-            with open('.env', 'r') as f:
-                for line in f:
-                    if line.startswith('DATABASE_URL='):
-                        DATABASE_URL = line.split('=', 1)[1].strip()
-                        break
-        except:
-            DATABASE_URL = os.getenv("DATABASE_URL")
-        
-        if not DATABASE_URL:
-            return {
-                "status": "demo_mode",
-                "message": "No DATABASE_URL configured - running in demo mode",
-                "connection_status": "missing_configuration"
-            }
-        
-        if "supabase" not in DATABASE_URL:
-            return {
-                "status": "demo_mode", 
-                "message": "DATABASE_URL doesn't contain 'supabase' - using demo mode",
-                "connection_status": "invalid_format"
-            }
-        
-        # Test connection
-        conn = psycopg2.connect(DATABASE_URL)
-        cursor = conn.cursor()
-        
-        # Test query
-        cursor.execute("SELECT NOW()")
-        timestamp = cursor.fetchone()[0]
-        
-        # Check if users table exists
-        cursor.execute("""
-            SELECT COUNT(*) 
-            FROM information_schema.tables 
-            WHERE table_name = 'users' AND table_schema = 'public'
-        """)
-        users_table_exists = cursor.fetchone()[0] > 0
-        
-        # Count users
-        user_count = 0
-        if users_table_exists:
-            cursor.execute("SELECT COUNT(*) FROM users")
-            user_count = cursor.fetchone()[0]
-        
-        cursor.close()
-        conn.close()
-        
-        return {
-            "status": "connected",
-            "message": "Database connection successful",
-            "connection_status": "supabase_active", 
-            "database_timestamp": timestamp.isoformat(),
-            "users_table_exists": users_table_exists,
-            "current_user_count": user_count,
-            "database_url_format": "✅ Correct PostgreSQL format"
-        }
-        
-    except Exception as e:
-        return {
-            "status": "connection_failed",
-            "message": f"Database connection failed: {str(e)}",
-            "connection_status": "error",
-            "database_url_format": "❌ Check DATABASE_URL format"
-        }
-
 # 🧠 CONTINUOUS BACKGROUND INTELLIGENCE
 # Automatically generates intelligence for users 24/7, even when they're not active
 
 @app.post("/api/v1/background/register-user")
-async def register_user_for_continuous_monitoring(user_data: Dict[str, Any]):
+async def register_user_for_continuous_monitoring(user_data: Dict[str, Any], current_user: User = Depends(require_user)):
     """Register user for 24/7 background intelligence monitoring"""
     try:
         from services.background_intelligence import background_intelligence
         
         user_profile = {
-            'user_id': user_data.get('user_id', f'user_{datetime.utcnow().timestamp()}'),
+            'user_id': str(current_user.id),
             'location': {
                 "lat": user_data.get('lat', 40.7128),
                 "lon": user_data.get('lon', -74.0060)
@@ -1788,8 +1471,9 @@ async def register_user_for_continuous_monitoring(user_data: Dict[str, Any]):
         return {"error": f"Failed to register for continuous monitoring: {str(e)}"}
 
 @app.get("/api/v1/background/intelligence-history/{user_id}")
-async def get_continuous_intelligence_history(user_id: str, days: int = Query(3, description="Days to retrieve")):
+async def get_continuous_intelligence_history(user_id: str, days: int = Query(3, description="Days to retrieve"), current_user: User = Depends(require_user)):
     """Get user's continuous background intelligence history"""
+    _require_same_user(user_id, current_user)
     try:
         from services.background_intelligence import background_intelligence
         
