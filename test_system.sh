@@ -66,8 +66,8 @@ fi
 echo -e "\n💾 3. Database Connectivity"
 echo "-------------------------"
 DB_RESPONSE=$(curl -s -w "%{http_code}" "https://mvzedizusolvyzqddevm.supabase.co/rest/v1/users?select=count" \
-  -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12emVkaXp1c29sdnl6cWRkZXZtIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1ODI0MjExNCwiZXhwIjoyMDczODE4MTE0fQ.aToKkCYiFiPXepI9aEB4IgP5TgjqEXr8vzVdnJ6-WXk" \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12emVkaXp1c29sdnl6cWRkZXZtIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1ODI0MjExNCwiZXhwIjoyMDczODE4MTE0fQ.aToKkCYiFiPXepI9aEB4IgP5TgjqEXr8vzVdnJ6-WXk")
+  -H "apikey: ${SUPABASE_SERVICE_KEY}" \
+  -H "Authorization: Bearer ${SUPABASE_SERVICE_KEY}")
 DB_HTTP_CODE="${DB_RESPONSE: -3}"
 test_result $([ "$DB_HTTP_CODE" = "200" ] && echo 0 || echo 1) "Supabase database connection (HTTP $DB_HTTP_CODE)"
 
