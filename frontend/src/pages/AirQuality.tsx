@@ -19,7 +19,7 @@ import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import { MapPinIcon } from '@heroicons/react/24/outline';
-import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, SpaceWeatherRows } from '../components/NaturalHazardCards';
+import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, SpaceWeatherRows, Speed, WindDirection } from '../components/NaturalHazardCards';
 
 interface ComprehensiveEnvironmentalData {
   location: { lat: number; lon: number };
@@ -445,12 +445,24 @@ const AirQuality: React.FC = () => {
                   <span className="text-sm text-gray-600">Visibility</span>
                   <span className="font-medium">{weather.visibility != null ? `${(weather.visibility / 1000).toFixed(1)} km` : '–'}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Wind</span>
-                  <span className="font-medium">
-                    {weather.wind_speed} m/s / {(weather.wind_speed * 2.237).toFixed(1)} mph
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Wind now</span>
+                  <span className="font-medium text-right">
+                    {weather.wind_speed != null ? <Speed ms={weather.wind_speed} /> : '–'}
                   </span>
                 </div>
+                {weather.wind_direction != null && weather.wind_speed > 0 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">Wind direction</span>
+                    <span className="font-medium"><WindDirection deg={weather.wind_direction} /></span>
+                  </div>
+                )}
+                {hazards?.snow_wind?.wind_gust_max_today_ms != null && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">Strongest gust today</span>
+                    <span className="font-medium text-right"><Speed ms={hazards.snow_wind.wind_gust_max_today_ms} /></span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">UV Index</span>
                   <span className="font-medium">{environmentalData.uv_index != null ? environmentalData.uv_index.toFixed(1) : '–'}</span>

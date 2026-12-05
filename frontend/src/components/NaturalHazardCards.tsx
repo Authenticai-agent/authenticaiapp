@@ -6,6 +6,7 @@ import {
   ExclamationTriangleIcon,
   SunIcon,
   MegaphoneIcon,
+  ArrowUpIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 
@@ -73,6 +74,7 @@ export interface NaturalHazards {
     wind_gust_max_today_ms?: number | null;
     snow_level?: Level;
     wind_level?: Level;
+    wind_direction_deg?: number | null;
     winter_alerts?: HazardAlert[];
     wind_alerts?: HazardAlert[];
   };
@@ -150,8 +152,36 @@ const CardHeader: React.FC<{ icon: React.ElementType; color: string; title: stri
   </div>
 );
 
-const mph = (ms: number) => (ms * 2.237).toFixed(0);
+const mph = (ms: number) => Math.round(ms * 2.237);
 const inches = (cm: number) => (cm / 2.54).toFixed(1);
+
+const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+// Meteorological convention: degrees say where the wind comes FROM (0 = from the north).
+export const compassPoint = (deg: number) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
+
+// One number in mph, with metric underneath in small grey text.
+export const Speed: React.FC<{ ms: number }> = ({ ms }) => (
+  <span className="inline-flex flex-col items-end leading-tight">
+    <span>{mph(ms)} mph</span>
+    <span className="text-xs font-normal text-gray-500">{ms.toFixed(1)} m/s</span>
+  </span>
+);
+
+// Arrow points the way the wind is blowing; the label names where it comes from.
+export const WindDirection: React.FC<{ deg?: number | null }> = ({ deg }) =>
+  deg == null ? null : (
+    <span className="inline-flex items-center" title={`Wind from ${compassPoint(deg)} (${Math.round(deg)}°)`}>
+      <ArrowUpIcon className="h-4 w-4 mr-1 text-gray-500" style={{ transform: `rotate(${(deg + 180) % 360}deg)` }} />
+      from {compassPoint(deg)}
+    </span>
+  );
+
+const Length: React.FC<{ cm: number }> = ({ cm }) => (
+  <span className="inline-flex flex-col items-end leading-tight">
+    <span>{inches(cm)} in</span>
+    <span className="text-xs font-normal text-gray-500">{cm} cm</span>
+  </span>
+);
 const ago = (iso?: string | null) => {
   if (!iso) return '';
   const hours = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
@@ -233,14 +263,14 @@ const SnowWindCard: React.FC<{ data: NaturalHazards['snow_wind'] }> = ({ data })
       <div className="space-y-3">
         <Row label="Snow"><Badge level={data.snow_level} /></Row>
         {data.snow_depth_cm != null && (
-          <Row label="Snow on ground">{data.snow_depth_cm} cm / {inches(data.snow_depth_cm)} in</Row>
+          <Row label="Snow on ground"><Length cm={data.snow_depth_cm} /></Row>
         )}
         {data.snowfall_next_48h_cm != null && (
-          <Row label="Snowfall, 48h">{data.snowfall_next_48h_cm} cm / {inches(data.snowfall_next_48h_cm)} in</Row>
+          <Row label="Snowfall, next 48h"><Length cm={data.snowfall_next_48h_cm} /></Row>
         )}
-        <Row label="Wind"><Badge level={data.wind_level} /></Row>
+        <Row label="Wind risk"><Badge level={data.wind_level} /></Row>
         {data.wind_gust_max_today_ms != null && (
-          <Row label="Max gust today">{data.wind_gust_max_today_ms.toFixed(1)} m/s / {mph(data.wind_gust_max_today_ms)} mph</Row>
+          <Row label="Strongest gust today"><Speed ms={data.wind_gust_max_today_ms} /></Row>
         )}
         <AlertList alerts={[...(data.winter_alerts || []), ...(data.wind_alerts || [])]} />
         <Source text={data.source} />

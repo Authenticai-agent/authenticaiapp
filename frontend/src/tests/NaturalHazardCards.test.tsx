@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards } from '../components/NaturalHazardCards';
+import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, WindDirection, compassPoint } from '../components/NaturalHazardCards';
 
 const US_ONLY = (what: string) =>
   `Official ${what} data is only published for the United States, so it is not available for this location.`;
@@ -35,7 +35,10 @@ test('shows US hazard values', () => {
   render(<NaturalHazardCards hazards={base} loading={false} />);
   expect(screen.getByText('Considerable')).toBeInTheDocument();
   expect(screen.getByText('D2')).toBeInTheDocument();
-  expect(screen.getByText('67 cm / 26.4 in')).toBeInTheDocument();
+  expect(screen.getByText('26.4 in')).toBeInTheDocument();
+  expect(screen.getByText('67 cm')).toBeInTheDocument();
+  expect(screen.getByText('25 mph')).toBeInTheDocument();
+  expect(screen.getByText('Strongest gust today')).toBeInTheDocument();
   expect(screen.getByText(/M4.4, 120 km away/)).toBeInTheDocument();
 });
 
@@ -66,4 +69,14 @@ test('alert banner lists active warnings and hides when there are none', () => {
   );
   expect(screen.getByText('Active weather alerts (1)')).toBeInTheDocument();
   expect(screen.getByText('Flash Flood Warning')).toBeInTheDocument();
+});
+
+test('wind direction names where the wind comes from', () => {
+  expect(compassPoint(0)).toBe('N');
+  expect(compassPoint(45)).toBe('NE');
+  expect(compassPoint(200)).toBe('SSW');
+  expect(compassPoint(359)).toBe('N');
+  expect(compassPoint(-90)).toBe('W');
+  render(<WindDirection deg={270} />);
+  expect(screen.getByText('from W')).toBeInTheDocument();
 });
