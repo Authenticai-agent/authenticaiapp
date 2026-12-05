@@ -18,6 +18,6 @@ shap>=0.42.0,<1.0.0
 mabwiser>=2.0.0
 
 # Minimal utilities
-tqdm>=4.65.0
+tqdm>=4.70.1
 
 # Remove entirely: TensorFlow, PyTroch heavy models, Flower, API-heavy components
