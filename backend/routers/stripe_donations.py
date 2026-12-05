@@ -98,6 +98,16 @@ async def stripe_webhook(request: Request):
     # Handle the event
     logger.info(f"📨 Received webhook event: {event['type']}")
     
+    try:
+        await _dispatch_event(event)
+    except Exception as e:
+        logger.error(f"Webhook handler failed for {event['type']} ({event.get('id')}): {e}")
+        raise HTTPException(status_code=500, detail="Webhook processing failed")
+
+    return {'status': 'success'}
+
+
+async def _dispatch_event(event):
     if event['type'] == 'checkout.session.completed':
         session = event['data']['object']
         logger.info(f"💳 Processing checkout session: {session.get('id')}")
@@ -116,8 +126,6 @@ async def stripe_webhook(request: Request):
         await handle_payment_failed(invoice)
     else:
         logger.info(f"ℹ️ Unhandled event type: {event['type']}")
-    
-    return {'status': 'success'}
 
 
 async def handle_successful_donation(session):
@@ -125,7 +133,7 @@ async def handle_successful_donation(session):
     from services.supabase_client import get_supabase_client
     
     supabase = get_supabase_client()
-    user_id = session['metadata'].get('user_id')
+    user_id = (session.get('metadata') or {}).get('user_id')
     
     # Save to donations table
     donation_data = {
@@ -138,11 +146,17 @@ async def handle_successful_donation(session):
         'interval': 'year',
     }
     
-    try:
-        result = supabase.table('donations').insert(donation_data).execute()
-        logger.info(f"✅ Donation saved for user {user_id}")
-    except Exception as e:
-        logger.error(f"Error saving donation: {e}")
+    # Stripe retries webhooks and can deliver the same event more than once.
+    # Upsert on the unique subscription id so a retry updates the same row
+    # instead of failing or duplicating. Errors propagate so the webhook
+    # returns 500 and Stripe retries, rather than losing the donation.
+    if donation_data['stripe_subscription_id']:
+        supabase.table('donations').upsert(
+            donation_data, on_conflict='stripe_subscription_id'
+        ).execute()
+    else:
+        supabase.table('donations').insert(donation_data).execute()
+    logger.info(f"✅ Donation saved for user {user_id}")
 
 
 async def handle_subscription_cancelled(subscription):
@@ -151,14 +165,11 @@ async def handle_subscription_cancelled(subscription):
     
     supabase = get_supabase_client()
     
-    try:
-        supabase.table('donations').update({
-            'status': 'cancelled'
-        }).eq('stripe_subscription_id', subscription['id']).execute()
-        
-        logger.info(f"✅ Subscription cancelled: {subscription['id']}")
-    except Exception as e:
-        logger.error(f"Error updating cancelled subscription: {e}")
+    supabase.table('donations').update({
+        'status': 'cancelled'
+    }).eq('stripe_subscription_id', subscription['id']).execute()
+
+    logger.info(f"✅ Subscription cancelled: {subscription['id']}")
 
 
 async def handle_payment_succeeded(invoice):
