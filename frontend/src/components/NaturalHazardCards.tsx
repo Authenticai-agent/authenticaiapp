@@ -268,10 +268,8 @@ const SnowWindCard: React.FC<{ data: NaturalHazards['snow_wind'] }> = ({ data })
         {data.snowfall_next_48h_cm != null && (
           <Row label="Snowfall, next 48h"><Length cm={data.snowfall_next_48h_cm} /></Row>
         )}
+        {/* The gust figure itself is shown once, on the Weather card. */}
         <Row label="Wind risk"><Badge level={data.wind_level} /></Row>
-        {data.wind_gust_max_today_ms != null && (
-          <Row label="Strongest gust today"><Speed ms={data.wind_gust_max_today_ms} /></Row>
-        )}
         <AlertList alerts={[...(data.winter_alerts || []), ...(data.wind_alerts || [])]} />
         <Source text={data.source} />
       </div>

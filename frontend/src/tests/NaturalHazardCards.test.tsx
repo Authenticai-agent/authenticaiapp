@@ -37,8 +37,8 @@ test('shows US hazard values', () => {
   expect(screen.getByText('D2')).toBeInTheDocument();
   expect(screen.getByText('26.4 in')).toBeInTheDocument();
   expect(screen.getByText('67 cm')).toBeInTheDocument();
-  expect(screen.getByText('25 mph')).toBeInTheDocument();
-  expect(screen.getByText('Strongest gust today')).toBeInTheDocument();
+  // Gust is shown once, on the Weather card, not repeated here.
+  expect(screen.queryByText('Strongest gust today')).not.toBeInTheDocument();
   expect(screen.getByText(/M4.4, 120 km away/)).toBeInTheDocument();
 });
 
