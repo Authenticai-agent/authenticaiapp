@@ -11,4 +11,4 @@ xgboost>=2.0.0
 # Alternative: scikit-learn models only (RandomForest, etc.)
 
 # Basic utilities
-tqdm>=4.65.0
+tqdm>=4.70.1

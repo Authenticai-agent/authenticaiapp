@@ -19,7 +19,7 @@ pmdarima>=2.0.0,<3.0.0
 mabwiser>=2.0.0,<3.0.0
 
 # Utilities
-tqdm>=4.65.0
+tqdm>=4.70.1
 
 # Explicitly REMOVED to save costs:
 # tensorflow, keras, transformers, torch (heavy)

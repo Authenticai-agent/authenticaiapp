@@ -30,4 +30,4 @@ accelerate>=0.20.0
 safetensors>=0.3.0
 
 # Basic utilities
-tqdm>=4.65.0
+tqdm>=4.70.1
