@@ -19,6 +19,7 @@ import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import { MapPinIcon } from '@heroicons/react/24/outline';
+import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, SpaceWeatherRows } from '../components/NaturalHazardCards';
 
 interface ComprehensiveEnvironmentalData {
   location: { lat: number; lon: number };
@@ -103,7 +104,23 @@ const AirQuality: React.FC = () => {
   const { updateGPSLocation, isTemporary } = useLocation();
   const [loading, setLoading] = useState(true);
   const [environmentalData, setEnvironmentalData] = useState<ComprehensiveEnvironmentalData | null>(null);
-  
+  const [hazards, setHazards] = useState<NaturalHazards | null>(null);
+  const [hazardsLoading, setHazardsLoading] = useState(false);
+
+  // Hazards load on their own so a slow or failing source never holds up the page.
+  const loadHazards = async (loc: { lat: number; lon: number }) => {
+    setHazardsLoading(true);
+    try {
+      const response = await airQualityAPI.getHazards(loc.lat, loc.lon);
+      setHazards(response?.data || null);
+    } catch (error) {
+      console.warn('Natural hazards unavailable:', error);
+      setHazards(null);
+    } finally {
+      setHazardsLoading(false);
+    }
+  };
+
   useEffect(() => {
     // Always try to load data, even if no location (will use default)
     loadEnvironmentalData();
@@ -121,6 +138,7 @@ const AirQuality: React.FC = () => {
     
     if (!effectiveLocation) return;
 
+    loadHazards(effectiveLocation);
     setLoading(true);
     try {
       const response = await airQualityAPI.getComprehensive(effectiveLocation.lat, effectiveLocation.lon);
@@ -331,6 +349,8 @@ const AirQuality: React.FC = () => {
             💡 Type a city name (e.g., "Los Angeles", "London", "Tokyo") to save your location
           </p>
         </div>
+
+        <HazardAlertsBanner hazards={hazards} />
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -639,12 +659,15 @@ const AirQuality: React.FC = () => {
               {solar_magnetic?.solar_wind_speed && (
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Solar Wind</span>
-                  <span className="font-medium">{solar_magnetic.solar_wind_speed} km/s</span>
+                  <span className="font-medium">{Math.round(solar_magnetic.solar_wind_speed)} km/s</span>
                 </div>
               )}
+              <SpaceWeatherRows data={hazards?.space_weather} />
             </div>
           </div>
         </div>
+
+        <NaturalHazardCards hazards={hazards} loading={hazardsLoading} />
 
         {/* Refresh Button */}
         <div className="text-center">
