@@ -29,7 +29,7 @@ eli5>=0.13.0
 # Causal Inference
 dowhy>=0.8.0
 econml>=0.14.0
-causalml>=0.13.0
+causalml>=0.18.0
 
 # NLP and Text Processing
 transformers>=4.30.0
