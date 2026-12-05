@@ -36,7 +36,7 @@ transformers>=4.30.0
 torchaudio>=2.11.1
 nltk>=3.8.0
 spacy>=3.6.0
-sentence-transformers>=2.2.0
+sentence-transformers>=6.3.0
 
 # Computer Vision (for environmental data processing)
 opencv-python>=4.8.0
