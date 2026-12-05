@@ -255,7 +255,7 @@ const Predictions: React.FC = () => {
                       <XAxis dataKey="date" />
                       <YAxis domain={[0, 100]} />
                       <Tooltip 
-                        formatter={(value: number) => [`${value.toFixed(1)}%`, 'Risk Score']}
+                        formatter={(value) => [`${Number(value).toFixed(1)}%`, 'Risk Score']}
                         labelFormatter={(label) => `Date: ${label}`}
                       />
                       <Bar 
