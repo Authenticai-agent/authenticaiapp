@@ -76,7 +76,7 @@ hyperopt>=0.2.7
 
 # Model Serving and Deployment
 mlflow>=2.5.0
-bentoml>=1.0.0
+bentoml>=1.4.40
 onnx>=1.14.0
 onnxruntime>=1.15.0
 
