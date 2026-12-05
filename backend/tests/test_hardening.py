@@ -304,3 +304,20 @@ def test_firms_non_csv_answer_falls_back_to_estimate(monkeypatch):
     service = AirQualityService.__new__(AirQualityService)
     data = asyncio.run(service._get_fire_data(client, 12.0, 8.52))
     assert data["data_source"] == "estimated"
+
+
+def test_firms_spelled_out_confidence_gives_high_risk(monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+    from routers.air_quality import AirQualityService
+
+    monkeypatch.setenv("NASA_FIRMS_MAP_KEY", "testkey")
+    lines = ["latitude,longitude,confidence"] + [f"12.{i:02d},8.5{i},high" for i in range(6)]
+    resp = MagicMock(text="\n".join(lines))
+    resp.raise_for_status = MagicMock()
+    client = MagicMock()
+    client.get = AsyncMock(return_value=resp)
+    service = AirQualityService.__new__(AirQualityService)
+    data = asyncio.run(service._get_fire_data(client, 12.0, 8.52))
+    assert data["max_confidence"] == 90.0
+    assert data["fire_risk_level"] == "high"
