@@ -106,6 +106,10 @@ export const airQualityAPI = {
     }
   },
   
+  // Earthquakes, floods, avalanche, drought, snow, wind and space weather.
+  getHazards: (lat: number, lon: number) =>
+    api.get('/air-quality/hazards', { params: { lat, lon }, headers: { 'X-Suppress-Api-Error': 'true' } as any }),
+
   getHistory: (lat: number, lon: number, hours: number = 24) =>
     api.get('/air-quality/history', { params: { lat, lon, hours } }),
   

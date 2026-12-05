@@ -599,42 +599,35 @@ class AirQualityService:
             except Exception as e:
                 logger.debug(f"Could not fetch X-ray flares: {e}")
             
-            # 2. Get solar wind magnetic field data (5-minute)
+            # 2. Measured solar wind magnetic field and speed. SWPC's summary
+            # feeds are a few hundred bytes; the old 1-minute RTSW feed was
+            # over 1.5 MB per request. The speed used to be estimated from the
+            # field strength, which is not physically meaningful.
             try:
-                mag_url = "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json"
-                mag_response = await client.get(mag_url, timeout=10.0)
+                mag_response = await client.get(
+                    "https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json", timeout=10.0)
                 mag_response.raise_for_status()
-                mag_data = mag_response.json()
-                
-                if mag_data and isinstance(mag_data, list):
-                    # RTSW feed: list of dicts, newest first; use the newest active reading
-                    latest_mag = next((r for r in mag_data if isinstance(r, dict) and r.get("active")), None)
-                    if latest_mag:
-                        solar_data["magnetic_field"] = {
-                            "bx_gsm": latest_mag.get("bx_gsm"),
-                            "by_gsm": latest_mag.get("by_gsm"),
-                            "bz_gsm": latest_mag.get("bz_gsm"),
-                            "bt": latest_mag.get("bt"),
-                            "timestamp": latest_mag.get("time_tag")
-                        }
-                        
-                        # Calculate solar wind speed from magnetic field (rough approximation)
-                        bt = solar_data["magnetic_field"]["bt"]
-                        if bt and bt > 0:
-                            # Apply location factors to solar wind impact
-                            location_multiplier = (
-                                solar_data["location_factors"]["local_time_factor"] *
-                                solar_data["location_factors"]["seasonal_factor"]
-                            )
-                            base_speed = bt * 50
-                            solar_data["solar_wind_speed"] = min(800, max(300, base_speed * location_multiplier))
-                            
-                            # Adjust magnetic field values based on location
-                            magnetic_lat_factor = abs(solar_data["location_factors"]["magnetic_latitude"]) / 90.0
-                            solar_data["magnetic_field"]["location_adjusted_bt"] = bt * (1 + magnetic_lat_factor * 0.2)
-                        
+                mag = mag_response.json() or [{}]
+                latest_mag = mag[0] if isinstance(mag, list) and mag else {}
+                if latest_mag.get("bt") is not None:
+                    solar_data["magnetic_field"] = {
+                        "bz_gsm": latest_mag.get("bz_gsm"),
+                        "bt": latest_mag.get("bt"),
+                        "timestamp": latest_mag.get("time_tag"),
+                    }
             except Exception as e:
                 logger.debug(f"Could not fetch solar wind magnetic data: {e}")
+
+            try:
+                wind_response = await client.get(
+                    "https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json", timeout=10.0)
+                wind_response.raise_for_status()
+                wind = wind_response.json() or [{}]
+                latest_wind = wind[0] if isinstance(wind, list) and wind else {}
+                if latest_wind.get("proton_speed") is not None:
+                    solar_data["solar_wind_speed"] = latest_wind.get("proton_speed")
+            except Exception as e:
+                logger.debug(f"Could not fetch solar wind speed: {e}")
             
             # 3. Get planetary K-index and A-index
             try:
@@ -2128,6 +2121,26 @@ def _assess_solar_impact(solar_data: dict) -> str:
         return "minor_sensitivity_risk"
     else:
         return "no_solar_impact"
+
+
+@router.get("/hazards", response_model=Dict[str, Any])
+async def get_natural_hazards_endpoint(
+    lat: float = Query(..., ge=-90, le=90, description="Latitude"),
+    lon: float = Query(..., ge=-180, le=180, description="Longitude"),
+    current_user: User = Depends(get_current_user),
+):
+    """Earthquakes, floods, avalanche, drought, snow, wind and space weather
+    near a location. Each section says whether data exists for this place."""
+    from services.natural_hazards import get_natural_hazards
+    try:
+        return await get_natural_hazards(lat, lon)
+    except Exception as e:
+        logger.error(f"Natural hazards lookup failed: {type(e).__name__}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Hazard data temporarily unavailable",
+        )
+
 
 @router.get("/history", response_model=List[AirQualityResponse])
 async def get_air_quality_history(
