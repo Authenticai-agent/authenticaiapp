@@ -27,7 +27,7 @@ lime>=0.2.0
 eli5>=0.13.0
 
 # Causal Inference
-dowhy>=0.8.0
+dowhy>=0.8
 econml>=0.14.0
 causalml>=0.13.0
 
