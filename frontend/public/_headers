@@ -9,8 +9,9 @@
   # Content Security Policy - Fixed for Google Fonts
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://authenticaiapp-production.up.railway.app https://api.openweathermap.org https://nominatim.openstreetmap.org; frame-src https://js.stripe.com;
   
-  # Cache Control for static assets
-  Cache-Control: public, max-age=31536000, immutable
+  # No Cache-Control here: this rule also matches app pages such as
+  # /air-quality (served as index.html), and a 1-year immutable cache kept
+  # browsers on an old version of the app after every deploy.
 
 /static/*
   Cache-Control: public, max-age=31536000, immutable
