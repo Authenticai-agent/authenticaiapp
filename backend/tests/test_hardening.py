@@ -1,0 +1,150 @@
+"""Regression tests for the December 2026 security and reliability fixes."""
+from datetime import datetime
+from unittest.mock import MagicMock, patch
+
+import pytest
+from fastapi.testclient import TestClient
+from jose import jwt
+
+from main import app
+from models.schemas import User
+from utils import auth_utils
+
+ORIGIN = "https://authenticai.app"
+
+
+def _user(user_id="user-a"):
+    now = datetime.utcnow()
+    return User(id=user_id, email="a@example.com", subscription_tier="free",
+                created_at=now, updated_at=now)
+
+
+@pytest.fixture
+def client():
+    return TestClient(app)
+
+
+@pytest.fixture
+def as_user_a():
+    app.dependency_overrides[auth_utils.get_current_user] = lambda: _user("user-a")
+    yield
+    app.dependency_overrides.pop(auth_utils.get_current_user, None)
+
+
+# --- Rate limiting ---------------------------------------------------------
+
+def test_login_rate_limit_applies_to_versioned_path(client):
+    statuses = [
+        client.post("/api/v1/auth/login", json={"email": "x@example.com", "password": "x"},
+                    headers={"Origin": ORIGIN}).status_code
+        for _ in range(6)
+    ]
+    assert 429 not in statuses[:5]
+    assert statuses[5] == 429
+
+
+def test_rate_limited_response_is_429_with_cors_headers(client):
+    for _ in range(5):
+        client.post("/api/v1/auth/login", json={}, headers={"Origin": ORIGIN})
+    resp = client.post("/api/v1/auth/login", json={}, headers={"Origin": ORIGIN})
+    assert resp.status_code == 429
+    assert resp.headers.get("retry-after") == "60"
+    assert resp.headers.get("access-control-allow-origin") == ORIGIN
+
+
+def test_spoofed_forwarded_for_does_not_bypass_limit(client):
+    statuses = []
+    for i in range(6):
+        statuses.append(client.post(
+            "/api/v1/auth/login", json={},
+            headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7"},
+        ).status_code)
+    assert statuses[5] == 429
+
+
+# --- Removed public routes -------------------------------------------------
+
+@pytest.mark.parametrize("method,path", [
+    ("get", "/api/v1/test-database-connection"),
+    ("get", "/api/v1/wellness/test-db-connection"),
+    ("put", "/api/v1/users/profile-update"),
+])
+def test_debug_and_unauthenticated_routes_removed(client, method, path):
+    resp = getattr(client, method)(path)
+    assert resp.status_code in (401, 403, 404, 405)
+    assert "DATABASE_URL" not in resp.text
+
+
+# --- Auth and per-user scoping --------------------------------------------
+
+@pytest.mark.parametrize("path", [
+    "/api/v1/wellness/check-in/history/user-b",
+    "/api/v1/wellness/mood/insights/user-b",
+    "/api/v1/wellness-reports/report-history/user-b",
+    "/api/v1/pollution-defense/history/user-b",
+    "/api/v1/calendar/upcoming-appointments/user-b",
+    "/api/v1/history/predictions/user-b",
+    "/api/v1/location/travel-summary/user-b",
+])
+def test_user_routes_require_login(client, path):
+    assert client.get(path).status_code in (401, 403)
+
+
+@pytest.mark.parametrize("path", [
+    "/api/v1/wellness/check-in/history/user-b",
+    "/api/v1/wellness/mood/insights/user-b",
+    "/api/v1/calendar/upcoming-appointments/user-b",
+    "/api/v1/history/predictions/user-b",
+])
+def test_cannot_read_another_users_data(client, as_user_a, path):
+    assert client.get(path).status_code == 403
+
+
+def test_cannot_write_another_users_data_via_body(client, as_user_a):
+    resp = client.post("/api/v1/wellness/check-in", json={"user_id": "user-b", "mood": "ok"})
+    assert resp.status_code == 403
+
+
+def test_own_data_passes_scope_check(client, as_user_a):
+    # Scope check passes; the handler itself may fail without a database.
+    assert client.get("/api/v1/history/predictions/user-a").status_code != 403
+
+
+def test_token_signed_with_old_default_secret_is_rejected(client):
+    forged = jwt.encode({"sub": "admin@example.com"}, "your-secret-key", algorithm="HS256")
+    resp = client.get("/api/v1/users/profile", headers={"Authorization": f"Bearer {forged}"})
+    assert resp.status_code == 401
+
+
+# --- Stripe donation webhook ----------------------------------------------
+
+def _checkout_event():
+    return {
+        "id": "evt_1",
+        "type": "checkout.session.completed",
+        "data": {"object": {
+            "id": "cs_1", "customer": "cus_1", "subscription": "sub_1",
+            "amount_total": 500, "currency": "usd", "metadata": {"user_id": "user-a"},
+        }},
+    }
+
+
+def test_webhook_upserts_on_subscription_id(client):
+    db = MagicMock()
+    with patch("stripe.Webhook.construct_event", return_value=_checkout_event()), \
+         patch("services.supabase_client.get_supabase_client", return_value=db):
+        resp = client.post("/api/v1/stripe/webhook", content=b"{}",
+                           headers={"stripe-signature": "t=1,v1=x"})
+    assert resp.status_code == 200
+    db.table.return_value.upsert.assert_called_once()
+    assert db.table.return_value.upsert.call_args.kwargs["on_conflict"] == "stripe_subscription_id"
+
+
+def test_webhook_returns_500_when_save_fails_so_stripe_retries(client):
+    db = MagicMock()
+    db.table.return_value.upsert.return_value.execute.side_effect = RuntimeError("db down")
+    with patch("stripe.Webhook.construct_event", return_value=_checkout_event()), \
+         patch("services.supabase_client.get_supabase_client", return_value=db):
+        resp = client.post("/api/v1/stripe/webhook", content=b"{}",
+                           headers={"stripe-signature": "t=1,v1=x"})
+    assert resp.status_code == 500
