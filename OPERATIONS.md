@@ -50,9 +50,9 @@ Railway service, one Supabase project, Netlify frontend).
 - The backend talks to Supabase two ways: the supabase-py client (HTTP, one
   shared client per process) and direct `psycopg2` for the wellness routes,
   which share a pool of 1-5 connections (`backend/db/pg_pool.py`).
-- Indexes: the Supabase linter reports no missing indexes on foreign keys
-  that matter at this size; the one duplicate index is dropped by
-  migration 0006. Re-run Database > Advisors after schema changes.
+- Indexes: the one duplicate index the Supabase linter found is dropped by
+  migration 0006. Re-run Database > Advisors after schema changes and add
+  an index when it flags a slow or unindexed query.
 
 ## API versioning
 
