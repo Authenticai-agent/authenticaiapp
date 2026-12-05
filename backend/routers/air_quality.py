@@ -879,7 +879,8 @@ class AirQualityService:
                     seen_spots.add(spot)
                     raw_conf = (row.get("confidence") or "").strip().lower()
                     try:
-                        confidence = confidence_map.get(raw_conf, float(raw_conf))
+                        # NOAA-20/21 CSVs spell it out ("nominal", "high"); older ones use l/n/h.
+                        confidence = confidence_map.get(raw_conf[:1]) or float(raw_conf)
                     except ValueError:
                         confidence = 0.0
                     brightness = row.get("bright_ti4") or row.get("brightness")
