@@ -12,6 +12,7 @@ from typing import Dict, Any, List
 from datetime import datetime, timedelta
 import io
 import csv
+from utils.errors import public_error
 
 router = APIRouter()
 
@@ -118,7 +119,7 @@ async def get_cost_info() -> Dict[str, Any]:
 
 @router.get("/metrics")
 async def get_admin_metrics(
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ) -> Dict[str, Any]:
     """Get aggregated metrics for admin dashboard"""
@@ -193,7 +194,7 @@ async def get_admin_metrics(
 
 @router.get("/correlations")
 async def get_correlations(
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ) -> List[Dict[str, Any]]:
     """Get AI-discovered correlations"""
@@ -243,7 +244,7 @@ async def get_correlations(
 @router.get("/export/{data_type}")
 async def export_data(
     data_type: str,
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ):
     """Export analytics data as CSV"""
@@ -296,12 +297,12 @@ async def export_data(
         
     except Exception as e:
         print(f"Error exporting data: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Export failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Export failed: {public_error(e)}")
 
 
 @router.get("/feature-analytics")
 async def get_feature_analytics(
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ) -> Dict[str, Any]:
     """Get detailed feature analytics"""
@@ -512,4 +513,4 @@ async def receive_analytics_events(
         
     except Exception as e:
         print(f"Error inserting analytics events: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to save events: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to save events: {public_error(e)}")

@@ -15,6 +15,7 @@ from models.schemas import UserCreate, User, LoginRequest, Token, TokenData
 
 # Import the mapping function
 from routers.users import map_db_to_user_format
+from utils.errors import public_error
 
 router = APIRouter()
 security = HTTPBearer()
@@ -67,7 +68,7 @@ async def register(user: UserCreate):
         logger.error("Error checking existing user: %s", e)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database error: {str(e)}"
+            detail=f"Database error: {public_error(e)}"
         )
     
     # Hash password and create user
@@ -110,7 +111,7 @@ async def register(user: UserCreate):
         logger.error("Error creating user: %s", e)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create user: {str(e)}"
+            detail=f"Failed to create user: {public_error(e)}"
         )
 
 @router.post("/login", response_model=Token)

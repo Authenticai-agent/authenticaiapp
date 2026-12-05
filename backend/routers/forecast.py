@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 import logging
 from utils.auth_utils import get_current_user
 from models.schemas import User
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +47,7 @@ async def get_tomorrow_forecast(
             "appid": openweather_key
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             response = await client.get(url, params=params, timeout=10.0)
             response.raise_for_status()
             data = response.json()
@@ -158,7 +159,7 @@ async def get_weather_forecast(
             "units": "imperial"  # Use Fahrenheit for US users
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             response = await client.get(url, params=params, timeout=10.0)
             response.raise_for_status()
             data = response.json()
@@ -242,7 +243,7 @@ async def get_hourly_forecast(
             "appid": openweather_key
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             response = await client.get(url, params=params, timeout=10.0)
             response.raise_for_status()
             data = response.json()

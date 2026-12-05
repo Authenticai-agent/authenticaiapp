@@ -20,6 +20,8 @@ def setup_logger(name: str = "authenticai", level: int = logging.INFO) -> loggin
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(level)
     console_handler.setFormatter(formatter)
+    from utils.errors import RedactingFilter
+    console_handler.addFilter(RedactingFilter())
     logger.addHandler(console_handler)
     
     return logger

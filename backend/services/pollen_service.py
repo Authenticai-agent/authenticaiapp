@@ -3,6 +3,7 @@ import os
 from datetime import datetime
 from typing import Dict, Any, Optional
 from utils.logger import setup_logger
+from utils.http_retry import retrying_client
 
 logger = setup_logger()
 
@@ -25,7 +26,7 @@ class PollenService:
             "apikey": self.tomorrow_io_key
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -48,7 +49,7 @@ class PollenService:
             "features": "types_information,plants_information,forecasts"
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()

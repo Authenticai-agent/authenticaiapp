@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from supabase import create_client, Client
 import logging
 from routers.admin import require_admin
+from utils.errors import public_error
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +68,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Failed to fetch users: {e}")
-            return {"error": f"Failed to fetch users: {str(e)}"}
+            return {"error": f"Failed to fetch users: {public_error(e)}"}
 
     @app.post("/api/v1/admin/users/{user_id}/reset-password")
     async def reset_user_password(user_id: str, _admin=Depends(require_admin)):
@@ -93,7 +94,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Password reset failed for user {user_id}: {e}")
-            return {"error": f"Password reset failed: {str(e)}"}
+            return {"error": f"Password reset failed: {public_error(e)}"}
 
     @app.post("/api/v1/admin/users/reset-password-by-email")
     async def reset_password_by_email(email: str, _admin=Depends(require_admin)):
@@ -114,7 +115,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Password reset failed for email {email}: {e}")
-            return {"error": f"Password reset failed: {str(e)}"}
+            return {"error": f"Password reset failed: {public_error(e)}"}
 
     @app.get("/api/v1/admin/users/{user_id}")
     async def get_user_details(user_id: str, _admin=Depends(require_admin)):
@@ -156,7 +157,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Failed to get user details for {user_id}: {e}")
-            return {"error": f"Failed to get user details: {str(e)}"}
+            return {"error": f"Failed to get user details: {public_error(e)}"}
 
     @app.delete("/api/v1/admin/users/{user_id}")
     async def delete_custom_user(user_id: str, _admin=Depends(require_admin)):
@@ -190,7 +191,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Failed to delete user {user_id}: {e}")
-            return {"error": f"Failed to delete user: {str(e)}"}
+            return {"error": f"Failed to delete user: {public_error(e)}"}
 
     @app.delete("/api/v1/admin/users/delete-by-email")
     async def delete_user_by_email(email: str = Query(..., description="User email to delete"), _admin=Depends(require_admin)):
@@ -219,7 +220,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Failed to delete user by email {email}: {e}")
-            return {"error": f"Failed to delete user by email: {str(e)}"}
+            return {"error": f"Failed to delete user by email: {public_error(e)}"}
 
     @app.post("/api/v1/admin/users/bulk-delete")
     async def bulk_delete_users(user_ids: List[str], _admin=Depends(require_admin)):
@@ -242,7 +243,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Failed to bulk delete users: {e}")
-            return {"error": f"Failed to bulk delete users: {str(e)}"}
+            return {"error": f"Failed to bulk delete users: {public_error(e)}"}
 
     @app.get("/api/v1/admin/payments")
     async def list_all_payments(limit: int = Query(50, description="Number of payments to return"), _admin=Depends(require_admin)):
@@ -264,7 +265,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Failed to fetch payments: {e}")
-            return {"error": f"Failed to fetch payments: {str(e)}"}
+            return {"error": f"Failed to fetch payments: {public_error(e)}"}
 
     @app.post("/api/v1/admin/payments/{payment_id}/approve")
     async def manual_payment_approval(payment_id: str, _admin=Depends(require_admin)):
@@ -289,7 +290,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"[id to approve payment {payment_id}: {e}")
-            return {"error": f"Failed to approve payment: {str(e)}"}
+            return {"error": f"Failed to approve payment: {public_error(e)}"}
 
     @app.get("/api/v1/admin/analytics")
     async def get_admin_analytics(_admin=Depends(require_admin)):
@@ -360,7 +361,7 @@ def create_admin_endpoints(app: FastAPI):
             
         except Exception as e:
             logger.error(f"Failed to get analytics: {e}")
-            return {"error": f"Failed to get analytics: {str(e)}"}
+            return {"error": f"Failed to get analytics: {public_error(e)}"}
 
     @app.get("/api/v1/admin/database/health")
     async def check_database_health(_admin=Depends(require_admin)):
@@ -383,7 +384,7 @@ def create_admin_endpoints(app: FastAPI):
             logger.error(f"Database health check failed: {e}")
             return {
                 "status": "unhealthy", 
-                "error": f"Database connection failed: {str(e)}",
+                "error": f"Database connection failed: {public_error(e)}",
                 "timestamp": datetime.utcnow().isoformat()
             }
 

@@ -11,81 +11,13 @@ import os
 from services.llm_config import get_gemini_model
 from utils.security import SecurityValidator
 import logging
+from utils.errors import public_error
+from db import pg_pool
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-
-# ============================================================================
-# TEST ENDPOINT
-# ============================================================================
-
-@router.get("/test-db-connection")
-async def test_database_connection():
-    """Test if wellness database connection works"""
-    try:
-        import psycopg2
-        import os
-        
-        DATABASE_URL = os.getenv("DATABASE_URL")
-        
-        if not DATABASE_URL:
-            return {
-                "status": "error",
-                "message": "DATABASE_URL not set",
-                "has_supabase": False
-            }
-        
-        if "supabase" not in DATABASE_URL:
-            return {
-                "status": "warning",
-                "message": "DATABASE_URL doesn't contain 'supabase'",
-                "has_supabase": False,
-                "url_preview": DATABASE_URL[:30] + "..."
-            }
-        
-        # Try to connect
-        conn = psycopg2.connect(DATABASE_URL)
-        cursor = conn.cursor()
-        
-        # Test query
-        cursor.execute("SELECT 1 as test")
-        result = cursor.fetchone()
-        
-        # Check if wellness_checkins table exists
-        cursor.execute("""
-            SELECT EXISTS (
-                SELECT FROM information_schema.tables 
-                WHERE table_name = 'wellness_checkins'
-            )
-        """)
-        table_exists = cursor.fetchone()[0]
-        
-        # Count records if table exists
-        record_count = 0
-        if table_exists:
-            cursor.execute("SELECT COUNT(*) FROM wellness_checkins")
-            record_count = cursor.fetchone()[0]
-        
-        cursor.close()
-        conn.close()
-        
-        return {
-            "status": "success",
-            "message": "Database connection successful",
-            "has_supabase": True,
-            "table_exists": table_exists,
-            "record_count": record_count,
-            "test_query": result[0] if result else None
-        }
-        
-    except Exception as e:
-        return {
-            "status": "error",
-            "message": f"Database connection failed: {str(e)}",
-            "error_type": type(e).__name__
-        }
 
 # ============================================================================
 # MODELS
@@ -136,7 +68,7 @@ async def create_emotional_checkin(checkin: EmotionalCheckIn):
                 "timestamp": datetime.now().isoformat()
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         # Create wellness_checkins table if not exists
@@ -190,7 +122,7 @@ async def create_emotional_checkin(checkin: EmotionalCheckIn):
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to record check-in: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to record check-in: {public_error(e)}")
 
 
 @router.get("/check-in/history/{user_id}")
@@ -225,7 +157,7 @@ async def get_checkin_history(
                 ]
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         cursor.execute("""
@@ -263,7 +195,7 @@ async def get_checkin_history(
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to get check-in history: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get check-in history: {public_error(e)}")
 
 
 @router.get("/check-in/trends/{user_id}")
@@ -292,7 +224,7 @@ async def get_mood_trends(user_id: str, days: int = Query(30, description="Analy
                 }
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         cursor.execute("""
@@ -324,7 +256,7 @@ async def get_mood_trends(user_id: str, days: int = Query(30, description="Analy
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to analyze trends: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to analyze trends: {public_error(e)}")
 
 
 # ============================================================================
@@ -434,7 +366,7 @@ async def get_selfcare_library(category: str = Query("all", description="breathi
                 "total": len(BREATHING_EXERCISES) + len(MINDFULNESS_EXERCISES) + len(MEDITATION_EXERCISES)
             }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to load library: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to load library: {public_error(e)}")
 
 
 @router.post("/self-care/recommendations-old")
@@ -629,7 +561,7 @@ async def analyze_environmental_mood_correlation(
                 ]
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         # Get check-ins with location data
@@ -677,7 +609,7 @@ async def analyze_environmental_mood_correlation(
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to analyze correlations: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to analyze correlations: {public_error(e)}")
 
 
 @router.get("/mood/insights/{user_id}")
@@ -706,7 +638,7 @@ async def get_personalized_insights(user_id: str):
                 ]
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         cursor.execute("""

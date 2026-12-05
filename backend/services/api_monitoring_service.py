@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from collections import defaultdict
 import asyncio
 import httpx
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 
@@ -151,7 +152,7 @@ class APIMonitor:
         
         try:
             start_time = time.time()
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 response = await client.get(
                     'https://api.openweathermap.org/data/2.5/weather',
                     params={'lat': 40.7128, 'lon': -74.0060, 'appid': api_key},
@@ -207,7 +208,7 @@ class APIMonitor:
         
         try:
             start_time = time.time()
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 response = await client.get(
                     f'{url}/rest/v1/',
                     headers={'apikey': key},

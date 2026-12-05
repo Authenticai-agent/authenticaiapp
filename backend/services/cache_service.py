@@ -43,9 +43,13 @@ class CacheService:
     def _generate_key(self, prefix: str, *args, **kwargs) -> str:
         """Generate a unique cache key"""
         # Create a string representation of all arguments
+        def norm(value):
+            # Round coordinates to ~1 km so nearby requests share an entry
+            return f"{value:.2f}" if isinstance(value, float) else str(value)
+
         key_parts = [prefix]
-        key_parts.extend([str(arg) for arg in args])
-        key_parts.extend([f"{k}={v}" for k, v in sorted(kwargs.items())])
+        key_parts.extend([norm(arg) for arg in args])
+        key_parts.extend([f"{k}={norm(v)}" for k, v in sorted(kwargs.items())])
         
         key_string = ":".join(key_parts)
         
@@ -152,6 +156,15 @@ class CacheService:
 cache_service = CacheService()
 
 
+def _cacheable(result: Any) -> bool:
+    """Don't cache empty or error results; otherwise one outage sticks for the whole TTL."""
+    if result is None or result == {} or result == []:
+        return False
+    if isinstance(result, dict) and result.get("error"):
+        return False
+    return True
+
+
 def cached(category: str = 'default', ttl: Optional[int] = None, key_prefix: Optional[str] = None):
     """
     Decorator to cache function results
@@ -178,7 +191,7 @@ def cached(category: str = 'default', ttl: Optional[int] = None, key_prefix: Opt
             # Call function and cache result
             result = await func(*args, **kwargs)
             
-            if result is not None:
+            if _cacheable(result):
                 cache_service.set(cache_key, result, ttl=ttl, category=category)
             
             return result
@@ -198,7 +211,7 @@ def cached(category: str = 'default', ttl: Optional[int] = None, key_prefix: Opt
             # Call function and cache result
             result = func(*args, **kwargs)
             
-            if result is not None:
+            if _cacheable(result):
                 cache_service.set(cache_key, result, ttl=ttl, category=category)
             
             return result

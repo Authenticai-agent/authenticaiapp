@@ -24,6 +24,19 @@ api.interceptors.request.use(
   }
 );
 
+// Several components call the backend with the default axios instance
+// instead of `api`. Attach the token to those requests too, but only when
+// they target our own API, so it never leaks to third-party URLs.
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  const url = config.url || '';
+  if (token && url.startsWith(API_BASE_URL)) {
+    config.headers = config.headers || {};
+    (config.headers as any).Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 // Response interceptor to handle auth errors
 api.interceptors.response.use(
   (response) => response,

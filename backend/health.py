@@ -3,6 +3,7 @@ from database import get_db
 import httpx
 import os
 from datetime import datetime
+from utils.http_retry import retrying_client
 
 router = APIRouter()
 
@@ -48,7 +49,7 @@ async def detailed_health_check():
     
     # Check external API connectivity
     try:
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             # Test OpenWeatherMap API
             if os.getenv("OPENWEATHER_API_KEY"):
                 response = await client.get(

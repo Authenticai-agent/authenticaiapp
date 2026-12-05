@@ -8,6 +8,7 @@ from models.schemas import Subscription, SubscriptionCreate, User
 from routers.auth import get_current_user
 from database import get_db
 from utils.logger import setup_logger
+from utils.errors import public_error
 
 router = APIRouter()
 logger = setup_logger()
@@ -139,7 +140,7 @@ async def create_subscription(
         logger.error(f"Stripe error creating subscription: {e}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Payment error: {str(e)}"
+            detail=f"Payment error: {public_error(e)}"
         )
     except Exception as e:
         logger.error(f"Error creating subscription: {e}")
@@ -206,7 +207,7 @@ async def cancel_subscription(current_user: User = Depends(get_current_user)):
         logger.error(f"Stripe error canceling subscription: {e}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Payment error: {str(e)}"
+            detail=f"Payment error: {public_error(e)}"
         )
     except Exception as e:
         logger.error(f"Error canceling subscription: {e}")

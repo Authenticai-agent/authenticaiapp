@@ -8,20 +8,20 @@ echo 'BACKEND_LOG_LEVEL=debug' >> .env
 
 # Supabase Configuration
 echo 'SUPABASE_URL=https://mvzedizusolvyzqddevm.supabase.co' >> .env
-echo 'SUPABASE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12emVkaXp1c29sbnl6cWRkZXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgyNDIxMTQsImV4cCI6MjA3MzgxODExNH0.YIyc7CsjXNvNjsg0br50n-R5s1U6RyqYLNJlXWC9Yy0' >> .env
-echo 'SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12emVkaXp1c29sbnl6cWRkZXZtIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1ODI0MjExNCwiZXhwIjoyMDczODE4MTE0fQ.aToKkCYiFiPXepI9aEB4IgP5TgjqEXr8vzVdnJ6-WXk' >> .env
+echo "SUPABASE_KEY=${SUPABASE_ANON_KEY:?set SUPABASE_ANON_KEY}" >> .env
+echo "SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY:?set SUPABASE_SERVICE_KEY}" >> .env
 
 # Database Configuration
 echo 'DATABASE_URL=postgresql://postgres:postgres@localhost:5432/authenticai' >> .env
 echo 'REDIS_URL=redis://localhost:6379' >> .env
 
 # API Keys
-echo 'OPENWEATHER_API_KEY=977ba23c8e07a995cd392197671cec8f' >> .env
-echo 'AIRNOW_API_KEY=AB22CC3D-8A9C-4E08-9B6F-1AF7DAD0F961' >> .env
-echo 'PURPLEAIR_API_KEY=36F61ACC-956B-11F0-BDE5-4201AC1DC121' >> .env
+echo "OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:?set OPENWEATHER_API_KEY}" >> .env
+echo "AIRNOW_API_KEY=${AIRNOW_API_KEY:?set AIRNOW_API_KEY}" >> .env
+echo "PURPLEAIR_API_KEY=${PURPLEAIR_API_KEY:?set PURPLEAIR_API_KEY}" >> .env
 
 # JWT Configuration
-echo 'JWT_SECRET=m7lWxPyLdVXg7dk61ayrxjwJGFzoIZIcxixJgeGTuaY' >> .env
+echo "JWT_SECRET=${JWT_SECRET:?set JWT_SECRET}" >> .env
 echo 'JWT_ALGORITHM=HS256' >> .env
 echo 'JWT_EXPIRE_MINUTES=30' >> .env
 

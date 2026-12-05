@@ -3,6 +3,7 @@ import os
 from datetime import datetime
 from typing import Dict, Any, Optional
 from utils.logger import setup_logger
+from utils.http_retry import retrying_client
 
 logger = setup_logger()
 
@@ -24,7 +25,7 @@ class WeatherService:
             "units": "metric"
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -47,7 +48,7 @@ class WeatherService:
             "cnt": days * 8  # 8 forecasts per day (3-hour intervals)
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()

@@ -6,7 +6,7 @@ fastapi>=0.104.0,<1.0.0
 uvicorn[standard]>=0.24.0,<1.0.0
 
 # Database & Auth
-supabase>=2.0.0,<3.0.0
+supabase>=2.34.0,<3.0.0  # older 2.x rejected sb_publishable_/sb_secret_ keys
 psycopg2-binary>=2.9.0,<3.0.0
 
 # Security

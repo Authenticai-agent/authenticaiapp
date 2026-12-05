@@ -14,6 +14,7 @@ import json
 from dataclasses import dataclass
 from geoip2 import database, errors as geoip_errors
 import ipaddress
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +100,7 @@ class LocationIntelligenceEngine:
             lat, lon = gps_coords['lat'], gps_coords['lon']
             
             # Get detailed location info from reverse geocoding
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # Use OpenWeather reverse geocoding
                 reverse_geo_response = await client.get(
                     "http://api.openweathermap.org/geo/1.0/reverse",
@@ -151,7 +152,7 @@ class LocationIntelligenceEngine:
                 clean_ip = clean_ip[7:]  # Remove IPv6 prefix
             
             # Use IPGeolocation.io (free tier: 1000 requests/month)
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 response = await client.get(
                     "https://api.ipgeolocation.io/ipgeo",
                     params={
@@ -188,7 +189,7 @@ class LocationIntelligenceEngine:
             
             if mcc and mnc:
                 # Use cell tower geolocation services
-                async with httpx.AsyncClient() as client:
+                async with retrying_client() as client:
                     response = await client.get(
                         "https://api.mylnikov.org/geolocation/cell",
                         params={
@@ -245,7 +246,7 @@ class LocationIntelligenceEngine:
     async def _get_elevation(self, lat: float, lon: float) -> float:
         """Get elevation for location"""
         try:
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 response = await client.get(
                     "https://api.open-elevation.com/api/v1/lookup",
                     params={"locations": f"{lat},{lon}"}

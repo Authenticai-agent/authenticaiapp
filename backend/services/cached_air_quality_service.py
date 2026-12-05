@@ -8,6 +8,7 @@ from typing import Dict, Any, Optional
 from datetime import datetime
 import logging
 from utils.cache_manager import cache_manager
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +75,7 @@ class CachedAirQualityService:
             "appid": self.openweather_key
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             response = await client.get(url, params=params, timeout=10.0)
             response.raise_for_status()
             data = response.json()
@@ -150,7 +151,7 @@ class CachedAirQualityService:
                 "units": "metric"
             }
             
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 response = await client.get(url, params=params, timeout=10.0)
                 response.raise_for_status()
                 data = response.json()

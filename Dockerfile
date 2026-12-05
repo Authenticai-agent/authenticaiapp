@@ -33,5 +33,9 @@ USER appuser
 # Expose port (Railway will set $PORT)
 EXPOSE 8000
 
+# Container-level liveness check (Railway uses healthcheckPath in railway.toml)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -fsS "http://localhost:${PORT:-8000}/health" || exit 1
+
 # Start application
 CMD uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}

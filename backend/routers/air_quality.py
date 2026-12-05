@@ -6,6 +6,8 @@ import os
 import uuid
 
 import logging
+from utils.http_retry import retrying_client
+from utils.errors import public_error
 logger = logging.getLogger(__name__)
 
 def generate_location_based_fallback(lat: float, lon: float) -> tuple:
@@ -189,7 +191,7 @@ class AirQualityService:
             "API_KEY": self.airnow_api_key
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -211,7 +213,7 @@ class AirQualityService:
             "features": "breezometer_aqi,local_aqi,health_recommendations,sources_and_effects,dominant_pollutant_concentrations,pollutants_concentrations,pollutants_aqi_information"
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -236,7 +238,7 @@ class AirQualityService:
             "appid": self.openweather_api_key
         }
 
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -255,7 +257,7 @@ class AirQualityService:
                 raise HTTPException(status_code=503, detail="OpenWeather service unavailable")
             except Exception as e:
                 logger.error(f"OpenWeather API error: {e}")
-                raise HTTPException(status_code=503, detail=f"OpenWeather service error: {str(e)}")
+                raise HTTPException(status_code=503, detail=f"OpenWeather service error: {public_error(e)}")
     
     @cached(category='air_quality', ttl=3600)  # Cache for 1 hour
     async def get_purpleair_data(self, lat: float, lon: float) -> dict:
@@ -267,7 +269,7 @@ class AirQualityService:
         logger.info(f"Fetching fresh PurpleAir data for {lat}, {lon}")
         
         try:
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # PurpleAir API v1 - Get sensors near location
                 sensors_url = "https://api.purpleair.com/v1/sensors"
                 
@@ -396,7 +398,7 @@ class AirQualityService:
             return {}
         
         try:
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # Get current weather data for additional environmental factors
                 weather_url = "http://api.openweathermap.org/data/2.5/weather"
                 weather_params = {
@@ -500,7 +502,7 @@ class AirQualityService:
                 
         except Exception as e:
             logger.error(f"Error fetching comprehensive environmental data: {e}")
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Environmental data service failed: {str(e)}")
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Environmental data service failed: {public_error(e)}")
     
     async def _get_solar_magnetic_data(self, client: httpx.AsyncClient, lat: float, lon: float) -> dict:
         """Get comprehensive solar magnetic activity and space weather data from NOAA with location-specific adjustments"""
@@ -1057,7 +1059,7 @@ class AirQualityService:
             raise HTTPException(status_code=500, detail="OpenWeather API key not configured")
 
         try:
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # Get 5-day weather forecast
                 forecast_url = "http://api.openweathermap.org/data/2.5/forecast"
                 forecast_params = {

@@ -23,6 +23,7 @@ from services.advanced_time_series_models import advanced_timeseries_engine
 from services.bayesian_neural_networks import bayesian_nn_engine
 from services.contextual_bandits import contextual_bandits_engine
 from services.graph_neural_networks import gnn_engine
+from utils.errors import public_error
 
 logger = setup_logger()
 
@@ -943,7 +944,7 @@ class PredictionModel:
             logger.error(f"Error args: {e.args}")
             import traceback
             logger.error(f"Full traceback: {traceback.format_exc()}")
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"AI analysis failed: {str(e)}")
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"AI analysis failed: {public_error(e)}")
 
     def _create_fallback_analysis(self, environmental_data: Dict[str, Any],
                                  user_context: Dict[str, Any]) -> Dict[str, Any]:

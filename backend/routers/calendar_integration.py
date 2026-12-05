@@ -6,6 +6,7 @@ Based on: appointment type, weather forecast, air quality, user health profile
 
 from fastapi import APIRouter, HTTPException, Depends, Request
 from fastapi.responses import RedirectResponse
+from utils.auth_utils import require_user_scope
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
 from pydantic import BaseModel
@@ -17,6 +18,7 @@ import httpx
 from google_auth_oauthlib.flow import Flow
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -134,7 +136,7 @@ async def oauth_callback(code: str, state: str, request: Request):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/connect-calendar")
+@router.post("/connect-calendar", dependencies=[Depends(require_user_scope)])
 async def connect_calendar(auth: CalendarAuth) -> Dict[str, Any]:
     """
     Store user's Google Calendar access token
@@ -163,7 +165,7 @@ async def connect_calendar(auth: CalendarAuth) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/upcoming-appointments/{user_id}")
+@router.get("/upcoming-appointments/{user_id}", dependencies=[Depends(require_user_scope)])
 async def get_upcoming_appointments(
     user_id: str,
     days_ahead: int = 2
@@ -200,7 +202,7 @@ async def get_upcoming_appointments(
         time_min = now.isoformat() + 'Z'
         time_max = (now + timedelta(days=days_ahead)).isoformat() + 'Z'
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             response = await client.get(
                 'https://www.googleapis.com/calendar/v3/calendars/primary/events',
                 params={
@@ -261,7 +263,7 @@ async def get_upcoming_appointments(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/appointment-recommendations")
+@router.post("/appointment-recommendations", dependencies=[Depends(require_user_scope)])
 async def get_appointment_recommendations(data: Dict[str, Any]) -> Dict[str, Any]:
     """
     Generate personalized health recommendations for upcoming appointment
@@ -436,7 +438,7 @@ USER HEALTH PROFILE:
     return context
 
 
-@router.delete("/disconnect-calendar/{user_id}")
+@router.delete("/disconnect-calendar/{user_id}", dependencies=[Depends(require_user_scope)])
 async def disconnect_calendar(user_id: str) -> Dict[str, Any]:
     """Disconnect Google Calendar"""
     try:
