@@ -36,15 +36,7 @@ allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http:/
 allowed_origins = [origin.strip() for origin in allowed_origins_str.split(",")]
 logger.info(f"✅ CORS allowed origins: {allowed_origins}")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=allowed_origins,  # Includes Netlify domain
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
-    allow_headers=["*"],
-    expose_headers=["*"],
-    max_age=3600,  # Cache preflight requests for 1 hour
-)
+# CORS middleware is added further down so it is the outermost layer.
 
 # Rate Limiting Middleware (protects against brute force and API abuse)
 from middleware.rate_limit import rate_limit_middleware
@@ -67,6 +59,18 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 app.add_middleware(SecurityHeadersMiddleware)
+
+# CORS must be added last so it wraps everything, including 429s from the
+# rate limiter and 500s; otherwise browsers report those as CORS errors.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,  # Includes Netlify domain
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+    allow_headers=["*"],
+    expose_headers=["*"],
+    max_age=3600,  # Cache preflight requests for 1 hour
+)
 
 # Include routers
 from routers.air_quality import router as air_quality_router

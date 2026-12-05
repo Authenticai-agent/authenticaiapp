@@ -2,7 +2,8 @@
 Rate Limiting Middleware
 Protects against brute force attacks and API abuse
 """
-from fastapi import Request, HTTPException, status
+from fastapi import Request, status
+from fastapi.responses import JSONResponse
 from datetime import datetime, timedelta
 from collections import defaultdict
 from typing import Dict, Tuple
@@ -33,22 +34,25 @@ class RateLimiter:
         self.cleanup_counter = 0
     
     def get_client_ip(self, request: Request) -> str:
-        """Get client IP address"""
-        # Check for forwarded IP (behind proxy)
+        """Get client IP address.
+
+        Use the right-most X-Forwarded-For entry: it is the one appended by
+        our own proxy (Railway). Left-most entries are supplied by the client
+        and can be spoofed to dodge the limiter.
+        """
         forwarded = request.headers.get("X-Forwarded-For")
         if forwarded:
-            return forwarded.split(",")[0].strip()
-        
-        # Check for real IP
-        real_ip = request.headers.get("X-Real-IP")
-        if real_ip:
-            return real_ip
-        
-        # Fallback to direct connection IP
+            parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+            if parts:
+                return parts[-1]
+
         return request.client.host if request.client else "unknown"
-    
+
     def get_limit(self, endpoint: str) -> int:
         """Get rate limit for endpoint"""
+        # Limits are keyed without the API version prefix
+        if endpoint.startswith("/api/v1"):
+            endpoint = endpoint[len("/api/v1"):]
         # Check for exact match
         if endpoint in self.limits:
             return self.limits[endpoint]
@@ -147,12 +151,16 @@ async def rate_limit_middleware(request: Request, call_next):
             f"{current_count}/{limit} requests per minute"
         )
         
-        raise HTTPException(
+        # Return the response directly: an HTTPException raised from HTTP
+        # middleware is not handled by FastAPI and would surface as a 500.
+        return JSONResponse(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail={
-                "error": "Rate limit exceeded",
-                "message": f"Too many requests. Limit: {limit} requests per minute.",
-                "retry_after": 60
+            content={
+                "detail": {
+                    "error": "Rate limit exceeded",
+                    "message": f"Too many requests. Limit: {limit} requests per minute.",
+                    "retry_after": 60
+                }
             },
             headers={"Retry-After": "60"}
         )
