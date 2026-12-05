@@ -118,7 +118,7 @@ async def get_cost_info() -> Dict[str, Any]:
 
 @router.get("/metrics")
 async def get_admin_metrics(
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ) -> Dict[str, Any]:
     """Get aggregated metrics for admin dashboard"""
@@ -193,7 +193,7 @@ async def get_admin_metrics(
 
 @router.get("/correlations")
 async def get_correlations(
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ) -> List[Dict[str, Any]]:
     """Get AI-discovered correlations"""
@@ -243,7 +243,7 @@ async def get_correlations(
 @router.get("/export/{data_type}")
 async def export_data(
     data_type: str,
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ):
     """Export analytics data as CSV"""
@@ -301,7 +301,7 @@ async def export_data(
 
 @router.get("/feature-analytics")
 async def get_feature_analytics(
-    range: str = Query("7d", regex="^(7d|30d|90d)$"),
+    range: str = Query("7d", pattern="^(7d|30d|90d)$"),
     admin: User = Depends(require_admin)
 ) -> Dict[str, Any]:
     """Get detailed feature analytics"""

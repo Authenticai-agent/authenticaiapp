@@ -11,6 +11,7 @@ from starlette.responses import Response
 import uvicorn
 import os
 import asyncio
+from contextlib import asynccontextmanager
 import logging
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
@@ -30,7 +31,24 @@ def _require_same_user(user_id: str, current_user: User) -> None:
 
 load_dotenv()
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start background services on startup and stop them on shutdown."""
+    task = None
+    try:
+        from services.background_intelligence import background_intelligence
+        # Keep a reference so the task is not garbage-collected mid-run.
+        task = asyncio.create_task(background_intelligence.start_service())
+        logger.info("🧠 Background Intelligence Service started")
+    except Exception as e:
+        logger.error(f"Failed to start background services: {e}")
+    yield
+    if task is not None:
+        task.cancel()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Authenticai Ultra-Lean API",
     description="Optimized for $14.99/month SaaS with 87% margins",
     version="1.0.0-lean"
@@ -1591,33 +1609,6 @@ async def test_seven_day_inactivity_scenario():
         
     except Exception as e:
         return {"error": f"Failed to test seven day scenario: {str(e)}"}
-
-async def start_background_services():
-    """Start background intelligence services"""
-    try:
-        from services.background_intelligence import background_intelligence
-        
-        # Start background intelligence service in the background
-        asyncio.create_task(background_intelligence.start_service())
-        
-        logger.info("🧠 Background Intelligence Service starting...")
-        
-    except Exception as e:
-        logger.error(f"Failed to start background services: {e}")
-
-async def startup_event():
-    """Start background services on app startup"""
-    try:
-        from services.background_intelligence import background_intelligence
-        # Schedule background intelligence service
-        asyncio.create_task(background_intelligence.start_service())
-        logger.info("🧠 Background Intelligence Service started")
-    except Exception as e:
-        logger.error(f"Failed to start background services: {e}")
-
-@app.on_event("startup")
-async def startup_event_handler():
-    await startup_event()
 
 if __name__ == "__main__":
     uvicorn.run(
