@@ -177,7 +177,7 @@ async def get_environmental_update_for_current_location(
         risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)
         
         # Generate location-specific briefing
-        briefing = premium_lean_engine.generate_premium_briefing(environmental_data, {
+        briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, {
             'age': 35,
             'allergies': ['pollen', 'dust'],
             'asthma_severity': 'moderate',

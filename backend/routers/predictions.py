@@ -74,7 +74,7 @@ async def get_daily_forecast_test(
         risk_score = risk_analysis['risk_score']
         
         # Generate dynamic briefing
-        briefing = premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
+        briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
         
         # Get quantified recommendations
         recommendations_data = premium_lean_engine.get_quantified_recommendations(

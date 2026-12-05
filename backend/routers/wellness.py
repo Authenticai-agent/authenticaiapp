@@ -9,10 +9,13 @@ from datetime import datetime, timedelta
 from pydantic import BaseModel
 import os
 from services.llm_config import get_gemini_model
+from utils.security import SecurityValidator
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# Configure Gemini AI
 
 # ============================================================================
 # TEST ENDPOINT
@@ -510,6 +513,7 @@ Format as JSON:
         
         return {
             "status": "success",
+            "source": "gemini",
             "user_state": {
                 "mood": request.current_mood,
                 "stress_level": request.stress_level,
@@ -521,8 +525,13 @@ Format as JSON:
         }
         
     except Exception as e:
-        # Fallback recommendations if AI fails
+        # Fallback recommendations if AI fails; log why so a dead key or model shows up in Railway logs
+        logger.warning(
+            f"AI self-care failed, using fallback: {type(e).__name__}: "
+            f"{SecurityValidator.sanitize_api_keys(str(e))[:300]}"
+        )
         fallback = get_fallback_recommendations(request)
+        fallback["source"] = "fallback"
         return fallback
 
 

@@ -163,13 +163,14 @@ class PremiumLeanEngine:
             logger.error(f"Risk calculation error: {e}")
             return {'risk_score': 50.0, 'risk_level': 'moderate', 'top_factors': []}
     
-    def generate_premium_briefing(self, environmental_data: Dict, user_profile: Dict) -> str:
+    async def generate_premium_briefing(self, environmental_data: Dict, user_profile: Dict) -> str:
         """
         DYNAMIC DAILY BRIEFING - Personalized, adaptive, science-backed
         Uses dynamic_briefing_engine for unique daily briefings
         """
         # Use dynamic briefing engine for comprehensive personalization
-        return dynamic_briefing_engine.generate_daily_briefing(environmental_data, user_profile)
+        # generate_daily_briefing is async; returning it un-awaited sent a coroutine to the API response
+        return await dynamic_briefing_engine.generate_daily_briefing(environmental_data, user_profile)
     
     def generate_premium_briefing_legacy(self, environmental_data: Dict, user_profile: Dict) -> str:
         """
