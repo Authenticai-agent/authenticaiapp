@@ -26,7 +26,7 @@ flwr>=1.7.0
 # LLM (Minimal HuggingFace)
 transformers>=4.30.0
 torch>=2.0.0
-accelerate>=0.20.0
+accelerate>=1.16.0
 safetensors>=0.3.0
 
 # Basic utilities
