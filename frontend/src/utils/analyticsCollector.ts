@@ -98,12 +98,13 @@ class AnalyticsCollector {
 
     try {
       const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
-      await fetch(`${API_BASE_URL}/analytics/events`, {
+      // Backend route: POST /api/v1/admin/analytics/events, body is a JSON array of events
+      await fetch(`${API_BASE_URL}/admin/analytics/events`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ events: eventsToSend }),
+        body: JSON.stringify(eventsToSend),
       });
     } catch (error) {
       console.error('Error flushing analytics:', error);

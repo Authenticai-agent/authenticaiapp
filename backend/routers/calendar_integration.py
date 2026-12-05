@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from pydantic import BaseModel
 import os
 import logging
-import google.generativeai as genai
+from services.llm_config import get_gemini_model
 from services.supabase_client import get_supabase_client
 import httpx
 from google_auth_oauthlib.flow import Flow
@@ -29,19 +29,8 @@ GOOGLE_REDIRECT_URI = os.getenv('GOOGLE_REDIRECT_URI', 'http://localhost:3000/ca
 
 SCOPES = ['https://www.googleapis.com/auth/calendar.readonly']
 
-# Initialize Gemini for recommendations
-api_key = os.getenv("GEMINI_API_KEY")
-if api_key:
-    try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('models/gemini-2.5-flash')
-        logger.info("✅ Gemini initialized for calendar recommendations")
-    except Exception as e:
-        logger.error(f"❌ Failed to initialize Gemini: {e}")
-        model = None
-else:
-    logger.warning("⚠️ GEMINI_API_KEY not found")
-    model = None
+# Initialize Gemini (model name from GEMINI_MODEL env, see services/llm_config.py)
+model = get_gemini_model()
 
 
 class CalendarAuth(BaseModel):

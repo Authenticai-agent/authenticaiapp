@@ -3,6 +3,7 @@ from typing import Dict, Any, Optional, List
 from datetime import datetime
 from utils.logger import setup_logger
 from fastapi import HTTPException, status
+from services.llm_config import get_gemini_model
 
 logger = setup_logger()
 
@@ -378,27 +379,24 @@ class LLMService:
                     raise
     
     async def _query_openai(self, system_prompt: str, user_prompt: str) -> str:
-        """Query OpenAI model using the cheapest option: GPT-4o Mini"""
-        if not self.openai_client:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="OpenAI client not initialized")
+        """
+        Legacy fallback name kept for existing call sites. OpenAI was removed;
+        this now runs the configured Gemini model (GEMINI_MODEL, see services/llm_config.py).
+        """
+        import asyncio
+        model = get_gemini_model()
+        if model is None:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="LLM not configured")
         try:
-            response = await self.openai_client.chat.completions.create(
-                model="gpt-4o-mini",  # Cheapest OpenAI model: $0.15/1M input, $0.60/1M output
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
-                ],
-                max_tokens=2000,
-                temperature=0.7
-            )
-            content = response.choices[0].message.content
+            response = await asyncio.to_thread(model.generate_content, f"{system_prompt}\n\n{user_prompt}")
+            content = getattr(response, "text", None)
             if not content or content.strip() == "":
-                raise Exception("OpenAI returned empty response")
+                raise Exception("Gemini returned empty response")
             return content
         except Exception as e:
-            logger.error(f"OpenAI API error: {e}")
-            raise
-    
+            logger.error(f"Gemini API error: {type(e).__name__}")
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="LLM service unavailable")
+
     def _fallback_response(self, query: str, user_context: Dict[str, Any]) -> str:
         """Provide fallback response when LLM services are unavailable"""
         query_lower = query.lower()
