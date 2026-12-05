@@ -7,7 +7,7 @@ import uuid
 
 import logging
 from utils.http_retry import retrying_client
-from utils.errors import public_error
+from utils.errors import public_error, redact
 from utils.us_aqi import us_aqi
 logger = logging.getLogger(__name__)
 
@@ -843,12 +843,20 @@ class AirQualityService:
                 # Area endpoint: bounding box of ~1 degree (~110 km) around the point, last 1 day
                 west, south = max(-180.0, lon - 1.0), max(-90.0, lat - 1.0)
                 east, north = min(180.0, lon + 1.0), min(90.0, lat + 1.0)
-                fire_url = (
-                    "https://firms.modaps.eosdis.nasa.gov/api/area/csv/"
-                    f"{map_key}/VIIRS_SNPP_NRT/{west:.3f},{south:.3f},{east:.3f},{north:.3f}/1"
-                )
-                fire_response = await client.get(fire_url, timeout=15.0)
-                fire_response.raise_for_status()
+                # Suomi NPP (VIIRS_SNPP_NRT) stopped delivering fire data in
+                # November 2026, so it returned an empty CSV for every location.
+                # NOAA-20 and NOAA-21 carry the same VIIRS sensor.
+                bbox = f"{west:.3f},{south:.3f},{east:.3f},{north:.3f}"
+                rows = []
+                for sensor in ("VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT"):
+                    fire_url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{map_key}/{sensor}/{bbox}/1"
+                    fire_response = await client.get(fire_url, timeout=15.0)
+                    fire_response.raise_for_status()
+                    text = fire_response.text
+                    # FIRMS answers some errors (bad key, rate limit) with 200 and plain text.
+                    if not text.lstrip().lower().startswith("latitude"):
+                        raise ValueError(f"FIRMS {sensor} returned non-CSV response")
+                    rows.extend(csv.DictReader(io.StringIO(text)))
 
                 # VIIRS confidence is categorical: l(ow), n(ominal), h(igh)
                 confidence_map = {"l": 30.0, "n": 60.0, "h": 90.0}
@@ -856,13 +864,19 @@ class AirQualityService:
                 fire_count = 0
                 max_confidence = 0.0
                 total_fires = 0
+                seen_spots = set()
 
-                for row in csv.DictReader(io.StringIO(fire_response.text)):
+                for row in rows:
                     try:
                         fire_lat = float(row["latitude"])
                         fire_lon = float(row["longitude"])
                     except (KeyError, TypeError, ValueError):
                         continue
+                    # Both satellites often see the same fire; count each ~1 km spot once.
+                    spot = (round(fire_lat, 2), round(fire_lon, 2))
+                    if spot in seen_spots:
+                        continue
+                    seen_spots.add(spot)
                     raw_conf = (row.get("confidence") or "").strip().lower()
                     try:
                         confidence = confidence_map.get(raw_conf, float(raw_conf))
@@ -896,7 +910,7 @@ class AirQualityService:
                 })
 
             except Exception as e:
-                logger.warning(f"Could not fetch fire hotspots from NASA FIRMS: {type(e).__name__}")
+                logger.warning(f"Could not fetch fire hotspots from NASA FIRMS: {type(e).__name__}: {redact(str(e))}")
                 fire_data.update(self._estimate_fire_risk(lat, lon))
 
             # 3. Try to get fire footprints (KML) if MAP_KEY is available
