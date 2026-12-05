@@ -259,3 +259,48 @@ def test_us_aqi_matches_epa_breakpoints():
     assert us_aqi({"pm2_5": 35.4}) == 100
     assert us_aqi({"pm2_5": 55.5}) == 151
     assert us_aqi({}) is None
+
+
+# --- NASA FIRMS -------------------------------------------------------------
+
+def test_firms_uses_noaa_satellites_and_dedupes(monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+    from routers.air_quality import AirQualityService
+
+    monkeypatch.setenv("NASA_FIRMS_MAP_KEY", "testkey")
+    csv_text = ("latitude,longitude,bright_ti4,confidence,acq_date,acq_time,satellite\n"
+                "12.01,8.52,330,h,2026-12-05,1200,N20\n"
+                "12.30,8.70,320,n,2026-12-05,1200,N20\n")
+    urls = []
+
+    async def fake_get(url, **kw):
+        urls.append(url)
+        resp = MagicMock()
+        resp.text = csv_text
+        resp.raise_for_status = MagicMock()
+        return resp
+
+    client = MagicMock()
+    client.get = AsyncMock(side_effect=fake_get)
+    service = AirQualityService.__new__(AirQualityService)
+    data = asyncio.run(service._get_fire_data(client, 12.0, 8.52))
+    assert any("VIIRS_NOAA20_NRT" in u for u in urls) and any("VIIRS_NOAA21_NRT" in u for u in urls)
+    assert not any("SNPP" in u for u in urls)
+    assert data["fires_within_100km"] == 2  # same 2 spots from both satellites, counted once
+    assert data["data_source"] == "nasa_firms"
+
+
+def test_firms_non_csv_answer_falls_back_to_estimate(monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+    from routers.air_quality import AirQualityService
+
+    monkeypatch.setenv("NASA_FIRMS_MAP_KEY", "testkey")
+    resp = MagicMock(text="Invalid MAP_KEY.")
+    resp.raise_for_status = MagicMock()
+    client = MagicMock()
+    client.get = AsyncMock(return_value=resp)
+    service = AirQualityService.__new__(AirQualityService)
+    data = asyncio.run(service._get_fire_data(client, 12.0, 8.52))
+    assert data["data_source"] == "estimated"
