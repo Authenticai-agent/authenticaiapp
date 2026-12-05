@@ -423,7 +423,7 @@ const AirQuality: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Visibility</span>
-                  <span className="font-medium">{weather.visibility} km</span>
+                  <span className="font-medium">{weather.visibility != null ? `${(weather.visibility / 1000).toFixed(1)} km` : '–'}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Wind</span>
@@ -433,7 +433,7 @@ const AirQuality: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">UV Index</span>
-                  <span className="font-medium">{environmentalData.uv_index?.toFixed(1)}</span>
+                  <span className="font-medium">{environmentalData.uv_index != null ? environmentalData.uv_index.toFixed(1) : '–'}</span>
                 </div>
                 <div className="pt-2 border-t">
                   <p className="text-sm text-gray-600 capitalize">{weather.description}</p>
@@ -574,7 +574,7 @@ const AirQuality: React.FC = () => {
                   {forest_fires?.fire_risk_level || 'Unknown'}
                 </span>
               </div>
-              {forest_fires?.max_confidence && forest_fires.max_confidence > 0 && (
+              {(forest_fires?.max_confidence ?? 0) > 0 && (
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Max Confidence</span>
                   <span className="font-medium">{forest_fires.max_confidence}%</span>

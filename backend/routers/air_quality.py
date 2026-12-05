@@ -8,6 +8,7 @@ import uuid
 import logging
 from utils.http_retry import retrying_client
 from utils.errors import public_error
+from utils.us_aqi import us_aqi
 logger = logging.getLogger(__name__)
 
 def generate_location_based_fallback(lat: float, lon: float) -> tuple:
@@ -432,9 +433,14 @@ class AirQualityService:
                     "appid": self.openweather_api_key
                 }
                 
-                uv_response = await client.get(uv_url, params=uv_params)
-                uv_response.raise_for_status()
-                uv_data = uv_response.json()
+                # UV is a nice-to-have: never let it take down the whole response.
+                try:
+                    uv_response = await client.get(uv_url, params=uv_params)
+                    uv_response.raise_for_status()
+                    uv_data = uv_response.json()
+                except Exception as e:
+                    logger.warning(f"UV index unavailable: {type(e).__name__}")
+                    uv_data = {}
                 
                 # Get solar magnetic activity (space weather)
                 solar_data = await self._get_solar_magnetic_data(client, lat, lon)
@@ -1450,7 +1456,7 @@ class AirQualityService:
                 aqi_scale_map = {1: 50, 2: 100, 3: 150, 4: 200, 5: 300}
                 if main.get("aqi") is None:
                     raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="AQI data missing")
-                normalized["aqi"] = aqi_scale_map.get(main.get("aqi"))
+                normalized["aqi"] = us_aqi(components) or aqi_scale_map.get(main.get("aqi"))
                 
                 # All available pollutant concentrations (μg/m³) with validation
                 def validate_pollutant(value, name):
@@ -1816,7 +1822,7 @@ async def get_comprehensive_environmental_data_test_endpoint(
         
         # Convert AQI from 1-5 scale to 0-500 scale
         aqi_scale_map = {1: 50, 2: 100, 3: 150, 4: 200, 5: 300}
-        aqi = aqi_scale_map.get(main.get("aqi", 1), 50)
+        aqi = us_aqi(components) or aqi_scale_map.get(main.get("aqi", 1), 50)
         
         # Get pollutant concentrations (μg/m³)
         pm25 = components.get("pm2_5", 0)
@@ -1860,7 +1866,7 @@ async def get_comprehensive_environmental_data_test_endpoint(
                     "wind_direction": weather.get("wind_direction"),
                     "description": weather.get("description")
                 },
-                "uv_index": uv_data.get("uv_index"),
+                "uv_index": uv_data.get("value", uv_data.get("uv_index")),
                 "pollen": environmental_data.get("pollen", {}),
                 "purpleair": environmental_data.get("purpleair", {}),
                 "solar_magnetic": environmental_data.get("solar", {}),
@@ -1936,7 +1942,7 @@ async def get_comprehensive_environmental_data_endpoint(
         aqi_scale_map = {1: 50, 2: 100, 3: 150, 4: 200, 5: 300}
         if main.get("aqi") is None:
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="AQI data missing")
-        aqi_value = aqi_scale_map.get(main.get("aqi"))
+        aqi_value = us_aqi(components) or aqi_scale_map.get(main.get("aqi"))
         
         # Get PM values with validation
         pm25 = validate_pollutant(components.get("pm2_5"), "pm2_5")
