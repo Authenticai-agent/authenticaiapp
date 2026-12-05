@@ -821,76 +821,63 @@ class AirQualityService:
                 "data_availability": {}
             }
             
-            # Note: NASA FIRMS requires a free MAP_KEY for API access
-            # For now, we'll use the public country endpoint as fallback
-            # In production, you should register for a MAP_KEY at:
-            # https://firms.modaps.eosdis.nasa.gov/api/
-            
-            # 1. Get fire data availability first
+            # NASA FIRMS needs a free MAP_KEY (https://firms.modaps.eosdis.nasa.gov/api/map_key/).
+            # Without one every FIRMS endpoint answers 400, so skip the call and estimate instead.
+            map_key = os.getenv("NASA_FIRMS_MAP_KEY")
+            if not map_key:
+                fire_data.update(self._estimate_fire_risk(lat, lon))
+                return fire_data
+
             try:
-                availability_url = "https://firms.modaps.eosdis.nasa.gov/api/data_availability"
-                availability_response = await client.get(availability_url, timeout=10.0)
-                availability_response.raise_for_status()
-                availability_data = availability_response.json()
-                
-                if availability_data:
-                    fire_data["data_availability"] = availability_data
-                    
-            except Exception as e:
-                logger.debug(f"Could not fetch fire data availability: {e}")
-            
-            # 2. Get fire hotspots using public country endpoint (USA only)
-            try:
-                # Use VIIRS_SNPP_NRT for better resolution
-                fire_url = f"https://firms.modaps.eosdis.nasa.gov/api/country/csv/VIIRS_SNPP_NRT/USA/1"
-                
+                import csv
+                import io
+
+                # Area endpoint: bounding box of ~1 degree (~110 km) around the point, last 1 day
+                west, south = max(-180.0, lon - 1.0), max(-90.0, lat - 1.0)
+                east, north = min(180.0, lon + 1.0), min(90.0, lat + 1.0)
+                fire_url = (
+                    "https://firms.modaps.eosdis.nasa.gov/api/area/csv/"
+                    f"{map_key}/VIIRS_SNPP_NRT/{west:.3f},{south:.3f},{east:.3f},{north:.3f}/1"
+                )
                 fire_response = await client.get(fire_url, timeout=15.0)
                 fire_response.raise_for_status()
-                fire_csv = fire_response.text
-                
-                # Parse CSV and find nearby fires
+
+                # VIIRS confidence is categorical: l(ow), n(ominal), h(igh)
+                confidence_map = {"l": 30.0, "n": 60.0, "h": 90.0}
                 fires_nearby = []
                 fire_count = 0
-                max_confidence = 0
+                max_confidence = 0.0
                 total_fires = 0
-                
-                lines = fire_csv.strip().split('\n')
-                if len(lines) > 1:  # Skip header
-                    for line in lines[1:]:
-                        parts = line.split(',')
-                        if len(parts) >= 9:
-                            try:
-                                fire_lat = float(parts[0])
-                                fire_lon = float(parts[1])
-                                brightness = float(parts[2]) if parts[2] else None
-                                confidence = float(parts[8])
-                                
-                                total_fires += 1
-                                
-                                # Calculate distance (rough approximation)
-                                lat_diff = abs(fire_lat - lat)
-                                lon_diff = abs(fire_lon - lon)
-                                distance_approx = ((lat_diff ** 2 + lon_diff ** 2) ** 0.5) * 111  # km
-                                
-                                if distance_approx <= 100:  # Within 100km
-                                    fire_count += 1
-                                    max_confidence = max(max_confidence, confidence)
-                                    
-                                    if len(fires_nearby) < 10:  # Limit to 10 closest
-                                        fires_nearby.append({
-                                            "latitude": fire_lat,
-                                            "longitude": fire_lon,
-                                            "distance_km": round(distance_approx, 1),
-                                            "confidence": confidence,
-                                            "brightness": brightness,
-                                            "acq_date": parts[5] if len(parts) > 5 else None,
-                                            "acq_time": parts[6] if len(parts) > 6 else None,
-                                            "satellite": parts[7] if len(parts) > 7 else None
-                                        })
-                                        
-                            except (ValueError, IndexError, TypeError):
-                                continue
-                
+
+                for row in csv.DictReader(io.StringIO(fire_response.text)):
+                    try:
+                        fire_lat = float(row["latitude"])
+                        fire_lon = float(row["longitude"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    raw_conf = (row.get("confidence") or "").strip().lower()
+                    try:
+                        confidence = confidence_map.get(raw_conf, float(raw_conf))
+                    except ValueError:
+                        confidence = 0.0
+                    brightness = row.get("bright_ti4") or row.get("brightness")
+                    total_fires += 1
+
+                    distance_approx = (((fire_lat - lat) ** 2 + (fire_lon - lon) ** 2) ** 0.5) * 111  # km
+                    if distance_approx <= 100:
+                        fire_count += 1
+                        max_confidence = max(max_confidence, confidence)
+                        fires_nearby.append({
+                            "latitude": fire_lat,
+                            "longitude": fire_lon,
+                            "distance_km": round(distance_approx, 1),
+                            "confidence": confidence,
+                            "brightness": float(brightness) if brightness else None,
+                            "acq_date": row.get("acq_date"),
+                            "acq_time": row.get("acq_time"),
+                            "satellite": row.get("satellite")
+                        })
+
                 fire_data.update({
                     "fires_within_100km": fire_count,
                     "max_confidence": max_confidence,
@@ -898,12 +885,11 @@ class AirQualityService:
                     "nearby_fires": sorted(fires_nearby, key=lambda x: x["distance_km"])[:5],
                     "total_fires_detected": total_fires
                 })
-                
+
             except Exception as e:
-                logger.warning(f"Could not fetch fire hotspots from NASA FIRMS: {e}")
-                # Provide estimated fire risk based on location and season
+                logger.warning(f"Could not fetch fire hotspots from NASA FIRMS: {type(e).__name__}")
                 fire_data.update(self._estimate_fire_risk(lat, lon))
-            
+
             # 3. Try to get fire footprints (KML) if MAP_KEY is available
             # This requires a MAP_KEY, so we'll skip for now
             try:

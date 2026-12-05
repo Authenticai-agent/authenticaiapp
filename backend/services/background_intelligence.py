@@ -193,7 +193,7 @@ class BackgroundIntelligenceService:
             risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)
             
             # Generate briefing
-            briefing = premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
+            briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
             
             # Generate recommendations
             recommendations = premium_lean_engine.generate_personalized_recommendations(environmental_data, user_profile)
@@ -279,7 +279,7 @@ class BackgroundIntelligenceService:
             if intelligence_type == 'morning_briefing':
                 user_profile = self._generate_user_profile_from_intelligence(profile)
                 from services.premium_lean_engine import premium_lean_engine
-                briefing = premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
+                briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
                 
                 return {
                     'type': 'morning_briefing',

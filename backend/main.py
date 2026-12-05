@@ -642,7 +642,7 @@ async def get_consolidated_briefing(
         # In production, this would come from user database with preferences
         user_profile = generate_dynamic_user_profile(lat, lon)
         
-        briefing = premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
+        briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
         risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)
         risk_score = risk_analysis['risk_score']
         top_factors = risk_analysis['top_factors']
@@ -1320,7 +1320,7 @@ async def trigger_location_environmental_update(location_data: Dict[str, Any]):
         risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)
         
         # Generate location-specific briefing
-        location_briefing = premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
+        location_briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
         
         # Generate personalized recommendations for new location
         recommendations = premium_lean_engine.generate_personalized_recommendations(environmental_data, user_profile)

@@ -6,7 +6,7 @@ For user management, payment handling, and database operations
 from fastapi import FastAPI, Query, HTTPException, Depends
 from typing import Dict, Any, List, Optional
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from supabase import create_client, Client
 import logging
 from routers.admin import require_admin
@@ -34,16 +34,10 @@ def create_admin_endpoints(app: FastAPI):
             if not supabase:
                 return {"error": "Supabase not configured"}
             
-            # Try custom users table first, fallback to auth.users
-            try:
-                users_response = supabase.table('users').select("*").limit(limit).execute()
-                users = users_response.data
-                table_type = "custom_users_table"
-            except:
-                # Fallback to auth.users if custom table doesn't exist
-                users_response = supabase.table('auth.users').select("*").limit(limit).execute()
-                users = users_response.data
-                table_type = "auth_users_table"
+            # App accounts live in public.users (auth.users is not reachable through the REST API)
+            users_response = supabase.table('users').select("*").limit(limit).execute()
+            users = users_response.data or []
+            table_type = "custom_users_table"
             
             # Standardize user data format
             users_with_emails = []
@@ -304,9 +298,24 @@ def create_admin_endpoints(app: FastAPI):
             if not supabase:
                 return {"error": "Supabase not configured"}
             
-            # Get analytics data
-            users_response = supabase.table('auth.users').select("*").execute()
-            users = users_response.data
+            # Get analytics data (app accounts live in public.users)
+            users_response = supabase.table('users').select("*").execute()
+            users = users_response.data or []
+            now = datetime.now(timezone.utc)
+
+            def _ts(value):
+                """Parse an ISO timestamp into an aware UTC datetime (None if missing/invalid)."""
+                if not value:
+                    return None
+                try:
+                    dt = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+                    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+                except ValueError:
+                    return None
+
+            def _since(items, field, days):
+                cutoff = now - timedelta(days=days)
+                return len([i for i in items if (_ts(i.get(field)) or cutoff) > cutoff])
             
             try:
                 payments_response = supabase.table('payments').select("*").execute()
@@ -315,12 +324,13 @@ def create_admin_endpoints(app: FastAPI):
                 payments = []
             
             # Calculate metrics
-            active_users = len([u for u in users if u.get('email_confirmed_at')])
-            new_users_month = len([u for u in users if datetime.fromisoformat(u['created_at'].replace('Z', '')) > datetime.now() - timedelta(days=30)])
+            # public.users has no email confirmation column; count confirmed only if present
+            active_users = len([u for u in users if u.get('email_confirmed_at', True)])
+            new_users_month = _since(users, 'created_at', 30)
             
             total_revenue = sum(p.get('amount', 0) for p in payments if p.get('status') == 'completed')
-            monthly_revenue = sum(p.get('amount', 0) for p in payments if p.get('status') == 'completed' and 
-                                datetime.fromisoformat(p['paid_at'].replace('Z', '')) > datetime.now() - timedelta(days=30))
+            monthly_revenue = sum(p.get('amount', 0) for p in payments if p.get('status') == 'completed' and
+                                (_ts(p.get('paid_at')) or now - timedelta(days=31)) > now - timedelta(days=30))
             
             analytics = {
                 "overview": {
@@ -336,8 +346,8 @@ def create_admin_endpoints(app: FastAPI):
                     "success_rate": len([p for p in payments if p.get('status') == 'completed']) / len(payments) if payments else 0
                 },
                 "user_growth": {
-                    "new_users_today": len([u for u in users if datetime.fromisoformat(u['created_at'].replace('Z', '')) > datetime.now() - timedelta(days=1)]),
-                    "new_users_week": len([u for u in users if datetime.fromisoformat(u['created_at'].replace('Z', '')) > datetime.now() - timedelta(days=7)]),
+                    "new_users_today": _since(users, 'created_at', 1),
+                    "new_users_week": _since(users, 'created_at', 7),
                     "new_users_month": new_users_month
                 }
             }
@@ -360,7 +370,7 @@ def create_admin_endpoints(app: FastAPI):
                 return {"error": "Supabase not configured"}
             
             # Test database connection
-            test_response = supabase.table('auth.users').select("*").limit(1).execute()
+            test_response = supabase.table('users').select("id", count="exact").limit(1).execute()
             
             return {
                 "status": "healthy",

@@ -309,7 +309,7 @@ class AutomatedIntelligenceEngine:
         # Generate dynamic user profile based on location
         user_profile = self._generate_location_based_profile(profile.location)
         
-        briefing = premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
+        briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
         risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)
         
         return {

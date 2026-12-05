@@ -51,7 +51,7 @@ async def get_daily_briefing_test(
             'triggers': ['pm25', 'pollen']
         }
         
-        briefing = premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
+        briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
         risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)
         risk_score = risk_analysis['risk_score']
         top_factors = risk_analysis.get('top_factors', [])
