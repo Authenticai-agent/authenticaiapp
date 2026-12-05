@@ -1863,7 +1863,7 @@ async def get_comprehensive_environmental_data_test_endpoint(
                 "pollen": environmental_data.get("pollen", {}),
                 "purpleair": environmental_data.get("purpleair", {}),
                 "solar_magnetic": environmental_data.get("solar", {}),
-                "forest_fires": environmental_data.get("forest_fires", {}),
+                "forest_fires": environmental_data.get("fires", {}),
                 "precipitation": environmental_data.get("precipitation", {}),
                 "environmental_factors": environmental_data.get("environmental_factors", {})
             })

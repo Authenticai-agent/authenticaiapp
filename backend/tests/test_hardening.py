@@ -233,3 +233,17 @@ def test_pooled_connection_returned_even_if_close_never_called():
     del wrapper
     gc.collect()
     pool.putconn.assert_called_once()
+
+
+# --- Fire risk card --------------------------------------------------------
+
+def test_comprehensive_test_returns_fire_data(client):
+    from unittest.mock import AsyncMock
+    fires = {"fires_within_100km": 2, "fire_risk_level": "moderate", "data_source": "nasa_firms"}
+    service = MagicMock()
+    service.get_openweather_data = AsyncMock(return_value={"list": [{"main": {"aqi": 2}, "components": {"pm2_5": 5}}]})
+    service.get_comprehensive_environmental_data = AsyncMock(return_value={"fires": fires})
+    with patch("routers.air_quality.get_air_quality_service", return_value=service):
+        resp = client.get("/api/v1/air-quality/comprehensive-test?lat=34.05&lon=-118.25")
+    assert resp.status_code == 200, resp.text[:300]
+    assert resp.json()["forest_fires"]["fires_within_100km"] == 2

@@ -79,6 +79,7 @@ interface ComprehensiveEnvironmentalData {
     max_confidence: number;
     fire_risk_level: string;
     nearby_fires: any[];
+    data_source?: string;
   };
   precipitation: {
     total_rain_24h_mm: number;
@@ -552,8 +553,17 @@ const AirQuality: React.FC = () => {
             </div>
             <div className="space-y-3">
               <div className="text-center">
-                <div className="text-2xl font-bold text-gray-900">{forest_fires?.fires_within_100km ?? 0}</div>
-                <div className="text-xs text-gray-500">Fires within 100km</div>
+                {forest_fires?.data_source === 'estimated' || !forest_fires?.fire_risk_level ? (
+                  <>
+                    <div className="text-2xl font-bold text-gray-400">&ndash;</div>
+                    <div className="text-xs text-gray-500">Live fire counts unavailable, seasonal estimate</div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-2xl font-bold text-gray-900">{forest_fires.fires_within_100km ?? 0}</div>
+                    <div className="text-xs text-gray-500">Fires within 100km</div>
+                  </>
+                )}
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Risk Level</span>
