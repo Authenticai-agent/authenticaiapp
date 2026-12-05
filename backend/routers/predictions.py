@@ -229,8 +229,8 @@ async def get_flareup_risk(
             'kp_index': comprehensive_data.get('solar_magnetic', {}).get('kp_index', 0),
             
             # Fire Risk
-            'fires_nearby': comprehensive_data.get('forest_fires', {}).get('fires_within_100km', 0),
-            'fire_risk_level': comprehensive_data.get('forest_fires', {}).get('fire_risk_level', 'none'),
+            'fires_nearby': comprehensive_data.get('fires', {}).get('fires_within_100km', 0),
+            'fire_risk_level': comprehensive_data.get('fires', {}).get('fire_risk_level', 'none'),
             
             # PurpleAir VOCs
             'voc_level': comprehensive_data.get('purpleair', {}).get('avg_voc', 0)
