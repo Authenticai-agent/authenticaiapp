@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import httpx
 import os
 from services.premium_lean_engine import premium_lean_engine
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 
@@ -269,7 +270,7 @@ class AutomatedIntelligenceEngine:
     
     async def _fetch_environmental_data(self, location: Dict[str, float]) -> Dict[str, Any]:
         """Fetch real environmental data for location"""
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             # Weather data
             weather_response = await client.get(
                 f"https://api.openweathermap.org/data/2.5/weather",

@@ -12,6 +12,7 @@ import random
 import httpx
 import os
 from dataclasses import dataclass, asdict
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 
@@ -370,7 +371,7 @@ class BackgroundIntelligenceService:
         try:
             lat, lon = location['lat'], location['lon']
             
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # Weather data
                 weather_response = await client.get(
                     f"https://api.openweathermap.org/data/2.5/weather",

@@ -11,6 +11,7 @@ import logging
 from services.supabase_client import get_supabase_client
 import os
 import httpx
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -283,7 +284,7 @@ async def get_personalized_recommendations(user_id: str, aqi: float):
 async def get_air_quality_data(lat: float, lon: float) -> Dict[str, Any]:
     """Fetch real-time air quality data from OpenWeather API"""
     try:
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             response = await client.get(
                 f"http://api.openweathermap.org/data/2.5/air_pollution",
                 params={

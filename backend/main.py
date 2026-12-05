@@ -46,6 +46,7 @@ logger.info(f"✅ CORS allowed origins: {allowed_origins}")
 
 # Rate Limiting Middleware (protects against brute force and API abuse)
 from middleware.rate_limit import rate_limit_middleware
+from utils.http_retry import retrying_client
 app.middleware("http")(rate_limit_middleware)
 
 # Security Headers Middleware
@@ -163,7 +164,7 @@ async def get_hourly_predictions(
         import httpx
         
         # Fetch REAL environmental data from OpenWeather API
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             weather_response = await client.get(
                 f"https://api.openweathermap.org/data/2.5/weather",
                 params={
@@ -284,7 +285,7 @@ async def midday_check(
         import httpx
         
         # Fetch REAL current environmental data
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             # Get current weather
             weather_response = await client.get(
                 f"https://api.openweathermap.org/data/2.5/weather",
@@ -372,7 +373,7 @@ async def anomaly_alert(
         import httpx
         
         # Get REAL current ozone readings
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             air_response = await client.get(
                 f"https://api.openweathermap.org/data/2.5/air_pollution",
                 params={
@@ -470,7 +471,7 @@ async def log_symptom(
         from services.premium_lean_engine import premium_lean_engine
         
         # Get current environmental conditions when symptom occurred
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             air_response = await client.get(
                 f"https://api.openweathermap.org/data/2.5/air_pollution",
                 params={
@@ -538,7 +539,7 @@ async def get_quantified_recommendations(
         import httpx
         
         # Fetch REAL environmental data
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             weather_response = await client.get(
                 f"https://api.openweathermap.org/data/2.5/weather",
                 params={
@@ -614,7 +615,7 @@ async def get_consolidated_briefing(
         import httpx
         
         # Fetch REAL environmental data from APIs
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             # Get weather data
             weather_response = await client.get(
                 f"https://api.openweathermap.org/data/2.5/weather",

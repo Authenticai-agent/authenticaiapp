@@ -18,6 +18,7 @@ import httpx
 from google_auth_oauthlib.flow import Flow
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from utils.http_retry import retrying_client
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -201,7 +202,7 @@ async def get_upcoming_appointments(
         time_min = now.isoformat() + 'Z'
         time_max = (now + timedelta(days=days_ahead)).isoformat() + 'Z'
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             response = await client.get(
                 'https://www.googleapis.com/calendar/v3/calendars/primary/events',
                 params={

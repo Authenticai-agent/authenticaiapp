@@ -6,6 +6,7 @@ import os
 import uuid
 
 import logging
+from utils.http_retry import retrying_client
 logger = logging.getLogger(__name__)
 
 def generate_location_based_fallback(lat: float, lon: float) -> tuple:
@@ -189,7 +190,7 @@ class AirQualityService:
             "API_KEY": self.airnow_api_key
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -211,7 +212,7 @@ class AirQualityService:
             "features": "breezometer_aqi,local_aqi,health_recommendations,sources_and_effects,dominant_pollutant_concentrations,pollutants_concentrations,pollutants_aqi_information"
         }
         
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -236,7 +237,7 @@ class AirQualityService:
             "appid": self.openweather_api_key
         }
 
-        async with httpx.AsyncClient() as client:
+        async with retrying_client() as client:
             try:
                 response = await client.get(url, params=params)
                 response.raise_for_status()
@@ -267,7 +268,7 @@ class AirQualityService:
         logger.info(f"Fetching fresh PurpleAir data for {lat}, {lon}")
         
         try:
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # PurpleAir API v1 - Get sensors near location
                 sensors_url = "https://api.purpleair.com/v1/sensors"
                 
@@ -396,7 +397,7 @@ class AirQualityService:
             return {}
         
         try:
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # Get current weather data for additional environmental factors
                 weather_url = "http://api.openweathermap.org/data/2.5/weather"
                 weather_params = {
@@ -1057,7 +1058,7 @@ class AirQualityService:
             raise HTTPException(status_code=500, detail="OpenWeather API key not configured")
 
         try:
-            async with httpx.AsyncClient() as client:
+            async with retrying_client() as client:
                 # Get 5-day weather forecast
                 forecast_url = "http://api.openweathermap.org/data/2.5/forecast"
                 forecast_params = {
