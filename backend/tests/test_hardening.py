@@ -168,3 +168,25 @@ def test_api_errors_do_not_leak_upstream_details(client):
         resp = client.get("/api/v1/predictions/flareup-risk?lat=40.7&lon=-74.0")
     assert "LEAKEDKEY123" not in resp.text
     assert "appid" not in resp.text
+
+
+# --- Caching ----------------------------------------------------------------
+
+def test_cache_skips_errors_and_shares_nearby_coordinates():
+    import asyncio
+    from services.cache_service import cached, cache_service
+
+    calls = []
+
+    @cached(category="test", ttl=60)
+    async def fetch(lat, lon, fail=False):
+        calls.append((lat, lon))
+        return {"error": "upstream down"} if fail else {"pm25": 5}
+
+    cache_service.clear()
+    asyncio.run(fetch(40.71231, -74.00602, fail=True))
+    asyncio.run(fetch(40.71231, -74.00602, fail=True))
+    assert len(calls) == 2  # errors are not cached
+    asyncio.run(fetch(40.71231, -74.00602))
+    asyncio.run(fetch(40.71449, -74.00598))  # same ~1 km cell
+    assert len(calls) == 3
