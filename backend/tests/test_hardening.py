@@ -148,3 +148,23 @@ def test_webhook_returns_500_when_save_fails_so_stripe_retries(client):
         resp = client.post("/api/v1/stripe/webhook", content=b"{}",
                            headers={"stripe-signature": "t=1,v1=x"})
     assert resp.status_code == 500
+
+
+# --- Error messages -------------------------------------------------------
+
+def test_redact_masks_credentials():
+    from utils.errors import redact
+    msg = ("Client error for url 'http://api.openweathermap.org/data/2.5/weather"
+           "?lat=1&appid=abc123SECRET&units=metric' Bearer eyJabc.def postgresql://u:pw@h/db")
+    out = redact(msg)
+    assert "abc123SECRET" not in out and "eyJabc" not in out and ":pw@" not in out
+    assert "appid=REDACTED" in out
+
+
+def test_api_errors_do_not_leak_upstream_details(client):
+    leak = RuntimeError("401 for url http://x/weather?appid=LEAKEDKEY123")
+    with patch("routers.air_quality.AirQualityService.get_comprehensive_environmental_data",
+               side_effect=leak):
+        resp = client.get("/api/v1/predictions/flareup-risk?lat=40.7&lon=-74.0")
+    assert "LEAKEDKEY123" not in resp.text
+    assert "appid" not in resp.text

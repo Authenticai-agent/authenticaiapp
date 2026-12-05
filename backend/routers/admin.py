@@ -12,6 +12,7 @@ from typing import Dict, Any, List
 from datetime import datetime, timedelta
 import io
 import csv
+from utils.errors import public_error
 
 router = APIRouter()
 
@@ -296,7 +297,7 @@ async def export_data(
         
     except Exception as e:
         print(f"Error exporting data: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Export failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Export failed: {public_error(e)}")
 
 
 @router.get("/feature-analytics")
@@ -512,4 +513,4 @@ async def receive_analytics_events(
         
     except Exception as e:
         print(f"Error inserting analytics events: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to save events: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to save events: {public_error(e)}")

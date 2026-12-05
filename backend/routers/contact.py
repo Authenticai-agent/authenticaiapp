@@ -12,6 +12,7 @@ import os
 import logging
 from services.supabase_client import get_supabase_client
 from routers.admin import require_admin
+from utils.errors import public_error
 logger = logging.getLogger(__name__)
 router = APIRouter()
 supabase = get_supabase_client()
@@ -98,7 +99,7 @@ async def submit_contact_message(contact: ContactMessage):
         
     except Exception as e:
         logger.error(f"Error submitting feedback: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to submit feedback: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to submit feedback: {public_error(e)}")
 
 
 @router.get("/messages")

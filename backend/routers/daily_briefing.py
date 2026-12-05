@@ -20,6 +20,7 @@ from services.briefing_history_service import briefing_history_service
 from routers.air_quality import AirQualityService, get_air_quality_service
 from middleware.rate_limiter import check_rate_limit  # NEW: Rate limiting
 from services.briefing_usage_service import briefing_usage_service  # STRICT: Database-backed usage tracking
+from utils.errors import public_error
 # from services.unified_environmental_engine import unified_environmental_engine  # Temporary disable
 
 # Initialize Gemini service for professional wellness coach tone
@@ -240,7 +241,7 @@ async def get_educational_content(
         logger.error(f"Error getting educational content: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get educational content: {str(e)}"
+            detail=f"Failed to get educational content: {public_error(e)}"
         )
 
 @router.post("/symptom-checkin", response_model=Dict[str, Any])
@@ -290,7 +291,7 @@ async def log_symptom_checkin(
         logger.error(f"Error logging symptom check-in: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to log symptom check-in: {str(e)}"
+            detail=f"Failed to log symptom check-in: {public_error(e)}"
         )
 
 @router.post("/feedback", response_model=Dict[str, Any])
@@ -316,7 +317,7 @@ async def submit_feedback(
         logger.error(f"Error submitting feedback: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to submit feedback: {str(e)}"
+            detail=f"Failed to submit feedback: {public_error(e)}"
         )
 
 @router.get("/user-insights", response_model=Dict[str, Any])
@@ -345,7 +346,7 @@ async def get_user_insights(
         logger.error(f"Error getting user insights: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get user insights: {str(e)}"
+            detail=f"Failed to get user insights: {public_error(e)}"
         )
 
 @router.get("/challenges", response_model=Dict[str, Any])
@@ -379,7 +380,7 @@ async def get_personalized_challenges(
         logger.error(f"Error getting personalized challenges: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get personalized challenges: {str(e)}"
+            detail=f"Failed to get personalized challenges: {public_error(e)}"
         )
 
 @router.get("/notifications", response_model=Dict[str, Any])
@@ -428,7 +429,7 @@ async def get_notifications(
         logger.error(f"Error getting notifications: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to get notifications: {str(e)}"
+            detail=f"Failed to get notifications: {public_error(e)}"
         )
 
 @router.get("/dynamic-briefing", response_model=Dict[str, Any])
@@ -515,7 +516,7 @@ async def get_dynamic_briefing(
         logger.error(f"Error generating dynamic briefing: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate dynamic briefing: {str(e)}"
+            detail=f"Failed to generate dynamic briefing: {public_error(e)}"
         )
 
 @router.get("/dynamic-briefing-authenticated", response_model=Dict[str, Any])
@@ -779,7 +780,7 @@ async def get_dynamic_briefing_authenticated(
         logger.error(f"Error generating authenticated dynamic briefing: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate dynamic briefing: {str(e)}"
+            detail=f"Failed to generate dynamic briefing: {public_error(e)}"
         )
 
 @router.get("/dynamic-briefing-with-history", response_model=Dict[str, Any])
@@ -882,7 +883,7 @@ async def get_dynamic_briefing_with_history(
         logger.error(f"Error generating enhanced briefing: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate enhanced briefing: {str(e)}"
+            detail=f"Failed to generate enhanced briefing: {public_error(e)}"
         )
 
 @router.get("/briefing-history", response_model=Dict[str, Any])
@@ -910,5 +911,5 @@ async def get_briefing_history(
         logger.error(f"Error retrieving briefing history: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to retrieve briefing history: {str(e)}"
+            detail=f"Failed to retrieve briefing history: {public_error(e)}"
         )

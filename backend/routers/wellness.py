@@ -11,6 +11,7 @@ import os
 from services.llm_config import get_gemini_model
 from utils.security import SecurityValidator
 import logging
+from utils.errors import public_error
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +121,7 @@ async def create_emotional_checkin(checkin: EmotionalCheckIn):
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to record check-in: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to record check-in: {public_error(e)}")
 
 
 @router.get("/check-in/history/{user_id}")
@@ -193,7 +194,7 @@ async def get_checkin_history(
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to get check-in history: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get check-in history: {public_error(e)}")
 
 
 @router.get("/check-in/trends/{user_id}")
@@ -254,7 +255,7 @@ async def get_mood_trends(user_id: str, days: int = Query(30, description="Analy
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to analyze trends: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to analyze trends: {public_error(e)}")
 
 
 # ============================================================================
@@ -364,7 +365,7 @@ async def get_selfcare_library(category: str = Query("all", description="breathi
                 "total": len(BREATHING_EXERCISES) + len(MINDFULNESS_EXERCISES) + len(MEDITATION_EXERCISES)
             }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to load library: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to load library: {public_error(e)}")
 
 
 @router.post("/self-care/recommendations-old")
@@ -607,7 +608,7 @@ async def analyze_environmental_mood_correlation(
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to analyze correlations: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to analyze correlations: {public_error(e)}")
 
 
 @router.get("/mood/insights/{user_id}")

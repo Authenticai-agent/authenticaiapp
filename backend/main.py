@@ -31,6 +31,9 @@ def _require_same_user(user_id: str, current_user: User) -> None:
 
 load_dotenv()
 
+from utils.errors import configure_logging, public_error
+configure_logging()
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Start background services on startup and stop them on shutdown."""
@@ -53,6 +56,13 @@ app = FastAPI(
     description="Optimized for $14.99/month SaaS with 87% margins",
     version="1.0.0-lean"
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Never return stack traces or internal error text to clients."""
+    from fastapi.responses import JSONResponse
+    return JSONResponse(status_code=500, content={"detail": public_error(exc)})
 
 # CORS middleware - MUST BE FIRST (added first, runs last in FastAPI)
 # Configure for production
@@ -289,7 +299,7 @@ async def get_hourly_predictions(
         }
         
     except Exception as e:
-        return {"error": f"Failed to generate predictions: {str(e)}"}
+        return {"error": f"Failed to generate predictions: {public_error(e)}"}
 
 @app.get("/api/v1/engagement/midday-check")
 async def midday_check(
@@ -378,7 +388,7 @@ async def midday_check(
         }
         
     except Exception as e:
-        return {"error": f"Failed to generate midday check: {str(e)}"}
+        return {"error": f"Failed to generate midday check: {public_error(e)}"}
 
 @app.get("/api/v1/engagement/anomaly-alert")
 async def anomaly_alert(
@@ -446,7 +456,7 @@ async def anomaly_alert(
         }
         
     except Exception as e:
-        return {"error": f"Failed to generate anomaly alert: {str(e)}"}
+        return {"error": f"Failed to generate anomaly alert: {public_error(e)}"}
 
 @app.get("/api/v1/engagement/evening-reflection")
 async def evening_reflection():
@@ -475,7 +485,7 @@ async def evening_reflection():
         }
         
     except Exception as e:
-        return {"error": f"Failed to generate evening reflection: {str(e)}"}
+        return {"error": f"Failed to generate evening reflection: {public_error(e)}"}
 
 @app.post("/api/v1/engagement/log-symptom")
 async def log_symptom(
@@ -544,7 +554,7 @@ async def log_symptom(
         }
         
     except Exception as e:
-        return {"error": f"Failed to log symptom: {str(e)}"}
+        return {"error": f"Failed to log symptom: {public_error(e)}"}
 
 @app.get("/api/v1/coaching/quantified-recommendations")
 async def get_quantified_recommendations(
@@ -619,7 +629,7 @@ async def get_quantified_recommendations(
         }
         
     except Exception as e:
-        return {"error": f"Failed to generate quantified recommendations: {str(e)}"}
+        return {"error": f"Failed to generate quantified recommendations: {public_error(e)}"}
 
 @app.get("/api/v1/coaching/daily-briefing")
 async def get_consolidated_briefing(
@@ -702,7 +712,7 @@ async def get_consolidated_briefing(
         }
         
     except Exception as e:
-        return {"error": f"Failed to generate briefing: {str(e)}"}
+        return {"error": f"Failed to generate briefing: {public_error(e)}"}
 
 @app.get("/api/v1/coaching/sessions")
 async def get_coaching_sessions(limit: int = Query(10, description="Number of sessions to return")):
@@ -756,7 +766,7 @@ async def get_coaching_sessions(limit: int = Query(10, description="Number of se
         }
         
     except Exception as e:
-        return {"error": f"Failed to get sessions: {str(e)}"}
+        return {"error": f"Failed to get sessions: {public_error(e)}"}
 
 @app.post("/api/v1/coaching/education-snippet")
 async def get_education_snippet(request_data: Dict[str, Any]):
@@ -827,7 +837,7 @@ async def get_education_snippet(request_data: Dict[str, Any]):
         }
         
     except Exception as e:
-        return {"error": f"Failed to get education snippet: {str(e)}"}
+        return {"error": f"Failed to get education snippet: {public_error(e)}"}
 
 @app.post("/api/v1/coaching/sessions/{session_id}/feedback")
 async def submit_session_feedback(session_id: str, feedback_data: Dict[str, Any]):
@@ -846,7 +856,7 @@ async def submit_session_feedback(session_id: str, feedback_data: Dict[str, Any]
         }
         
     except Exception as e:
-        return {"error": f"Failed to submit feedback: {str(e)}"}
+        return {"error": f"Failed to submit feedback: {public_error(e)}"}
 
 @app.get("/api/v1/predictions/flareup-risk")
 async def get_flareup_risk(
@@ -893,7 +903,7 @@ async def get_flareup_risk(
         }
         
     except Exception as e:
-        return {"error": f"Failed to calculate flare-up risk: {str(e)}"}
+        return {"error": f"Failed to calculate flare-up risk: {public_error(e)}"}
 
 def generate_dynamic_user_profile(lat: float, lon: float) -> Dict[str, Any]:
     """Generate realistic user profile based on location characteristics"""
@@ -994,7 +1004,7 @@ async def register_user_for_automation(user_data: Dict[str, Any], current_user: 
         }
         
     except Exception as e:
-        return {"error": f"Failed to enable automation: {str(e)}"}
+        return {"error": f"Failed to enable automation: {public_error(e)}"}
 
 @app.get("/api/v1/automation/user-activity/{user_id}")
 async def get_user_automation_activity(user_id: str, days: int = Query(7, description="Number of days to retrieve"), current_user: User = Depends(require_user)):
@@ -1082,7 +1092,7 @@ async def get_user_automation_activity(user_id: str, days: int = Query(7, descri
         }
         
     except Exception as e:
-        return {"error": f"Failed to get automation activity: {str(e)}"}
+        return {"error": f"Failed to get automation activity: {public_error(e)}"}
 
 @app.get("/api/v1/automation/demo-real-world")
 async def demonstrate_real_world_automation():
@@ -1191,7 +1201,7 @@ async def demonstrate_real_world_automation():
         }
         
     except Exception as e:
-        return {"error": f"Failed to demonstrate automation: {str(e)}"}
+        return {"error": f"Failed to demonstrate automation: {public_error(e)}"}
 
 # 🌍 AUTOMATIC LOCATION DETECTION & TRAVEL INTELLIGENCE
 # Adapt to user's location automatically for travel and real-world scenarios
@@ -1260,7 +1270,7 @@ async def detect_location_automatic(
         }
         
     except Exception as e:
-        return {"error": f"Location detection failed: {str(e)}"}
+        return {"error": f"Location detection failed: {public_error(e)}"}
 
 @app.get("/api/v1/location/travel-summary/{user_id}")
 async def get_travel_summary(user_id: str, days: int = Query(7, description="Days to analyze"), current_user: User = Depends(require_user)):
@@ -1274,7 +1284,7 @@ async def get_travel_summary(user_id: str, days: int = Query(7, description="Day
         return travel_summary
         
     except Exception as e:
-        return {"error": f"Travel summary failed: {str(e)}"}
+        return {"error": f"Travel summary failed: {public_error(e)}"}
 
 @app.get("/api/v1/location/current-test")
 async def get_current_location_test():
@@ -1301,7 +1311,7 @@ async def get_current_location_test():
             "message": "Demo location data - no authentication required"
         }
     except Exception as e:
-        return {"error": f"Failed to get current location: {str(e)}"}
+        return {"error": f"Failed to get current location: {public_error(e)}"}
 
 @app.get("/api/v1/location/travel-summary-test")
 async def get_travel_summary_test():
@@ -1321,7 +1331,7 @@ async def get_travel_summary_test():
             "message": "Demo travel summary - no authentication required"
         }
     except Exception as e:
-        return {"error": f"Failed to get travel summary: {str(e)}"}
+        return {"error": f"Failed to get travel summary: {public_error(e)}"}
 
 @app.post("/api/v1/location/trigger-environmental-update")
 async def trigger_location_environmental_update(location_data: Dict[str, Any]):
@@ -1375,7 +1385,7 @@ async def trigger_location_environmental_update(location_data: Dict[str, Any]):
         }
         
     except Exception as e:
-        return {"error": f"Environmental update failed: {str(e)}"}
+        return {"error": f"Environmental update failed: {public_error(e)}"}
 
 # Initialize admin endpoints
 create_admin_endpoints(app)
@@ -1398,7 +1408,7 @@ async def get_user_prediction_history(user_id: str, days: int = Query(3, descrip
         }
         
     except Exception as e:
-        return {"error": f"Failed to get prediction history: {str(e)}"}
+        return {"error": f"Failed to get prediction history: {public_error(e)}"}
 
 @app.get("/api/v1/history/recommendations/{user_id}")
 async def get_user_recommendation_history(user_id: str, days: int = Query(3, description="Days of history to retrieve"), current_user: User = Depends(require_user)):
@@ -1418,7 +1428,7 @@ async def get_user_recommendation_history(user_id: str, days: int = Query(3, des
         }
         
     except Exception as e:
-        return {"error": f"Failed to get recommendation history: {str(e)}"}
+        return {"error": f"Failed to get recommendation history: {public_error(e)}"}
 
 @app.get("/api/v1/history/summary/{user_id}")
 async def get_user_history_summary(user_id: str, current_user: User = Depends(require_user)):
@@ -1432,7 +1442,7 @@ async def get_user_history_summary(user_id: str, current_user: User = Depends(re
         return summary
         
     except Exception as e:
-        return {"error": f"Failed to get history summary: {str(e)}"}
+        return {"error": f"Failed to get history summary: {public_error(e)}"}
 
 @app.get("/api/v1/auth/logout")
 async def logout_user():
@@ -1445,7 +1455,7 @@ async def logout_user():
         }
         
     except Exception as e:
-        return {"error": f"Logout failed: {str(e)}"}
+        return {"error": f"Logout failed: {public_error(e)}"}
 
 # 🧠 CONTINUOUS BACKGROUND INTELLIGENCE
 # Automatically generates intelligence for users 24/7, even when they're not active
@@ -1487,7 +1497,7 @@ async def register_user_for_continuous_monitoring(user_data: Dict[str, Any], cur
         }
         
     except Exception as e:
-        return {"error": f"Failed to register for continuous monitoring: {str(e)}"}
+        return {"error": f"Failed to register for continuous monitoring: {public_error(e)}"}
 
 @app.get("/api/v1/background/intelligence-history/{user_id}")
 async def get_continuous_intelligence_history(user_id: str, days: int = Query(3, description="Days to retrieve"), current_user: User = Depends(require_user)):
@@ -1501,7 +1511,7 @@ async def get_continuous_intelligence_history(user_id: str, days: int = Query(3,
         return intelligence_history
         
     except Exception as e:
-        return {"error": f"Failed to get continuous intelligence history: {user_id}: {str(e)}"}
+        return {"error": f"Failed to get continuous intelligence history: {user_id}: {public_error(e)}"}
 
 @app.get("/api/v1/background/demo-inactive-user")
 async def demonstrate_inactive_user_intelligence():
@@ -1547,7 +1557,7 @@ async def demonstrate_inactive_user_intelligence():
         }
         
     except Exception as e:
-        return {"error": f"Failed to demonstrate inactive user intelligence: {str(e)}"}
+        return {"error": f"Failed to demonstrate inactive user intelligence: {public_error(e)}"}
 
 @app.get("/api/v1/background/test-seven-day-scenario")
 async def test_seven_day_inactivity_scenario():
@@ -1608,7 +1618,7 @@ async def test_seven_day_inactivity_scenario():
         }
         
     except Exception as e:
-        return {"error": f"Failed to test seven day scenario: {str(e)}"}
+        return {"error": f"Failed to test seven day scenario: {public_error(e)}"}
 
 if __name__ == "__main__":
     uvicorn.run(

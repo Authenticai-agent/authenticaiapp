@@ -5,6 +5,7 @@ import uuid
 
 # Define schemas inline
 from pydantic import BaseModel
+from utils.errors import public_error
 
 class SmartHomeDevice(BaseModel):
     id: str
@@ -72,7 +73,7 @@ async def get_devices():
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch smart home devices: {str(e)}"
+            detail=f"Failed to fetch smart home devices: {public_error(e)}"
         )
 
 @router.post("/devices/{device_id}/control")
@@ -89,7 +90,7 @@ async def control_device(device_id: str, command: Dict[str, Any]):
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to control device: {str(e)}"
+            detail=f"Failed to control device: {public_error(e)}"
         )
 
 @router.get("/automation/rules")
@@ -120,5 +121,5 @@ async def get_automation_rules():
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch automation rules: {str(e)}"
+            detail=f"Failed to fetch automation rules: {public_error(e)}"
         )

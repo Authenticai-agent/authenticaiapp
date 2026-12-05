@@ -7,6 +7,7 @@ import uuid
 
 import logging
 from utils.http_retry import retrying_client
+from utils.errors import public_error
 logger = logging.getLogger(__name__)
 
 def generate_location_based_fallback(lat: float, lon: float) -> tuple:
@@ -256,7 +257,7 @@ class AirQualityService:
                 raise HTTPException(status_code=503, detail="OpenWeather service unavailable")
             except Exception as e:
                 logger.error(f"OpenWeather API error: {e}")
-                raise HTTPException(status_code=503, detail=f"OpenWeather service error: {str(e)}")
+                raise HTTPException(status_code=503, detail=f"OpenWeather service error: {public_error(e)}")
     
     @cached(category='air_quality', ttl=3600)  # Cache for 1 hour
     async def get_purpleair_data(self, lat: float, lon: float) -> dict:
@@ -501,7 +502,7 @@ class AirQualityService:
                 
         except Exception as e:
             logger.error(f"Error fetching comprehensive environmental data: {e}")
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Environmental data service failed: {str(e)}")
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Environmental data service failed: {public_error(e)}")
     
     async def _get_solar_magnetic_data(self, client: httpx.AsyncClient, lat: float, lon: float) -> dict:
         """Get comprehensive solar magnetic activity and space weather data from NOAA with location-specific adjustments"""
