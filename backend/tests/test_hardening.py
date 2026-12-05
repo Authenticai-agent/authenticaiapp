@@ -207,3 +207,29 @@ def test_readiness_503_when_database_down(client):
         resp = client.get("/health/ready")
     assert resp.status_code == 503
     assert "down" not in resp.text
+
+
+# --- Postgres connection pool ------------------------------------------------
+
+def test_pooled_connection_returns_to_pool_and_rolls_back():
+    import psycopg2
+    from db.pg_pool import PooledConnection
+
+    pool, conn = MagicMock(), MagicMock()
+    conn.closed = 0
+    conn.status = psycopg2.extensions.STATUS_IN_TRANSACTION
+    PooledConnection(pool, conn).close()
+    conn.rollback.assert_called_once()
+    pool.putconn.assert_called_once_with(conn, close=False)
+
+
+def test_pooled_connection_returned_even_if_close_never_called():
+    import gc
+    from db.pg_pool import PooledConnection
+
+    pool, conn = MagicMock(), MagicMock()
+    conn.closed = 0
+    wrapper = PooledConnection(pool, conn)
+    del wrapper
+    gc.collect()
+    pool.putconn.assert_called_once()

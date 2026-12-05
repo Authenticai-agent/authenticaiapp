@@ -12,6 +12,7 @@ from services.llm_config import get_gemini_model
 from utils.security import SecurityValidator
 import logging
 from utils.errors import public_error
+from db import pg_pool
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +68,7 @@ async def create_emotional_checkin(checkin: EmotionalCheckIn):
                 "timestamp": datetime.now().isoformat()
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         # Create wellness_checkins table if not exists
@@ -156,7 +157,7 @@ async def get_checkin_history(
                 ]
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         cursor.execute("""
@@ -223,7 +224,7 @@ async def get_mood_trends(user_id: str, days: int = Query(30, description="Analy
                 }
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         cursor.execute("""
@@ -560,7 +561,7 @@ async def analyze_environmental_mood_correlation(
                 ]
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         # Get check-ins with location data
@@ -637,7 +638,7 @@ async def get_personalized_insights(user_id: str):
                 ]
             }
         
-        conn = psycopg2.connect(DATABASE_URL)
+        conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
         cursor.execute("""
