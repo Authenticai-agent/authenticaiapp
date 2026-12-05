@@ -15,8 +15,13 @@ from models.schemas import TokenData, User
 
 logger = setup_logger()
 
-SECRET_KEY = os.getenv("JWT_SECRET", "your-secret-key")
+SECRET_KEY = os.getenv("JWT_SECRET")
+# Only HMAC algorithms are valid for a shared secret; never accept "none".
 ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+if ALGORITHM not in ("HS256", "HS384", "HS512"):
+    raise RuntimeError(f"Unsupported JWT_ALGORITHM: {ALGORITHM}")
+if not SECRET_KEY:
+    logger.error("JWT_SECRET is not set; all authenticated requests will be rejected")
 
 security = HTTPBearer()
 
@@ -28,6 +33,8 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
         headers={"WWW-Authenticate": "Bearer"},
     )
 
+    if not SECRET_KEY:
+        raise credentials_exception
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
         email: str = payload.get("sub")
