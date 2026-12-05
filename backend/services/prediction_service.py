@@ -481,7 +481,7 @@ class AdvancedPredictionEngine:
                         "emergency_indicators": ["AQI >150 during afternoon"]
                     }}
                 ],
-                "ai_model_used": "gemini-1.5-flash",
+                "ai_model_used": "configured-gemini-model",
                 "prediction_timestamp": "{datetime.utcnow().isoformat()}"
             }}
             """

@@ -8,12 +8,11 @@ from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
 from pydantic import BaseModel
 import os
-import google.generativeai as genai
+from services.llm_config import get_gemini_model
 
 router = APIRouter()
 
 # Configure Gemini AI
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
 # ============================================================================
 # TEST ENDPOINT
@@ -492,7 +491,9 @@ Format as JSON:
 """
         
         # Call Gemini AI
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        model = get_gemini_model()
+        if model is None:
+            raise RuntimeError("Gemini not configured")
         response = model.generate_content(context)
         
         # Parse AI response
@@ -737,7 +738,9 @@ Provide insights as JSON:
 }
 """
         
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        model = get_gemini_model()
+        if model is None:
+            raise RuntimeError("Gemini not configured")
         response = model.generate_content(context)
         
         import json

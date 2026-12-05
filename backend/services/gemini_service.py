@@ -6,7 +6,7 @@ Security: API keys are never logged or exposed in responses
 import os
 import logging
 from typing import Dict, Any, Optional
-import google.generativeai as genai
+from services.llm_config import get_gemini_model, GEMINI_MODEL
 from services.health_knowledge_base import health_kb
 from services.wellness_variations import wellness_variations
 from services.action_variations import action_variations
@@ -27,12 +27,11 @@ class GeminiService:
         
         if self.api_key:
             try:
-                genai.configure(api_key=self.api_key)
-                # Use Gemini 2.5 Flash - fast, cost-effective, and stable
-                self.model = genai.GenerativeModel('models/gemini-2.5-flash')
+                # Model name comes from GEMINI_MODEL env (services/llm_config.py)
+                self.model = get_gemini_model()
                 # Log success without exposing key (use security utility)
                 masked_key = SecurityValidator.mask_api_key(self.api_key)
-                logger.info(f"✅ Gemini Flash-Lite initialized successfully (key: {masked_key})")
+                logger.info(f"✅ Gemini {GEMINI_MODEL} initialized (key: {masked_key})")
             except Exception as e:
                 # Sanitize error message to remove any API keys
                 error_msg = SecurityValidator.sanitize_api_keys(str(e))

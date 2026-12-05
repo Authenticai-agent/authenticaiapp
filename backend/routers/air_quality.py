@@ -169,7 +169,6 @@ class AirQualityService:
         self.airnow_api_key = os.getenv("AIRNOW_API_KEY")
         self.breezometer_api_key = os.getenv("BREEZOMETER_API_KEY")
         self.openweather_api_key = os.getenv("OPENWEATHER_API_KEY")
-        self.openaq_base_url = "https://api.openaq.org/v2"
         # Add support for additional environmental data
         self.pollen_api_key = os.getenv("POLLEN_API_KEY")  # For future pollen API
         self.purpleair_api_key = os.getenv("PURPLEAIR_API_KEY")  # For VOCs and hyperlocal data
@@ -220,24 +219,6 @@ class AirQualityService:
             except httpx.RequestError as e:
                 logger.error(f"Breezometer API request failed: {e}")
                 raise HTTPException(status_code=503, detail="Breezometer service unavailable")
-    
-    async def get_openaq_data(self, lat: float, lon: float) -> dict:
-        """Fetch air quality data from OpenAQ API"""
-        url = f"{self.openaq_base_url}/latest"
-        params = {
-            "coordinates": f"{lat},{lon}",
-            "radius": 25000,  # 25km radius
-            "limit": 100
-        }
-        
-        async with httpx.AsyncClient() as client:
-            try:
-                response = await client.get(url, params=params)
-                response.raise_for_status()
-                return response.json()
-            except httpx.RequestError as e:
-                logger.error(f"OpenAQ API request failed: {e}")
-                raise HTTPException(status_code=503, detail="OpenAQ service unavailable")
     
     @cached(category='air_quality', ttl=3600)  # Cache for 1 hour
     async def get_openweather_data(self, lat: float, lon: float) -> dict:
@@ -612,21 +593,21 @@ class AirQualityService:
             
             # 2. Get solar wind magnetic field data (5-minute)
             try:
-                mag_url = "https://services.swpc.noaa.gov/products/solar-wind/mag-5-minute.json"
+                mag_url = "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json"
                 mag_response = await client.get(mag_url, timeout=10.0)
                 mag_response.raise_for_status()
                 mag_data = mag_response.json()
                 
-                if mag_data and isinstance(mag_data, list) and len(mag_data) > 1:
-                    # Get latest magnetic field data (skip header row)
-                    latest_mag = mag_data[-1]
-                    if len(latest_mag) >= 7:  # Ensure we have all fields
+                if mag_data and isinstance(mag_data, list):
+                    # RTSW feed: list of dicts, newest first; use the newest active reading
+                    latest_mag = next((r for r in mag_data if isinstance(r, dict) and r.get("active")), None)
+                    if latest_mag:
                         solar_data["magnetic_field"] = {
-                            "bx_gsm": float(latest_mag[1]) if latest_mag[1] != '-999.9' else None,
-                            "by_gsm": float(latest_mag[2]) if latest_mag[2] != '-999.9' else None,
-                            "bz_gsm": float(latest_mag[3]) if latest_mag[3] != '-999.9' else None,
-                            "bt": float(latest_mag[6]) if latest_mag[6] != '-999.9' else None,
-                            "timestamp": latest_mag[0]
+                            "bx_gsm": latest_mag.get("bx_gsm"),
+                            "by_gsm": latest_mag.get("by_gsm"),
+                            "bz_gsm": latest_mag.get("bz_gsm"),
+                            "bt": latest_mag.get("bt"),
+                            "timestamp": latest_mag.get("time_tag")
                         }
                         
                         # Calculate solar wind speed from magnetic field (rough approximation)
@@ -686,24 +667,22 @@ class AirQualityService:
             
             # 4. Get space weather alerts
             try:
-                alerts_url = "https://services.swpc.noaa.gov/json/alerts.json"
+                alerts_url = "https://services.swpc.noaa.gov/products/alerts.json"
                 alerts_response = await client.get(alerts_url, timeout=10.0)
                 alerts_response.raise_for_status()
                 alerts_data = alerts_response.json()
                 
-                if alerts_data and "alerts" in alerts_data:
-                    active_alerts = []
-                    for alert in alerts_data["alerts"]:
-                        if alert.get("active", False):
-                            active_alerts.append({
-                                "type": alert.get("type"),
-                                "severity": alert.get("severity"),
-                                "issue_time": alert.get("issue_time"),
-                                "valid_period": alert.get("valid_period"),
-                                "description": alert.get("description")
-                            })
-                    
-                    solar_data["alerts"] = active_alerts[:3]  # Limit to 3 most recent
+                if alerts_data and isinstance(alerts_data, list):
+                    # products/alerts.json: list of {product_id, issue_datetime, message}
+                    recent = sorted(alerts_data, key=lambda a: a.get("issue_datetime", ""), reverse=True)[:3]
+                    solar_data["alerts"] = [
+                        {
+                            "type": alert.get("product_id"),
+                            "issue_time": alert.get("issue_datetime"),
+                            "description": (alert.get("message") or "")[:500]
+                        }
+                        for alert in recent
+                    ]
                     
             except Exception as e:
                 logger.debug(f"Could not fetch space weather alerts: {e}")

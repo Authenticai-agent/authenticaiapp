@@ -155,24 +155,6 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
     """Get current user information"""
     return current_user
 
-@router.get("/debug/schema")
-async def debug_schema():
-    """Debug endpoint to check database schema"""
-    try:
-        admin_db = get_admin_db()
-        # Try to get any existing user to see the schema
-        result = admin_db.table("users").select("*").limit(1).execute()
-        return {
-            "table_exists": True,
-            "sample_data": result.data,
-            "data_count": len(result.data) if result.data else 0
-        }
-    except Exception as e:
-        return {
-            "error": str(e),
-            "table_exists": False
-        }
-
 @router.post("/refresh", response_model=Token)
 async def refresh_token(current_user: User = Depends(get_current_user)):
     """Refresh access token"""

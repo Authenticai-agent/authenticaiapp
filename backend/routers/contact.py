@@ -11,6 +11,7 @@ from datetime import datetime
 import os
 import logging
 from services.supabase_client import get_supabase_client
+from routers.admin import require_admin
 logger = logging.getLogger(__name__)
 router = APIRouter()
 supabase = get_supabase_client()
@@ -101,7 +102,7 @@ async def submit_contact_message(contact: ContactMessage):
 
 
 @router.get("/messages")
-async def get_all_messages(status: Optional[str] = None):
+async def get_all_messages(status: Optional[str] = None, _admin=Depends(require_admin)):
     """
     Get all feedback messages (admin only in production)
     Optional filter by status: new, read, responded, archived
@@ -125,7 +126,7 @@ async def get_all_messages(status: Optional[str] = None):
 
 
 @router.patch("/messages/{message_id}/status")
-async def update_message_status(message_id: str, new_status: str):
+async def update_message_status(message_id: str, new_status: str, _admin=Depends(require_admin)):
     """
     Update message status (admin only in production)
     Status options: new, read, responded, archived
