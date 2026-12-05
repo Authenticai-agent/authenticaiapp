@@ -179,7 +179,25 @@ async def root():
 
 @app.get("/health")
 async def health_check():
+    """Liveness: the process is up. Used by Railway for deploys."""
     return {"status": "healthy", "optimized": True}
+
+
+@app.get("/health/ready")
+async def readiness_check():
+    """Readiness: the database answers. Point uptime monitoring here."""
+    from fastapi.responses import JSONResponse
+    from database import get_admin_db
+
+    def ping():
+        get_admin_db().table("users").select("id").limit(1).execute()
+
+    try:
+        await asyncio.wait_for(asyncio.to_thread(ping), timeout=5)
+        return {"status": "ready", "database": "ok"}
+    except Exception as e:
+        public_error(e)  # logs the redacted cause
+        return JSONResponse(status_code=503, content={"status": "unavailable", "database": "error"})
 
 @app.get("/api/v1/predictions/hourly-predictions")
 async def get_hourly_predictions(

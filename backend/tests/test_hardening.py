@@ -190,3 +190,20 @@ def test_cache_skips_errors_and_shares_nearby_coordinates():
     asyncio.run(fetch(40.71231, -74.00602))
     asyncio.run(fetch(40.71449, -74.00598))  # same ~1 km cell
     assert len(calls) == 3
+
+
+# --- Health checks ----------------------------------------------------------
+
+def test_readiness_ok_when_database_answers(client):
+    with patch("database.get_admin_db", return_value=MagicMock()):
+        resp = client.get("/health/ready")
+    assert resp.status_code == 200 and resp.json()["database"] == "ok"
+
+
+def test_readiness_503_when_database_down(client):
+    db = MagicMock()
+    db.table.return_value.select.return_value.limit.return_value.execute.side_effect = RuntimeError("down")
+    with patch("database.get_admin_db", return_value=db):
+        resp = client.get("/health/ready")
+    assert resp.status_code == 503
+    assert "down" not in resp.text

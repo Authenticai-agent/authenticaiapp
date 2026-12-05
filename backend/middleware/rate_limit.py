@@ -134,7 +134,7 @@ async def rate_limit_middleware(request: Request, call_next):
     Rate limiting middleware
     """
     # Skip rate limiting for health checks, static files, and OPTIONS requests
-    if request.url.path in ['/health', '/docs', '/openapi.json', '/redoc']:
+    if request.url.path in ['/health', '/health/ready', '/docs', '/openapi.json', '/redoc']:
         return await call_next(request)
     
     # Skip rate limiting for OPTIONS (CORS preflight) requests
