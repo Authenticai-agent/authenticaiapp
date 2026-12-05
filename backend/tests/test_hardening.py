@@ -247,3 +247,15 @@ def test_comprehensive_test_returns_fire_data(client):
         resp = client.get("/api/v1/air-quality/comprehensive-test?lat=34.05&lon=-118.25")
     assert resp.status_code == 200, resp.text[:300]
     assert resp.json()["forest_fires"]["fires_within_100km"] == 2
+
+
+# --- US AQI ------------------------------------------------------------------
+
+def test_us_aqi_matches_epa_breakpoints():
+    from utils.us_aqi import us_aqi, aqi_category
+    # Los Angeles reading that OpenWeather's index turned into "150"
+    la = us_aqi({"pm2_5": 4.1, "pm10": 7.0, "o3": 107.4, "no2": 2.2})
+    assert la <= 50 and aqi_category(la) == "good"
+    assert us_aqi({"pm2_5": 35.4}) == 100
+    assert us_aqi({"pm2_5": 55.5}) == 151
+    assert us_aqi({}) is None
