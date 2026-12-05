@@ -885,7 +885,8 @@ class AirQualityService:
                     "max_confidence": max_confidence,
                     "fire_risk_level": self._get_fire_risk_level(fire_count, max_confidence),
                     "nearby_fires": sorted(fires_nearby, key=lambda x: x["distance_km"])[:5],
-                    "total_fires_detected": total_fires
+                    "total_fires_detected": total_fires,
+                    "data_source": "nasa_firms",
                 })
 
             except Exception as e:
