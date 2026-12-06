@@ -20,6 +20,8 @@ interface CitySearchDropdownProps {
   onCitySelect: (city: City) => void;
   currentCity?: string;
   className?: string;
+  /** Lets a visible <label htmlFor> name the search box. */
+  inputId?: string;
 }
 
 interface NominatimResult {
@@ -107,7 +109,8 @@ export const searchCities = async (query: string): Promise<City[]> => {
 export const CitySearchDropdown: React.FC<CitySearchDropdownProps> = ({
   onCitySelect,
   currentCity,
-  className = ''
+  className = '',
+  inputId
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -151,7 +154,9 @@ export const CitySearchDropdown: React.FC<CitySearchDropdownProps> = ({
           <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
         </div>
         <input
+          id={inputId}
           type="text"
+          aria-label={inputId ? undefined : 'Search for a city'}
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value);

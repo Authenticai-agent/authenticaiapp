@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Polygon, Popup, LayersControl, LayerGroup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapPinIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../contexts/AuthContext';
 import { useGlobalLocation } from '../contexts/LocationContext';
 import { airQualityAPI, api } from '../services/api';
@@ -9,6 +8,7 @@ import { resolveEffectiveLocation } from '../utils/location';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import type { NaturalHazards } from '../components/NaturalHazardCards';
 import LocationLabel from '../components/LocationLabel';
+import EvergreenHero from '../components/EvergreenHero';
 
 // One map for fires (NASA FIRMS), smoke plumes (NOAA HMS), earthquakes,
 // storms and volcanoes, plus the user's saved places. Tiles are free
@@ -107,15 +107,12 @@ const HazardMap: React.FC = () => {
   const volcano = hazards?.volcano?.nearest;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Map</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Fires, wildfire smoke, earthquakes, storms, volcanoes and your saved places.
-          </p>
+    <div className="theme-evergreen min-h-screen">
+      <EvergreenHero
+        compact
+        eyebrow={
           <LocationLabel
-            className="mt-2 flex items-start text-base text-gray-700"
+            className="flex items-start text-sand"
             lat={center?.[0]}
             lon={center?.[1]}
             knownName={
@@ -125,14 +122,14 @@ const HazardMap: React.FC = () => {
                 : null
             }
           />
-        </div>
-
-        <div className="mb-4 max-w-md">
-          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
-            <MapPinIcon className="w-4 h-4 mr-1" />
-            Move the map to a city
-          </label>
+        }
+        title="The map"
+        lede="Fires, wildfire smoke, earthquakes, storms, volcanoes and your saved places."
+      >
+        <div className="max-w-md">
+          <label htmlFor="map-city-search" className="eg-label mb-2.5 block text-bone">Move the map to a city</label>
           <CitySearchDropdown
+            inputId="map-city-search"
             currentCity={currentLocation?.displayName || ''}
             onCitySelect={(city) => {
               setCurrentLocation({
@@ -147,7 +144,9 @@ const HazardMap: React.FC = () => {
             className="w-full"
           />
         </div>
+      </EvergreenHero>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {!center ? (
           <p className="text-sm text-gray-500">Search for a city to show the map.</p>
         ) : (

@@ -6,6 +6,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Evergreen theme: dark forest surfaces, bone text, sand accents
+        evergreen: {
+          950: '#0B100D',
+          900: '#121B16',
+          800: '#1B2622',
+          700: '#2A3A33',
+          600: '#3A4741',
+        },
+        bone: '#F2EFE8',
+        sand: '#C8B58A',
         primary: {
           50: '#eff6ff',
           100: '#dbeafe',
@@ -57,6 +67,8 @@ module.exports = {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        label: ['Montserrat', 'system-ui', 'sans-serif'],
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
