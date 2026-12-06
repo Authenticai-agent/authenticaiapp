@@ -8,6 +8,7 @@ from typing import Dict, Any
 from datetime import datetime
 import logging
 from services.premium_lean_engine import premium_lean_engine
+from services import breathing_risk
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["coaching"])
@@ -28,28 +29,14 @@ async def get_daily_briefing_test(
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Environmental data unavailable")
         
         # Extract environmental data from comprehensive response
-        pollen_risk = comprehensive_data.get('pollen', {}).get('overall_risk', 'low')
-        pollen_level = {'low': 10, 'moderate': 30, 'high': 60}.get(pollen_risk, 10)
-        
-        environmental_data = {
-            'pm25': comprehensive_data.get('air_quality', {}).get('pm25', 0),
-            'ozone': comprehensive_data.get('air_quality', {}).get('ozone', 0),
-            'no2': comprehensive_data.get('air_quality', {}).get('no2', 0),
-            'humidity': comprehensive_data.get('weather', {}).get('humidity', 0),
-            'temperature': comprehensive_data.get('weather', {}).get('temperature', 0),
-            'pollen_level': pollen_level
-        }
+        # Real readings only; missing values are left out, not guessed.
+        environmental_data = breathing_risk.environment_from_comprehensive(comprehensive_data)
         
         # Debug logging
         logger.info(f"Location: {lat}, {lon}")
         logger.info(f"Environmental data: {environmental_data}")
         
-        user_profile = {
-            'age': 35,
-            'allergies': ['pollen', 'dust'],
-            'asthma_severity': 'moderate',
-            'triggers': ['pm25', 'pollen']
-        }
+        user_profile = {}
         
         briefing = await premium_lean_engine.generate_premium_briefing(environmental_data, user_profile)
         risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)

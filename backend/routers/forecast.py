@@ -11,6 +11,11 @@ import logging
 from utils.auth_utils import get_current_user
 from models.schemas import User
 from utils.http_retry import retrying_client
+from utils.us_aqi import us_aqi
+
+
+def _r(value, digits=1):
+    return round(value, digits) if isinstance(value, (int, float)) else None
 
 logger = logging.getLogger(__name__)
 
@@ -63,34 +68,18 @@ async def get_tomorrow_forecast(
             components = tomorrow_data['components']
             aqi_index = tomorrow_data['main']['aqi']
             
-            # Convert OpenWeather AQI (1-5) to US AQI using PM2.5
-            # This is more accurate than simple multiplication
-            pm25 = components.get('pm2_5', 0)
-            
-            # Calculate US AQI from PM2.5 concentration
-            if pm25 <= 12.0:
-                us_aqi = ((50 - 0) / (12.0 - 0.0)) * (pm25 - 0.0) + 0
-            elif pm25 <= 35.4:
-                us_aqi = ((100 - 51) / (35.4 - 12.1)) * (pm25 - 12.1) + 51
-            elif pm25 <= 55.4:
-                us_aqi = ((150 - 101) / (55.4 - 35.5)) * (pm25 - 35.5) + 101
-            elif pm25 <= 150.4:
-                us_aqi = ((200 - 151) / (150.4 - 55.5)) * (pm25 - 55.5) + 151
-            elif pm25 <= 250.4:
-                us_aqi = ((300 - 201) / (250.4 - 150.5)) * (pm25 - 150.5) + 201
-            elif pm25 <= 350.4:
-                us_aqi = ((400 - 301) / (350.4 - 250.5)) * (pm25 - 250.5) + 301
-            else:
-                us_aqi = ((500 - 401) / (500.4 - 350.5)) * (pm25 - 350.5) + 401
+            # US EPA AQI from all four pollutants, same function as the dashboard
+            pm25 = components.get('pm2_5')
+            us_aqi_value = us_aqi(components)
             
             forecast = {
-                'aqi': int(us_aqi),
-                'pm25': round(pm25, 1),
-                'pm10': round(components.get('pm10', 0), 1),
-                'ozone': round(components.get('o3', 0), 1),
-                'no2': round(components.get('no2', 0), 1),
-                'so2': round(components.get('so2', 0), 1),
-                'co': round(components.get('co', 0), 1),
+                'aqi': us_aqi_value,
+                'pm25': _r(pm25),
+                'pm10': _r(components.get('pm10')),
+                'ozone': _r(components.get('o3')),
+                'no2': _r(components.get('no2')),
+                'so2': _r(components.get('so2')),
+                'co': _r(components.get('co')),
                 'timestamp': tomorrow_data['dt'],
                 'forecast_time': datetime.fromtimestamp(tomorrow_data['dt']).isoformat(),
                 'source': 'openweather_forecast',
@@ -171,7 +160,7 @@ async def get_weather_forecast(
                 'wind_speed': round(data.get('wind', {}).get('speed', 0) * 1.60934, 1), # Convert mph to km/h
                 'pressure': data['main']['pressure'],
                 'visibility': data.get('visibility', 0) / 1000, # Convert meters to km
-                'precipitation_chance': 0, # Current weather doesn't provide probability
+                'precipitation_chance': None, # Current weather doesn't provide a probability
                 'icon': data['weather'][0]['icon'],
                 'timestamp': data['dt'],
                 'source': 'openweather_current'
@@ -193,14 +182,14 @@ def _generate_weather_fallback() -> Dict[str, Any]:
     Fallback weather data when API is unavailable
     """
     return {
-        'temperature': 72.0,
-        'condition': 'Unknown',
-        'humidity': 50,
-        'wind_speed': 5.0,
-        'pressure': 1013,
-        'visibility': 10,
-        'precipitation_chance': 0,
-        'icon': 'unknown',
+        'temperature': None,
+        'condition': None,
+        'humidity': None,
+        'wind_speed': None,
+        'pressure': None,
+        'visibility': None,
+        'precipitation_chance': None,
+        'icon': None,
         'timestamp': None,
         'source': 'fallback_data',
         'error': 'Weather data unavailable - API key not configured or API request failed'
@@ -265,57 +254,42 @@ async def get_hourly_forecast(
             
             for i, hour_data in enumerate(data['list'][:hours]):
                 components = hour_data['components']
-                pm25 = components.get('pm2_5', 0)
-                
-                # Calculate US AQI from PM2.5
-                if pm25 <= 12.0:
-                    us_aqi = ((50 - 0) / (12.0 - 0.0)) * (pm25 - 0.0) + 0
-                elif pm25 <= 35.4:
-                    us_aqi = ((100 - 51) / (35.4 - 12.1)) * (pm25 - 12.1) + 51
-                elif pm25 <= 55.4:
-                    us_aqi = ((150 - 101) / (55.4 - 35.5)) * (pm25 - 35.5) + 101
-                elif pm25 <= 150.4:
-                    us_aqi = ((200 - 151) / (150.4 - 55.5)) * (pm25 - 55.5) + 151
-                elif pm25 <= 250.4:
-                    us_aqi = ((300 - 201) / (250.4 - 150.5)) * (pm25 - 150.5) + 201
-                elif pm25 <= 350.4:
-                    us_aqi = ((400 - 301) / (350.4 - 250.5)) * (pm25 - 250.5) + 301
-                else:
-                    us_aqi = ((500 - 401) / (500.4 - 350.5)) * (pm25 - 350.5) + 401
-                
-                us_aqi = int(us_aqi)
+                pm25 = components.get('pm2_5')
+                hour_aqi = us_aqi(components)
+                if hour_aqi is None:
+                    continue
                 timestamp = datetime.fromtimestamp(hour_data['dt'])
                 
                 hour_forecast = {
                     'timestamp': timestamp.isoformat(),
                     'hour': timestamp.hour,
-                    'aqi': us_aqi,
-                    'pm25': round(pm25, 1),
-                    'pm10': round(components.get('pm10', 0), 1),
-                    'ozone': round(components.get('o3', 0), 1),
-                    'no2': round(components.get('no2', 0), 1),
-                    'so2': round(components.get('so2', 0), 1),
-                    'co': round(components.get('co', 0), 1)
+                    'aqi': hour_aqi,
+                    'pm25': _r(pm25),
+                    'pm10': _r(components.get('pm10')),
+                    'ozone': _r(components.get('o3')),
+                    'no2': _r(components.get('no2')),
+                    'so2': _r(components.get('so2')),
+                    'co': _r(components.get('co'))
                 }
                 
                 hourly_forecast.append(hour_forecast)
                 
                 # Track best and worst times
-                if us_aqi < best_aqi:
-                    best_aqi = us_aqi
+                if hour_aqi < best_aqi:
+                    best_aqi = hour_aqi
                     best_time = {
                         'hour': timestamp.hour,
                         'time': timestamp.strftime('%I:%M %p'),
-                        'aqi': us_aqi,
+                        'aqi': hour_aqi,
                         'timestamp': timestamp.isoformat()
                     }
                 
-                if us_aqi > worst_aqi:
-                    worst_aqi = us_aqi
+                if hour_aqi > worst_aqi:
+                    worst_aqi = hour_aqi
                     worst_time = {
                         'hour': timestamp.hour,
                         'time': timestamp.strftime('%I:%M %p'),
-                        'aqi': us_aqi,
+                        'aqi': hour_aqi,
                         'timestamp': timestamp.isoformat()
                     }
             

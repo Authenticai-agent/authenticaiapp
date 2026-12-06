@@ -7,7 +7,6 @@ from pydantic import BaseModel
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 from utils.auth_utils import get_current_user
-# from services.ml_models import ml_models  # Temporary disable
 from utils.logger import setup_logger
 
 router = APIRouter()

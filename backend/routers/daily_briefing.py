@@ -16,6 +16,7 @@ from services.personalized_action_engine import personalized_action_engine
 from services.dynamic_daily_briefing_engine import dynamic_briefing_engine
 from services.gemini_service import GeminiService  # NEW: Gemini Flash-Lite integration
 from services.premium_lean_engine import premium_lean_engine
+from services import breathing_risk
 from services.briefing_history_service import briefing_history_service
 from routers.air_quality import AirQualityService, get_air_quality_service
 from middleware.rate_limiter import check_rate_limit  # NEW: Rate limiting
@@ -54,151 +55,6 @@ class FeedbackRequest(BaseModel):
     symptoms_improved: bool
     feedback_text: Optional[str] = None
 
-@router.get("/daily-briefing", response_model=Dict[str, Any])
-async def get_daily_briefing(
-    current_user: User = Depends(get_current_user),
-    air_quality_service: AirQualityService = Depends(get_air_quality_service)
-):
-    """
-    Get daily briefing with education and coaching
-    """
-    try:
-        location = current_user.location
-        if not location:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User location not set.")
-
-        # Get environmental data using the same source as dashboard
-        environmental_data = await air_quality_service.get_comprehensive_environmental_data(
-        )
-        
-        if not environmental_data:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Environmental data unavailable")
-
-        # Create user wellness profile (NOT medical - wellness coaching only)
-        user_profile = {
-            'age_range': current_user.age_range or '26-35',
-            'respiratory_sensitivity': current_user.respiratory_sensitivity or 'low',
-            'environmental_sensitivities': current_user.environmental_sensitivities or [],
-            'known_triggers': current_user.known_triggers or [],
-            'uses_air_purifier': current_user.uses_air_purifier or False,
-            'uses_rescue_inhaler': current_user.uses_rescue_inhaler or False,
-            'outdoor_activity_level': current_user.outdoor_activity_level or 'moderate',
-            'household_info': current_user.household_info or {}
-        }
-
-        # Generate daily briefing
-        briefing = daily_briefing_engine.generate_daily_briefing(
-            environmental_data, user_profile, 50.0, {}  # Default risk score
-        )
-
-        # Generate educational insights
-        educational_insights = education_engine.generate_educational_insights(
-            environmental_data, user_profile
-        )
-
-        # Generate personalized actions
-        personalized_actions = personalized_action_engine.generate_personalized_actions(
-            environmental_data, user_profile, str(current_user.id)
-        )
-
-        return {
-            "briefing": briefing,
-            "educational_insights": educational_insights,
-            "personalized_actions": personalized_actions,
-            "generated_at": datetime.utcnow().isoformat()
-        }
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error generating daily briefing: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to generate daily briefing"
-        )
-
-@router.get("/daily-briefing-test", response_model=Dict[str, Any])
-async def get_daily_briefing_test(
-    lat: float = Query(..., description="Latitude"),
-    lon: float = Query(..., description="Longitude"),
-    current_user: User = Depends(get_current_user),
-    air_quality_service: AirQualityService = Depends(get_air_quality_service)
-):
-    """
-    Test endpoint for daily briefing without authentication
-    """
-    try:
-        # Use provided coordinates - no hardcoded location
-        location = {"lat": lat, "lon": lon}
-        
-        # Get environmental data using air quality service
-        air_service = get_air_quality_service()
-        comprehensive_data = await air_service.get_comprehensive_environmental_data(
-            location["lat"], location["lon"]
-        )
-        
-        if not comprehensive_data:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Environmental data unavailable")
-
-        # Create test user profile
-        user_profile = {
-            'age': 30,
-            'respiratory_sensitivity': 'moderate',
-            'environmental_sensitivities': ['pollen', 'dust'],
-            'known_triggers': ['pm25', 'ozone', 'pollen'],
-            'uses_air_purifier': False,
-            'uses_rescue_inhaler': True,
-            'outdoor_activity_level': 'moderate',
-            'household_info': {
-                'risks': ['pets', 'dust']
-            }
-        }
-
-        # Calculate basic risk score (simplified)
-        risk_score = 50  # Default moderate risk
-        if comprehensive_data.get("air_quality", {}).get("aqi", 0) > 100:
-            risk_score = 75
-        elif comprehensive_data.get("air_quality", {}).get("pm25", 0) > 35:
-            risk_score = 65
-        
-        # Extract air quality data for compatibility
-        environmental_data = {
-            'air_quality': comprehensive_data['air_quality'],
-            'weather': comprehensive_data['weather'],
-            'pollen': comprehensive_data['pollen']
-        }
-        
-        # Generate daily briefing with real risk score
-        briefing = daily_briefing_engine.generate_daily_briefing(
-            environmental_data, user_profile, risk_analysis['total_risk'], {} 
-        )
-
-        # Generate educational insights
-        educational_insights = education_engine.generate_educational_insights(
-            environmental_data, user_profile
-        )
-
-        # Generate personalized actions
-        personalized_actions = personalized_action_engine.generate_personalized_actions(
-            environmental_data, user_profile, "test_user_123"
-        )
-
-        return {
-            "briefing": briefing,
-            "educational_insights": educational_insights,
-            "personalized_actions": personalized_actions,
-            "generated_at": datetime.utcnow().isoformat()
-        }
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error generating test daily briefing: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to generate test daily briefing"
-        )
-
 @router.get("/educational-content", response_model=Dict[str, Any])
 async def get_educational_content(
     topic: Optional[str] = None,
@@ -210,7 +66,7 @@ async def get_educational_content(
     try:
         # Get user profile
         user_profile = {
-            'age': current_user.age or 30,
+            'age': current_user.age,
             'respiratory_sensitivity': current_user.respiratory_sensitivity or 'low',
             'environmental_sensitivities': current_user.environmental_sensitivities or [],
             'known_triggers': current_user.known_triggers or [],
@@ -265,7 +121,7 @@ async def log_symptom_checkin(
 
         # Create user profile
         user_profile = {
-            'age': current_user.age or 30,
+            'age': current_user.age,
             'respiratory_sensitivity': current_user.respiratory_sensitivity or 'low',
             'environmental_sensitivities': current_user.environmental_sensitivities or [],
             'known_triggers': current_user.known_triggers or [],
@@ -359,7 +215,7 @@ async def get_personalized_challenges(
     try:
         # Create user profile
         user_profile = {
-            'age': current_user.age or 30,
+            'age': current_user.age,
             'respiratory_sensitivity': current_user.respiratory_sensitivity or 'low',
             'environmental_sensitivities': current_user.environmental_sensitivities or [],
             'known_triggers': current_user.known_triggers or [],
@@ -403,7 +259,7 @@ async def get_notifications(
 
         # Create user profile
         user_profile = {
-            'age': current_user.age or 30,
+            'age': current_user.age,
             'respiratory_sensitivity': current_user.respiratory_sensitivity or 'low',
             'environmental_sensitivities': current_user.environmental_sensitivities or [],
             'known_triggers': current_user.known_triggers or [],
@@ -453,30 +309,13 @@ async def get_dynamic_briefing(
                 detail="Environmental data unavailable"
             )
         
-        # Extract environmental data for briefing engine
-        environmental_data = {
-            'pm25': comprehensive_data.get('air_quality', {}).get('pm25', 0),
-            'pm10': comprehensive_data.get('air_quality', {}).get('pm10', 0),
-            'ozone': comprehensive_data.get('air_quality', {}).get('ozone', 0),
-            'no2': comprehensive_data.get('air_quality', {}).get('no2', 0),
-            'so2': comprehensive_data.get('air_quality', {}).get('so2', 0),
-            'co': comprehensive_data.get('air_quality', {}).get('co', 0),
-            'humidity': comprehensive_data.get('weather', {}).get('humidity', 50),
-            'temperature': comprehensive_data.get('weather', {}).get('temperature', 20),
-            'wind_speed': comprehensive_data.get('weather', {}).get('wind_speed', 0),
-            'pressure': comprehensive_data.get('weather', {}).get('pressure', 1013),
-            'pollen_level': (
-                comprehensive_data.get('pollen', {}).get('tree', 0) +
-                comprehensive_data.get('pollen', {}).get('grass', 0) +
-                comprehensive_data.get('pollen', {}).get('weed', 0)
-            ) / 3 if comprehensive_data.get('pollen') else 0,
-            'uv_index': comprehensive_data.get('uv_index', 0)
-        }
+        # Real readings only; anything missing is left out rather than guessed.
+        environmental_data = breathing_risk.environment_from_comprehensive(comprehensive_data)
+        environmental_data.update({'lat': lat, 'lon': lon})
         
         # Create generic user profile for public endpoint (unauthenticated users)
         user_profile = {
             'name': 'there',
-            'age': 30,
             'condition': 'respiratory health',
             'triggers': [],
             'health_conditions': [],
@@ -486,8 +325,9 @@ async def get_dynamic_briefing(
             'lon': lon
         }
         
-        # Calculate risk score for Gemini
-        risk_score = dynamic_briefing_engine._calculate_daily_risk_score(environmental_data)
+        # Same AQI-anchored risk as the dashboard card
+        risk_analysis = breathing_risk.calculate(environmental_data)
+        risk_score = risk_analysis['risk_score']
         
         # Generate professional briefing with Gemini (async)
         briefing = await gemini_service.generate_daily_briefing(
@@ -505,6 +345,9 @@ async def get_dynamic_briefing(
         return {
             "briefing": briefing,
             "metadata": metadata,
+            "risk_score": risk_score,
+            "risk_level": risk_analysis['risk_level'],
+            "aqi": risk_analysis['aqi'],
             "location": {"lat": lat, "lon": lon},
             "generated_at": datetime.utcnow().isoformat() + 'Z',
             "engine": "dynamic_daily_briefing_v1"
@@ -580,6 +423,7 @@ async def get_dynamic_briefing_authenticated(
                     "metadata": cached_data['metadata'],
                     "risk_score": cached_data['risk_score'],
                     "risk_level": cached_data['risk_level'],
+                    "aqi": cached_data.get('aqi'),
                     "location": {"lat": lat, "lon": lon},
                     "user_id": str(current_user.id),
                     "generated_at": cached_data['generated_at'],
@@ -607,53 +451,9 @@ async def get_dynamic_briefing_authenticated(
         pm25 = comprehensive_data.get('air_quality', {}).get('pm25', 0)
         logger.info(f"🔴 Retrieved PM2.5: {pm25} for lat={lat}, lon={lon}")
         
-        # Extract ALL environmental data for comprehensive analysis
-        environmental_data = {
-            # Location coordinates for timezone calculation
-            'lat': lat,
-            'lon': lon,
-            
-            # Air Quality Pollutants
-            'pm25': comprehensive_data.get('air_quality', {}).get('pm25', 0),
-            'pm10': comprehensive_data.get('air_quality', {}).get('pm10', 0),
-            'ozone': comprehensive_data.get('air_quality', {}).get('ozone', 0),
-            'no2': comprehensive_data.get('air_quality', {}).get('no2', 0),
-            'so2': comprehensive_data.get('air_quality', {}).get('so2', 0),
-            'co': comprehensive_data.get('air_quality', {}).get('co', 0),
-            'nh3': comprehensive_data.get('air_quality', {}).get('nh3', 0),
-            
-            # Weather Conditions
-            'temperature': comprehensive_data.get('weather', {}).get('temperature', 20),
-            'humidity': comprehensive_data.get('weather', {}).get('humidity', 50),
-            'pressure': comprehensive_data.get('weather', {}).get('pressure', 1013),
-            'wind_speed': comprehensive_data.get('weather', {}).get('wind_speed', 0) * 3.6,  # Convert m/s to km/h
-            'wind_direction': comprehensive_data.get('weather', {}).get('wind_direction', 0),
-            'visibility': comprehensive_data.get('weather', {}).get('visibility', 10000),
-            
-            # Pollen - use same calculation as flareup-risk endpoint for consistency
-            'pollen_level': {
-                'low': 10, 
-                'moderate': 30, 
-                'high': 60
-            }.get(comprehensive_data.get('pollen', {}).get('overall_risk', 'low'), 10),
-            
-            # UV Index
-            'uv_index': comprehensive_data.get('uv_index', 0),
-            
-            # Precipitation
-            'precipitation': comprehensive_data.get('precipitation', {}).get('total_rain_24h_mm', 0),
-            
-            # Solar/Magnetic Activity
-            'solar_wind_speed': comprehensive_data.get('solar_magnetic', {}).get('solar_wind_speed', 0),
-            'kp_index': comprehensive_data.get('solar_magnetic', {}).get('kp_index', 0),
-            
-            # Fire Risk
-            'fires_nearby': comprehensive_data.get('fires', {}).get('fires_within_100km', 0),
-            'fire_risk_level': comprehensive_data.get('fires', {}).get('fire_risk_level', 'none'),
-            
-            # PurpleAir VOCs
-            'voc_level': comprehensive_data.get('purpleair', {}).get('avg_voc', 0)
-        }
+        # Real readings only; anything missing is left out rather than guessed.
+        environmental_data = breathing_risk.environment_from_comprehensive(comprehensive_data)
+        environmental_data.update({'lat': lat, 'lon': lon})
         
         # Create user profile from authenticated user
         # Combine first_name and last_name, fallback to email or 'there'
@@ -695,7 +495,7 @@ async def get_dynamic_briefing_authenticated(
         
         user_profile = {
             'name': user_name,
-            'age_range': current_user.age_range or '26-35',
+            'age_range': current_user.age_range,
             'condition': condition,  # Always 'wellness' - never medical
             'triggers': triggers,  # Environmental triggers only
             'environmental_sensitivities': environmental_sensitivities,
@@ -710,7 +510,7 @@ async def get_dynamic_briefing_authenticated(
         risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)
         risk_score = risk_analysis['risk_score']
         
-        logger.info(f"📊 Calculated risk score: {risk_score:.1f}/100 (level: {risk_analysis.get('risk_level', 'unknown')})")
+        logger.info(f"📊 Calculated risk score: {risk_score}/100 (level: {risk_analysis.get('risk_level', 'unknown')})")
         
         # Generate professional briefing with Gemini (async)
         briefing = await gemini_service.generate_daily_briefing(
@@ -733,6 +533,7 @@ async def get_dynamic_briefing_authenticated(
             'metadata': metadata,
             'risk_score': risk_score,
             'risk_level': risk_analysis.get('risk_level', 'unknown'),
+            'aqi': risk_analysis.get('aqi'),
             'generated_at': generated_at,
             'timestamp': datetime.utcnow()
         }
@@ -766,6 +567,7 @@ async def get_dynamic_briefing_authenticated(
             "metadata": metadata,
             "risk_score": risk_score,
             "risk_level": risk_analysis.get('risk_level', 'unknown'),
+            "aqi": risk_analysis.get('aqi'),
             "location": {"lat": lat, "lon": lon},
             "user_id": str(current_user.id),
             "generated_at": generated_at,
@@ -806,30 +608,13 @@ async def get_dynamic_briefing_with_history(
             )
         
         # Extract environmental data
-        environmental_data = {
-            'pm25': comprehensive_data.get('air_quality', {}).get('pm25', 0),
-            'pm10': comprehensive_data.get('air_quality', {}).get('pm10', 0),
-            'ozone': comprehensive_data.get('air_quality', {}).get('ozone', 0),
-            'no2': comprehensive_data.get('air_quality', {}).get('no2', 0),
-            'so2': comprehensive_data.get('air_quality', {}).get('so2', 0),
-            'co': comprehensive_data.get('air_quality', {}).get('co', 0),
-            'humidity': comprehensive_data.get('weather', {}).get('humidity', 50),
-            'temperature': comprehensive_data.get('weather', {}).get('temperature', 20),
-            'wind_speed': comprehensive_data.get('weather', {}).get('wind_speed', 0),
-            'pressure': comprehensive_data.get('weather', {}).get('pressure', 1013),
-            'pollen_level': (
-                comprehensive_data.get('pollen', {}).get('tree', 0) +
-                comprehensive_data.get('pollen', {}).get('grass', 0) +
-                comprehensive_data.get('pollen', {}).get('weed', 0)
-            ) / 3 if comprehensive_data.get('pollen') else 0,
-            'uv_index': comprehensive_data.get('uv_index', 0)
-        }
+        # Real readings only; missing values are left out, not guessed.
+        environmental_data = breathing_risk.environment_from_comprehensive(comprehensive_data)
         
         # Create user profile
         # Generic user profile for public endpoint
         user_profile = {
             'name': 'there',
-            'age': 30,
             'condition': 'respiratory health',
             'triggers': [],
             'health_conditions': [],

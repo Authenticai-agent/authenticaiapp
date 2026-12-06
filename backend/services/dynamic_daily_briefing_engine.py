@@ -165,31 +165,9 @@ class DynamicDailyBriefingEngine:
             return self._generate_fallback_briefing(user_profile)
     
     def _calculate_daily_risk_score(self, data: Dict) -> float:
-        """Calculate comprehensive risk score (0-100)"""
-        pm25 = data.get('pm25', 0)
-        ozone = data.get('ozone', 0)
-        no2 = data.get('no2', 0)
-        humidity = data.get('humidity', 50)
-        pollen = data.get('pollen_level', 0)
-        temperature = data.get('temperature', 20)
-        
-        # Weighted risk components
-        pm25_risk = min(40, (pm25 / self.thresholds['pm25']['epa_moderate']) * 40)
-        ozone_risk = min(30, (ozone / self.thresholds['ozone']['epa_moderate']) * 30)
-        no2_risk = min(20, (no2 / self.thresholds['no2']['epa_moderate']) * 20)
-        
-        # Weather amplification
-        humidity_penalty = max(0, (humidity - self.thresholds['humidity']['high_threshold']) * 0.15)
-        temp_penalty = max(0, abs(temperature - 22) * 0.1)
-        pollen_penalty = (pollen / 100) * 10
-        
-        # Synergistic effects
-        synergy_bonus = 0
-        if pm25 > self.thresholds['pm25']['who_safe'] and ozone > self.thresholds['ozone']['who_safe']:
-            synergy_bonus = 15  # Multi-pollutant amplification
-        
-        total_risk = pm25_risk + ozone_risk + no2_risk + humidity_penalty + temp_penalty + pollen_penalty + synergy_bonus
-        return min(100, max(0, total_risk))
+        """Same AQI-anchored score as the dashboard (services/breathing_risk.py)."""
+        from services import breathing_risk
+        return breathing_risk.calculate(data)['risk_score']
     
     def _generate_risk_intro(self, score: float, user_profile: Dict, primary_risk: str = None) -> str:
         """Generate personalized risk introduction with primary risk driver"""
@@ -998,11 +976,12 @@ class DynamicDailyBriefingEngine:
                 'fitness_goal': user_profile.get('fitness_goal', ''),
                 'preferences': user_profile.get('preferences', {})
             },
+            'aqi': risk_analysis.get('aqi'),
             'environmental_summary': {
-                'pm25': environmental_data.get('pm25', 0),
-                'ozone': environmental_data.get('ozone', 0),
-                'pollen': environmental_data.get('pollen_level', 0),
-                'humidity': environmental_data.get('humidity', 50)
+                'pm25': environmental_data.get('pm25'),
+                'ozone': environmental_data.get('ozone'),
+                'pollen': environmental_data.get('pollen_risk'),
+                'humidity': environmental_data.get('humidity')
             },
             'generated_at': datetime.utcnow().isoformat() + 'Z'  # Add Z to indicate UTC
         }

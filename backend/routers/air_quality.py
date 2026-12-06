@@ -11,78 +11,6 @@ from utils.errors import public_error, redact
 from utils.us_aqi import us_aqi
 logger = logging.getLogger(__name__)
 
-def generate_location_based_fallback(lat: float, lon: float) -> tuple:
-    """Generate realistic air quality data based on location characteristics"""
-    import random
-    
-    # Base values for different regions
-    base_values = {
-        # Delhi, India - High pollution
-        (28.6, 77.2): {"aqi": 180, "pm25": 65.0, "pm10": 120.0, "ozone": 85.0, "no2": 45.0, "so2": 25.0, "co": 8.0, "nh3": 35.0},
-        # New York City - Moderate pollution
-        (40.7, -74.0): {"aqi": 65, "pm25": 18.0, "pm10": 35.0, "ozone": 55.0, "no2": 25.0, "so2": 8.0, "co": 3.0, "nh3": 15.0},
-        # Los Angeles - High ozone
-        (34.0, -118.2): {"aqi": 75, "pm25": 20.0, "pm10": 40.0, "ozone": 75.0, "no2": 30.0, "so2": 6.0, "co": 2.5, "nh3": 12.0},
-        # London - Moderate pollution
-        (51.5, -0.1): {"aqi": 55, "pm25": 16.0, "pm10": 30.0, "ozone": 50.0, "no2": 22.0, "so2": 7.0, "co": 2.8, "nh3": 14.0},
-        # Tokyo - Moderate pollution
-        (35.7, 139.7): {"aqi": 60, "pm25": 17.0, "pm10": 32.0, "ozone": 52.0, "no2": 24.0, "so2": 6.5, "co": 2.7, "nh3": 13.0},
-        # Sydney - Good air quality
-        (-33.9, 151.2): {"aqi": 35, "pm25": 12.0, "pm10": 22.0, "ozone": 40.0, "no2": 15.0, "so2": 4.0, "co": 1.8, "nh3": 8.0},
-        # Rural Montana - Excellent air quality
-        (48.8, -104.7): {"aqi": 25, "pm25": 8.0, "pm10": 15.0, "ozone": 30.0, "no2": 10.0, "so2": 2.0, "co": 1.2, "nh3": 5.0},
-        # Denver - High altitude, moderate pollution
-        (39.7, -105.0): {"aqi": 45, "pm25": 14.0, "pm10": 28.0, "ozone": 45.0, "no2": 18.0, "so2": 5.0, "co": 2.2, "nh3": 10.0},
-        # Miami - Good air quality
-        (25.8, -80.2): {"aqi": 40, "pm25": 13.0, "pm10": 25.0, "ozone": 42.0, "no2": 16.0, "so2": 3.5, "co": 1.9, "nh3": 9.0}
-    }
-    
-    # Find closest match or generate based on general patterns
-    closest_match = None
-    min_distance = float('inf')
-    
-    for (base_lat, base_lon), values in base_values.items():
-        distance = ((lat - base_lat) ** 2 + (lon - base_lon) ** 2) ** 0.5
-        if distance < min_distance:
-            min_distance = distance
-            closest_match = values
-    
-    if closest_match:
-        # Use closest match with some variation
-        variation = 0.1  # 10% variation
-        return (
-            int(closest_match["aqi"] * (1 + random.uniform(-variation, variation))),
-            round(closest_match["pm25"] * (1 + random.uniform(-variation, variation)), 1),
-            round(closest_match["pm10"] * (1 + random.uniform(-variation, variation)), 1),
-            round(closest_match["ozone"] * (1 + random.uniform(-variation, variation)), 1),
-            round(closest_match["no2"] * (1 + random.uniform(-variation, variation)), 1),
-            round(closest_match["so2"] * (1 + random.uniform(-variation, variation)), 1),
-            round(closest_match["co"] * (1 + random.uniform(-variation, variation)), 1),
-            round(closest_match["nh3"] * (1 + random.uniform(-variation, variation)), 1)
-        )
-    else:
-        # Generate based on general geographic patterns
-        # Urban areas tend to have higher pollution
-        is_urban = abs(lat) < 60 and abs(lon) < 180  # Rough urban indicator
-        
-        if is_urban:
-            base_aqi = random.randint(45, 85)
-            base_pm25 = random.uniform(12.0, 25.0)
-        else:
-            base_aqi = random.randint(20, 45)
-            base_pm25 = random.uniform(5.0, 15.0)
-        
-        return (
-            base_aqi,
-            round(base_pm25, 1),
-            round(base_pm25 * 1.8, 1),  # PM10 is typically higher than PM2.5
-            round(random.uniform(30.0, 70.0), 1),
-            round(random.uniform(10.0, 30.0), 1),
-            round(random.uniform(2.0, 10.0), 1),
-            round(random.uniform(1.0, 4.0), 1),
-            round(random.uniform(5.0, 20.0), 1)
-        )
-
 # Define schemas inline since models/schemas.py is not accessible
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
@@ -481,7 +409,8 @@ class AirQualityService:
                 
                 return {
                     "air_quality": {
-                        "aqi": air_quality_data["list"][0]["main"]["aqi"],
+                        # US EPA AQI, same function as the dashboard; not OpenWeather's 1-5 index
+                        "aqi": us_aqi(air_quality_data["list"][0]["components"]),
                         "pm25": air_quality_data["list"][0]["components"]["pm2_5"],
                         "pm10": air_quality_data["list"][0]["components"]["pm10"],
                         "ozone": air_quality_data["list"][0]["components"]["o3"],
@@ -491,12 +420,12 @@ class AirQualityService:
                         "nh3": air_quality_data["list"][0]["components"]["nh3"]
                     },
                     "weather": {
-                        "temperature": weather_data["main"]["temp"],
-                        "humidity": weather_data["main"]["humidity"],
-                        "pressure": weather_data["main"]["pressure"],
+                        "temperature": weather_data["main"].get("temp"),
+                        "humidity": weather_data["main"].get("humidity"),
+                        "pressure": weather_data["main"].get("pressure"),
                         "visibility": weather_data.get("visibility"),
-                        "wind_speed": weather_data["wind"]["speed"],
-                        "wind_direction": weather_data["wind"]["deg"],
+                        "wind_speed": (weather_data.get("wind") or {}).get("speed"),
+                        "wind_direction": (weather_data.get("wind") or {}).get("deg"),
                         "description": weather_data["weather"][0]["description"] if weather_data.get("weather") else None
                     },
                     "pollen": {
@@ -524,38 +453,19 @@ class AirQualityService:
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"Environmental data service failed: {public_error(e)}")
     
     async def _get_solar_magnetic_data(self, client: httpx.AsyncClient, lat: float, lon: float) -> dict:
-        """Get comprehensive solar magnetic activity and space weather data from NOAA with location-specific adjustments"""
+        """Space weather from NOAA SWPC, as published (no location adjustments)."""
         try:
             solar_data = {
                 "magnetic_field": None,
                 "solar_wind_speed": None,
                 "kp_index": None,
                 "ap_index": None,
-                "storm_level": "quiet",
-                "solar_activity": "quiet",
+                "storm_level": "unknown",
+                "solar_activity": "unknown",
                 "xray_flares": [],
                 "alerts": [],
-                "sunspot_number": None,
-                "radio_flux": None,
-                "location_factors": {
-                    "magnetic_latitude": None,
-                    "local_time_factor": None,
-                    "seasonal_factor": None,
-                    "atmospheric_impact": None
-                }
-            }
-            
-            # Calculate location-specific factors
-            magnetic_lat = self._calculate_magnetic_latitude(lat, lon)
-            local_time_factor = self._get_local_time_factor(lat, lon)
-            seasonal_factor = self._get_seasonal_factor(lat)
-            atmospheric_impact = self._get_atmospheric_impact_factor(lat, lon)
-            
-            solar_data["location_factors"] = {
-                "magnetic_latitude": magnetic_lat,
-                "local_time_factor": local_time_factor,
-                "seasonal_factor": seasonal_factor,
-                "atmospheric_impact": atmospheric_impact
+                "sunspot_number_predicted": None,
+                "radio_flux_predicted": None,
             }
             
             # 1. Get GOES X-ray flares (solar flares)
@@ -587,6 +497,7 @@ class AirQualityService:
                             continue
                     
                     solar_data["xray_flares"] = recent_flares[:5]  # Limit to 5 most recent
+                    solar_data["solar_activity"] = "quiet"
                     
                     # Determine solar activity level based on flares
                     if any(flare["class_type"].startswith("X") for flare in recent_flares):
@@ -596,19 +507,6 @@ class AirQualityService:
                     elif any(flare["class_type"].startswith("C") for flare in recent_flares):
                         solar_data["solar_activity"] = "moderate"
                     
-                    # Apply location factors to flare impact
-                    if recent_flares:
-                        location_multiplier = (
-                            solar_data["location_factors"]["local_time_factor"] *
-                            solar_data["location_factors"]["seasonal_factor"] *
-                            solar_data["location_factors"]["atmospheric_impact"]
-                        )
-                        
-                        # Adjust flare intensity based on location
-                        for flare in recent_flares:
-                            if flare.get("integrated_flux"):
-                                flare["location_adjusted_flux"] = flare["integrated_flux"] * location_multiplier
-                        
             except Exception as e:
                 logger.debug(f"Could not fetch X-ray flares: {e}")
             
@@ -655,26 +553,10 @@ class AirQualityService:
                     solar_data["kp_index"] = latest_kp.get("kp_index")
                     solar_data["ap_index"] = latest_kp.get("ap_index")
                     
-                    # Determine storm level based on Kp index
+                    # NOAA G-scale from the planetary Kp index
                     kp_value = solar_data["kp_index"]
                     if kp_value is not None:
-                        # Apply location factors to Kp impact
-                        magnetic_lat_factor = abs(solar_data["location_factors"]["magnetic_latitude"]) / 90.0
-                        location_adjusted_kp = kp_value * (1 + magnetic_lat_factor * 0.3)
-                        
-                        if location_adjusted_kp >= 9:
-                            solar_data["storm_level"] = "extreme"
-                        elif location_adjusted_kp >= 7:
-                            solar_data["storm_level"] = "severe"
-                        elif location_adjusted_kp >= 5:
-                            solar_data["storm_level"] = "moderate"
-                        elif location_adjusted_kp >= 3:
-                            solar_data["storm_level"] = "minor"
-                        else:
-                            solar_data["storm_level"] = "quiet"
-                        
-                        # Store both original and location-adjusted values
-                        solar_data["kp_index_location_adjusted"] = location_adjusted_kp
+                        solar_data["storm_level"] = self._get_geomagnetic_storm_level(kp_value)
                             
             except Exception as e:
                 logger.debug(f"Could not fetch K-index data: {e}")
@@ -711,8 +593,9 @@ class AirQualityService:
                 if cycle_data and "data" in cycle_data and cycle_data["data"]:
                     # Get latest solar cycle data
                     latest_cycle = cycle_data["data"][-1]
-                    solar_data["sunspot_number"] = latest_cycle.get("predicted_ssn")
-                    solar_data["radio_flux"] = latest_cycle.get("predicted_f10.7")
+                    # These are NOAA's predicted values for the solar cycle, not measurements.
+                    solar_data["sunspot_number_predicted"] = latest_cycle.get("predicted_ssn")
+                    solar_data["radio_flux_predicted"] = latest_cycle.get("predicted_f10.7")
                     
             except Exception as e:
                 logger.debug(f"Could not fetch solar cycle data: {e}")
@@ -730,105 +613,18 @@ class AirQualityService:
                 "solar_activity": "unknown",
                 "xray_flares": [],
                 "alerts": [],
-                "sunspot_number": None,
-                "radio_flux": None
+                "sunspot_number_predicted": None,
+                "radio_flux_predicted": None
             }
-    
-    def _calculate_magnetic_latitude(self, lat: float, lon: float) -> float:
-        """Calculate magnetic latitude for space weather impact assessment"""
-        import math
-        
-        # Simplified magnetic latitude calculation
-        # In reality, this would use IGRF model, but for demo purposes:
-        magnetic_declination = 0.0  # Simplified
-        
-        # Magnetic latitude affects space weather impact
-        magnetic_lat = lat + magnetic_declination
-        
-        # Polar regions (high magnetic latitude) are more affected by space weather
-        if abs(magnetic_lat) > 60:
-            return magnetic_lat * 1.2  # Amplify polar effects
-        elif abs(magnetic_lat) > 30:
-            return magnetic_lat * 1.1  # Moderate amplification
-        else:
-            return magnetic_lat * 0.9  # Reduce equatorial effects
-    
-    def _get_local_time_factor(self, lat: float, lon: float) -> float:
-        """Calculate local time factor for solar activity impact"""
-        from datetime import datetime
-        import math
-        
-        # Get current UTC time
-        utc_now = datetime.utcnow()
-        
-        # Calculate local time (simplified)
-        local_hour = (utc_now.hour + lon / 15) % 24
-        
-        # Solar activity impact varies by local time
-        # Peak impact during local noon (12:00), minimum at midnight
-        time_factor = math.sin((local_hour - 6) * math.pi / 12)  # Sine wave centered at noon
-        return max(0.1, min(1.0, time_factor + 0.5))  # Normalize to 0.1-1.0
-    
-    def _get_seasonal_factor(self, lat: float) -> float:
-        """Calculate seasonal factor based on latitude and current season"""
-        from datetime import datetime
-        import math
-        
-        # Get current day of year
-        day_of_year = datetime.utcnow().timetuple().tm_yday
-        
-        # Seasonal variation affects solar impact
-        if abs(lat) > 60:  # Polar regions
-            # Extreme seasonal variation
-            seasonal_factor = math.sin((day_of_year - 80) * 2 * math.pi / 365)
-            return max(0.2, min(1.5, seasonal_factor + 0.8))
-        elif abs(lat) > 30:  # Mid-latitudes
-            # Moderate seasonal variation
-            seasonal_factor = math.sin((day_of_year - 80) * 2 * math.pi / 365) * 0.5
-            return max(0.5, min(1.2, seasonal_factor + 0.8))
-        else:  # Tropical regions
-            # Minimal seasonal variation
-            return 0.9
-    
-    def _get_atmospheric_impact_factor(self, lat: float, lon: float) -> float:
-        """Calculate atmospheric impact factor based on location characteristics"""
-        import math
-        
-        # Urban areas have different atmospheric conditions
-        # This is a simplified model - in reality would use actual atmospheric data
-        
-        # Estimate urbanization based on latitude/longitude patterns
-        urbanization_factor = 1.0
-        
-        # Major urban areas (simplified)
-        major_cities = [
-            (40.7128, -74.0060),  # NYC
-            (51.5074, -0.1278),   # London
-            (35.6762, 139.6503),  # Tokyo
-            (28.6139, 77.2090),   # Delhi
-            (34.0522, -118.2437), # LA
-        ]
-        
-        for city_lat, city_lon in major_cities:
-            distance = math.sqrt((lat - city_lat)**2 + (lon - city_lon)**2)
-            if distance < 0.5:  # Within ~50km of major city
-                urbanization_factor = 1.3
-                break
-        
-        # Altitude effect (simplified)
-        altitude_factor = 1.0
-        if abs(lat) > 45:  # Higher latitudes often have higher altitudes
-            altitude_factor = 1.1
-        
-        return urbanization_factor * altitude_factor
     
     async def _get_fire_data(self, client: httpx.AsyncClient, lat: float, lon: float) -> dict:
         """Get comprehensive fire activity data from NASA FIRMS"""
         try:
             fire_data = {
-                "fires_within_100km": 0,
-                "max_confidence": 0,
-                "fire_risk_level": "minimal",
+                "fires_within_100km": None,
+                "max_confidence": None,
+                "fire_risk_level": "unknown",
+                "data_source": None,
                 "nearby_fires": [],
                 "total_fires_detected": 0,
                 "fire_footprints": [],
@@ -836,10 +632,10 @@ class AirQualityService:
             }
             
             # NASA FIRMS needs a free MAP_KEY (https://firms.modaps.eosdis.nasa.gov/api/map_key/).
-            # Without one every FIRMS endpoint answers 400, so skip the call and estimate instead.
+            # Without one every FIRMS endpoint answers 400, so say the data is not available.
             map_key = os.getenv("NASA_FIRMS_MAP_KEY")
             if not map_key:
-                fire_data.update(self._estimate_fire_risk(lat, lon))
+                fire_data["note"] = "Fire detections are not available: NASA FIRMS key is not configured."
                 return fire_data
 
             try:
@@ -933,7 +729,7 @@ class AirQualityService:
 
             except Exception as e:
                 logger.warning(f"Could not fetch fire hotspots from NASA FIRMS: {type(e).__name__}: {redact(str(e))}")
-                fire_data.update(self._estimate_fire_risk(lat, lon))
+                fire_data["note"] = "NASA FIRMS did not respond, so fire detections are not available."
 
             # 3. Try to get fire footprints (KML) if MAP_KEY is available
             # This requires a MAP_KEY, so we'll skip for now
@@ -944,73 +740,20 @@ class AirQualityService:
             except Exception as e:
                 logger.debug(f"Fire footprints not available (requires MAP_KEY): {e}")
             
-            # If no fires detected, provide estimated risk
-            if fire_data["fires_within_100km"] == 0:
-                estimated = self._estimate_fire_risk(lat, lon)
-                fire_data["fire_risk_level"] = estimated["fire_risk_level"]
-                fire_data["risk_factors"] = estimated.get("risk_factors", [])
-            
             return fire_data
             
         except Exception as e:
             logger.warning(f"Error fetching comprehensive fire data: {e}")
             return {
-                "fires_within_100km": 0,
-                "max_confidence": 0,
+                "fires_within_100km": None,
+                "max_confidence": None,
                 "fire_risk_level": "unknown",
+                "data_source": None,
                 "nearby_fires": [],
                 "total_fires_detected": 0,
                 "fire_footprints": [],
                 "data_availability": {}
             }
-    
-    def _estimate_fire_risk(self, lat: float, lon: float) -> dict:
-        """Estimate fire risk based on location and season when real-time data unavailable"""
-        from datetime import datetime
-        
-        month = datetime.utcnow().month
-        risk_level = "low"
-        risk_factors = []
-        
-        # High fire risk regions and seasons
-        # Western US (California, Oregon, Washington, Nevada, Arizona)
-        if 32 <= lat <= 49 and -125 <= lon <= -110:
-            if month in [6, 7, 8, 9, 10]:  # Summer and early fall
-                risk_level = "elevated"
-                risk_factors.append("Western US fire season")
-            else:
-                risk_level = "low"
-        
-        # Southwest US (hot, dry climate)
-        elif 31 <= lat <= 37 and -115 <= lon <= -103:
-            if month in [5, 6, 7, 8, 9]:
-                risk_level = "moderate"
-                risk_factors.append("Southwest dry season")
-        
-        # Australia
-        elif -44 <= lat <= -10 and 113 <= lon <= 154:
-            if month in [11, 12, 1, 2]:  # Southern hemisphere summer
-                risk_level = "elevated"
-                risk_factors.append("Australian fire season")
-        
-        # Mediterranean (Southern Europe)
-        elif 36 <= lat <= 45 and -10 <= lon <= 45:
-            if month in [6, 7, 8]:
-                risk_level = "moderate"
-                risk_factors.append("Mediterranean summer")
-        
-        # Amazon/South America
-        elif -20 <= lat <= 5 and -80 <= lon <= -35:
-            if month in [8, 9, 10]:  # Dry season
-                risk_level = "moderate"
-                risk_factors.append("Amazon dry season")
-        
-        return {
-            "fires_within_100km": 0,
-            "fire_risk_level": risk_level,
-            "risk_factors": risk_factors,
-            "data_source": "estimated"
-        }
     
     async def _get_precipitation_forecast(self, client: httpx.AsyncClient, lat: float, lon: float) -> dict:
         """Get precipitation forecast data"""
@@ -1057,9 +800,9 @@ class AirQualityService:
         except Exception as e:
             logger.warning(f"Error fetching precipitation data: {e}")
             return {
-                "total_rain_24h_mm": 0,
-                "total_snow_24h_mm": 0,
-                "precipitation_intensity": "none",
+                "total_rain_24h_mm": None,
+                "total_snow_24h_mm": None,
+                "precipitation_intensity": "unknown",
                 "forecast_24h": []
             }
     
@@ -1075,12 +818,16 @@ class AirQualityService:
             return "none"
     
     def _get_geomagnetic_storm_level(self, kp_index: float) -> str:
-        """Convert Kp index to storm level"""
-        if kp_index >= 7:
+        """NOAA geomagnetic storm scale: Kp 5 = G1 minor ... Kp 9 = G5 extreme."""
+        if kp_index >= 9:
+            return "extreme"
+        elif kp_index >= 8:
             return "severe"
-        elif kp_index >= 5:
+        elif kp_index >= 7:
+            return "strong"
+        elif kp_index >= 6:
             return "moderate"
-        elif kp_index >= 4:
+        elif kp_index >= 5:
             return "minor"
         else:
             return "quiet"
@@ -1188,16 +935,11 @@ class AirQualityService:
         }
         
         if source == "airnow":
-            for reading in raw_data:
-                param = reading.get("ParameterName", "").lower()
-                value = reading.get("AQI")
-                if "pm2.5" in param:
-                    normalized["pm25"] = value
-                elif "pm10" in param:
-                    normalized["pm10"] = value
-                elif "ozone" in param:
-                    normalized["ozone"] = value
-                    normalized["aqi"] = value  # Use ozone AQI as overall AQI
+            # AirNow reports an AQI per pollutant, not concentrations. The overall
+            # AQI is the highest of them (EPA definition). Concentrations stay None.
+            readings = raw_data if isinstance(raw_data, list) else raw_data.get("data", [])
+            aqis = [r.get("AQI") for r in readings if isinstance(r.get("AQI"), (int, float)) and r.get("AQI") >= 0]
+            normalized["aqi"] = max(aqis) if aqis else None
         
         elif source == "breezometer":
             data = raw_data.get("data", {})
@@ -1249,11 +991,8 @@ class AirQualityService:
                 main = data.get("main", {})
                 components = data.get("components", {})
                 
-                # AQI (1-5 scale, convert to 0-500 scale approximately)
-                aqi_scale_map = {1: 50, 2: 100, 3: 150, 4: 200, 5: 300}
-                if main.get("aqi") is None:
-                    raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="AQI data missing")
-                normalized["aqi"] = us_aqi(components) or aqi_scale_map.get(main.get("aqi"))
+                # US EPA AQI from the concentrations. OpenWeather's own 1-5 index is a different scale.
+                normalized["aqi"] = us_aqi(components)
                 
                 # All available pollutant concentrations (μg/m³) with validation
                 def validate_pollutant(value, name):
@@ -1377,69 +1116,36 @@ async def get_current_air_quality_test(
                 else:
                     continue
                     
-                if data and data.get("aqi") is not None:
-                    results.append(AirQualityResponse(
-                        id=str(uuid.uuid4()),
-                        location={"lat": lat, "lon": lon},
-                        timestamp=datetime.utcnow(),
-                        source=source,
-                        aqi=data.get("aqi", 0),
-                        pm25=data.get("pm25"),
-                        pm10=data.get("pm10"),
-                        ozone=data.get("ozone"),
-                        no2=data.get("no2"),
-                        so2=data.get("so2"),
-                        co=data.get("co"),
-                        nh3=data.get("nh3"),
-                        created_at=datetime.utcnow()
-                    ))
-                    break  # Return first successful result
+                if not data:
+                    continue
+                normalized = service.normalize_air_quality_data(data, source, lat, lon).dict()
+                if normalized.get("aqi") is None:
+                    continue
+                normalized["id"] = str(uuid.uuid4())
+                normalized["created_at"] = datetime.utcnow()
+                results.append(AirQualityResponse(**normalized))
+                break  # Return first successful result
                     
             except Exception as e:
                 logger.warning(f"Failed to get data from {source}: {e}")
                 continue
         
         if not results:
-            # Return location-aware fallback data if all sources fail
-            # Generate realistic air quality data based on location characteristics
-            aqi, pm25, pm10, ozone, no2, so2, co, nh3 = generate_location_based_fallback(lat, lon)
-            
-            results.append(AirQualityResponse(
-                id=str(uuid.uuid4()),
-                location={"lat": lat, "lon": lon},
-                timestamp=datetime.utcnow(),
-                source="fallback",
-                aqi=aqi,
-                pm25=pm25,
-                pm10=pm10,
-                ozone=ozone,
-                no2=no2,
-                so2=so2,
-                co=co,
-                nh3=nh3,
-                created_at=datetime.utcnow()
-            ))
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Air quality data is not available right now"
+            )
         
         return results
         
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error in air quality test endpoint: {e}")
-        # Return minimal fallback data
-        return [AirQualityResponse(
-            id=str(uuid.uuid4()),
-            location={"lat": lat, "lon": lon},
-            timestamp=datetime.utcnow(),
-            source="error_fallback",
-            aqi=50,
-            pm25=15.0,
-            pm10=25.0,
-            ozone=45.0,
-            no2=20.0,
-            so2=5.0,
-            co=2.0,
-            nh3=10.0,
-            created_at=datetime.utcnow()
-        )]
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Air quality data is not available right now"
+        )
 
 @router.get("/current", response_model=List[AirQualityResponse])
 async def get_current_air_quality(
@@ -1505,17 +1211,16 @@ async def get_current_air_quality(
                     
                     # Enhance with additional environmental data
                     if environmental_data:
-                        weather = environmental_data.get("weather", {})
-                        uv_data = environmental_data.get("uv", {})
-                        main_weather = weather.get("main", {})
+                        weather = environmental_data.get("weather", {}) or {}
+                        uv_data = environmental_data.get("uv", {}) or {}
                         pollen = environmental_data.get("pollen") or {}
                         
                         # Add weather data to normalized response
                         normalized_dict = normalized_data.dict()
                         normalized_dict.update({
-                            "temperature": main_weather.get("temp"),
-                            "humidity": main_weather.get("humidity"),
-                            "pressure": main_weather.get("pressure"),
+                            "temperature": weather.get("temperature"),
+                            "humidity": weather.get("humidity"),
+                            "pressure": weather.get("pressure"),
                             "visibility": weather.get("visibility") / 1000 if weather.get("visibility") else None,  # Convert to km
                             "uv_index": uv_data.get("value"),
                             # Pollen forecast levels, 0 none to 4 very high (None outside Europe)
@@ -1552,102 +1257,110 @@ async def get_current_air_quality(
     
     return results
 
+def _valid_concentration(value):
+    """OpenWeather sometimes sends sentinel values such as -9999. Treat them as missing."""
+    if value is None or not isinstance(value, (int, float)):
+        return None
+    if value < 0 or value > 10000:
+        return None
+    return value
+
+
+async def _build_comprehensive(lat: float, lon: float) -> Dict[str, Any]:
+    """Air quality, weather and hazards for one place, plus the breathing risk
+    computed from these same readings, so the AQI and the risk shown next to
+    it can never come from different data. Missing readings stay None."""
+    from services import breathing_risk
+
+    service = get_air_quality_service()
+    air_quality_data = await service.get_openweather_data(lat, lon)
+    if not air_quality_data:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Air quality data is not available right now")
+    data_list = air_quality_data if isinstance(air_quality_data, list) else air_quality_data.get("list", [])
+    if not data_list:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Air quality data is not available right now")
+
+    components = data_list[0].get("components", {}) or {}
+    clean = {k: _valid_concentration(components.get(k))
+             for k in ("pm2_5", "pm10", "pm1_0", "o3", "no2", "so2", "co", "nh3")}
+    aqi = us_aqi(clean)
+
+    comprehensive_data: Dict[str, Any] = {
+        "location": {"lat": lat, "lon": lon},
+        "timestamp": datetime.utcnow().isoformat(),
+        "source": "OpenWeather Air Pollution API",
+        "air_quality": {
+            "aqi": aqi,
+            "aqi_scale": "US EPA",
+            "pm25": clean["pm2_5"],
+            "pm10": clean["pm10"],
+            "pm1": clean["pm1_0"],
+            "ozone": clean["o3"],
+            "no2": clean["no2"],
+            "so2": clean["so2"],
+            "co": clean["co"],
+            "nh3": clean["nh3"],
+            "category": _get_aqi_category(aqi),
+        },
+    }
+
+    try:
+        environmental_data = await service.get_comprehensive_environmental_data(lat, lon)
+    except Exception as e:
+        logger.warning(f"Extra environmental data unavailable: {type(e).__name__}")
+        environmental_data = {}
+
+    if environmental_data:
+        weather = environmental_data.get("weather", {}) or {}
+        uv_data = environmental_data.get("uv", {}) or {}
+        comprehensive_data.update({
+            "weather": {
+                "temperature": weather.get("temperature"),
+                "humidity": weather.get("humidity"),
+                "pressure": weather.get("pressure"),
+                "visibility": weather.get("visibility"),
+                "wind_speed": weather.get("wind_speed"),
+                "wind_direction": weather.get("wind_direction"),
+                "description": weather.get("description"),
+            },
+            "uv_index": uv_data.get("value"),
+            "pollen": environmental_data.get("pollen", {}),
+            "purpleair": environmental_data.get("purpleair", {}),
+            "solar_magnetic": environmental_data.get("solar", {}),
+            "forest_fires": environmental_data.get("fires", {}),
+            "precipitation": environmental_data.get("precipitation", {}),
+            "environmental_factors": {
+                "season": _get_current_season(lat),
+                "air_quality_category": _get_aqi_category(aqi),
+                "pollen_available": bool((environmental_data.get("pollen") or {}).get("available")),
+                "weather_impact": _assess_weather_impact(weather),
+                "fire_impact": _assess_fire_impact(environmental_data.get("fires", {}) or {}),
+                "solar_impact": _assess_solar_impact(environmental_data.get("solar", {}) or {}),
+            },
+        })
+
+    env = breathing_risk.environment_from_comprehensive(comprehensive_data)
+    comprehensive_data["breathing_risk"] = breathing_risk.calculate(env)
+    return comprehensive_data
+
+
 @router.get("/comprehensive-test", response_model=Dict[str, Any])
 async def get_comprehensive_environmental_data_test_endpoint(
     lat: float = Query(..., description="Latitude"),
     lon: float = Query(..., description="Longitude")
 ):
-    """Test endpoint for comprehensive environmental data without authentication"""
+    """Comprehensive environmental data (no sign-in needed; used by the dashboard)."""
     try:
-        service = get_air_quality_service()
-        
-        # Get air quality data from OpenWeather
-        air_quality_data = await service.get_openweather_data(lat, lon)
-        
-        # Get additional environmental data
-        environmental_data = await service.get_comprehensive_environmental_data(lat, lon)
-        
-        if not air_quality_data:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Air quality data unavailable"
-            )
-        
-        # Extract air quality components
-        data_list = air_quality_data.get("list", [])
-        if not data_list:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="No air quality data available"
-            )
-        
-        current_data = data_list[0]
-        main = current_data.get("main", {})
-        components = current_data.get("components", {})
-        
-        # Convert AQI from 1-5 scale to 0-500 scale
-        aqi_scale_map = {1: 50, 2: 100, 3: 150, 4: 200, 5: 300}
-        aqi = us_aqi(components) or aqi_scale_map.get(main.get("aqi", 1), 50)
-        
-        # Get pollutant concentrations (μg/m³)
-        pm25 = components.get("pm2_5", 0)
-        pm10 = components.get("pm10", 0)
-        ozone = components.get("o3", 0)
-        no2 = components.get("no2", 0)
-        so2 = components.get("so2", 0)
-        co = components.get("co", 0)
-        nh3 = components.get("nh3", 0)
-        
-        # Combine all comprehensive environmental data
-        comprehensive_data = {
-            "location": {"lat": lat, "lon": lon},
-            "timestamp": datetime.utcnow().isoformat(),
-            "air_quality": {
-                "aqi": aqi,
-                "pm25": pm25,
-                "pm10": pm10,
-                "pm1": None,  # Not available in OpenWeather
-                "ozone": ozone,
-                "no2": no2,
-                "so2": so2,
-                "co": co,
-                "nh3": nh3,
-                "category": "good" if aqi <= 50 else "moderate" if aqi <= 100 else "unhealthy_sensitive" if aqi <= 150 else "unhealthy" if aqi <= 200 else "very_unhealthy" if aqi <= 300 else "hazardous"
-            }
-        }
-        
-        # Add additional environmental data if available
-        if environmental_data:
-            weather = environmental_data.get("weather", {})
-            uv_data = environmental_data.get("uv", {})
-            
-            comprehensive_data.update({
-                "weather": {
-                    "temperature": weather.get("temperature"),
-                    "humidity": weather.get("humidity"),
-                    "pressure": weather.get("pressure"),
-                    "visibility": weather.get("visibility"),
-                    "wind_speed": weather.get("wind_speed"),
-                    "wind_direction": weather.get("wind_direction"),
-                    "description": weather.get("description")
-                },
-                "uv_index": uv_data.get("value", uv_data.get("uv_index")),
-                "pollen": environmental_data.get("pollen", {}),
-                "purpleair": environmental_data.get("purpleair", {}),
-                "solar_magnetic": environmental_data.get("solar", {}),
-                "forest_fires": environmental_data.get("fires", {}),
-                "precipitation": environmental_data.get("precipitation", {}),
-                "environmental_factors": environmental_data.get("environmental_factors", {})
-            })
-        
-        return comprehensive_data
-        
+        return await _build_comprehensive(lat, lon)
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error getting comprehensive environmental data: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve environmental data"
-        )
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Environmental data is not available right now")
+
 
 @router.get("/comprehensive", response_model=Dict[str, Any])
 async def get_comprehensive_environmental_data_endpoint(
@@ -1655,170 +1368,29 @@ async def get_comprehensive_environmental_data_endpoint(
     lon: float = Query(..., description="Longitude"),
     current_user: User = Depends(get_current_user)
 ):
-    """Get comprehensive environmental data including air quality, weather, UV, and pollen estimates"""
+    """Comprehensive environmental data for a signed-in user."""
     try:
-        service = get_air_quality_service()
-        
-        # Get air quality data
-        air_quality_data = await service.get_openweather_data(lat, lon)
-        
-        # Get additional environmental data
-        environmental_data = await service.get_comprehensive_environmental_data(lat, lon)
-        
-        if not air_quality_data:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Environmental data temporarily unavailable"
-            )
-        
-        # Validation function for pollutant values
-        def validate_pollutant(value, name):
-            """Validate pollutant values and return None for invalid data"""
-            if value is None:
-                return None
-            # Check for placeholder/invalid values
-            if isinstance(value, (int, float)):
-                if value < 0 or value > 1000:  # Reasonable upper limit
-                    return None
-                if abs(value) > 1e6:  # Check for extremely large numbers
-                    return None
-            return value
-
-        # Process air quality data directly from OpenWeather response
-        # Handle both list and dict responses from the API
-        if isinstance(air_quality_data, list):
-            air_data_list = air_quality_data
-        else:
-            air_data_list = air_quality_data.get("list", [])
-
-        if not air_data_list:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="No air quality data available"
-            )
-
-        logger.info(f"Air quality data type: {type(air_quality_data)}, list length: {len(air_data_list) if isinstance(air_data_list, list) else 'N/A'}")
-
-        air_data = air_data_list[0]
-        main = air_data.get("main", {})
-        components = air_data.get("components", {})
-        
-        # Convert AQI scale (1-5 to 0-500)
-        aqi_scale_map = {1: 50, 2: 100, 3: 150, 4: 200, 5: 300}
-        if main.get("aqi") is None:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="AQI data missing")
-        aqi_value = us_aqi(components) or aqi_scale_map.get(main.get("aqi"))
-        
-        # Get PM values with validation
-        pm25 = validate_pollutant(components.get("pm2_5"), "pm2_5")
-        pm10 = validate_pollutant(components.get("pm10"), "pm10")
-        
-        # If PM values are invalid, try to get from AirNow as fallback
-        if pm25 is None or pm10 is None:
-            try:
-                logger.info("PM values invalid from OpenWeather, trying AirNow fallback")
-                airnow_data = await service.get_airnow_data(lat, lon)
-                if airnow_data:
-                    # Extract PM values from AirNow response
-                    for reading in airnow_data.get("data", []):
-                        param = reading.get("ParameterName", "").lower()
-                        value = reading.get("AQI")
-                        if "pm2.5" in param and pm25 is None:
-                            pm25 = value
-                        elif "pm10" in param and pm10 is None:
-                            pm10 = value
-            except Exception as e:
-                logger.warning(f"AirNow fallback failed: {e}")
-        
-        # If still no valid PM values, use reasonable defaults based on AQI
-        if pm25 is None:
-            if aqi_value <= 50:
-                pm25 = 12.0  # Good air quality
-            elif aqi_value <= 100:
-                pm25 = 35.0  # Moderate air quality
-            else:
-                pm25 = 55.0  # Unhealthy air quality
-        
-        if pm10 is None:
-            if aqi_value <= 50:
-                pm10 = 20.0  # Good air quality
-            elif aqi_value <= 100:
-                pm10 = 50.0  # Moderate air quality
-            else:
-                pm10 = 80.0  # Unhealthy air quality
-
-        # Combine all comprehensive environmental data
-        comprehensive_data = {
-            "location": {"lat": lat, "lon": lon},
-            "timestamp": datetime.utcnow().isoformat(),
-            "air_quality": {
-                "aqi": aqi_value,
-                "pm25": pm25,
-                "pm10": pm10,
-                "pm1": validate_pollutant(components.get("pm1_0"), "pm1_0"),
-                "ozone": validate_pollutant(components.get("o3"), "o3"),
-                "no2": validate_pollutant(components.get("no2"), "no2"),
-                "so2": validate_pollutant(components.get("so2"), "so2"),
-                "co": validate_pollutant(components.get("co"), "co"),
-                "nh3": validate_pollutant(components.get("nh3"), "nh3"),
-                "category": _get_aqi_category(aqi_value)
-            }
-        }
-        
-        # Add weather and environmental data if available
-        if environmental_data:
-            weather = environmental_data.get("weather", {})
-            uv_data = environmental_data.get("uv", {})
-            
-            comprehensive_data.update({
-                "weather": {
-                    "temperature": weather.get("temperature"),
-                    "humidity": weather.get("humidity"),
-                    "pressure": weather.get("pressure"),
-                    "visibility": weather.get("visibility"),
-                    "wind_speed": weather.get("wind_speed"),
-                    "wind_direction": weather.get("wind_direction"),
-                    "description": weather.get("description")
-                },
-                "uv_index": uv_data.get("value"),
-                "pollen": environmental_data.get("pollen", {}),
-                "purpleair": environmental_data.get("purpleair", {}),
-                "solar_magnetic": environmental_data.get("solar", {}),
-                "forest_fires": environmental_data.get("fires", {}),
-                "precipitation": environmental_data.get("precipitation", {}),
-                "environmental_factors": {
-                    "season": _get_current_season(),
-                    "air_quality_category": _get_aqi_category(aqi_value),
-                    "pollen_season_active": _is_pollen_season_active(),
-                    "weather_impact": _assess_weather_impact(weather),
-                    "fire_impact": _assess_fire_impact(environmental_data.get("fires", {})),
-                    "solar_impact": _assess_solar_impact(environmental_data.get("solar", {}))
-                }
-            })
-        
-        return comprehensive_data
-        
+        return await _build_comprehensive(lat, lon)
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error getting comprehensive environmental data: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve environmental data"
-        )
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Environmental data is not available right now")
 
-def _get_current_season() -> str:
-    """Get current season based on month"""
+def _get_current_season(lat: float) -> str:
+    """Meteorological season for the hemisphere the location is in."""
     month = datetime.utcnow().month
-    if month in [12, 1, 2]:
-        return "winter"
-    elif month in [3, 4, 5]:
-        return "spring"
-    elif month in [6, 7, 8]:
-        return "summer"
-    else:
-        return "fall"
+    north = ["winter", "winter", "spring", "spring", "spring", "summer",
+             "summer", "summer", "fall", "fall", "fall", "winter"][month - 1]
+    if lat >= 0:
+        return north
+    return {"winter": "summer", "summer": "winter", "spring": "fall", "fall": "spring"}[north]
 
-def _get_aqi_category(aqi: int) -> str:
+def _get_aqi_category(aqi) -> str:
     """Get AQI category description"""
+    if aqi is None:
+        return "unknown"
     if aqi <= 50:
         return "good"
     elif aqi <= 100:
@@ -1832,15 +1404,12 @@ def _get_aqi_category(aqi: int) -> str:
     else:
         return "hazardous"
 
-def _is_pollen_season_active() -> bool:
-    """Check if any pollen season is currently active"""
-    month = datetime.utcnow().month
-    return month in [3, 4, 5, 6, 7, 8, 9, 10, 11]  # March through November
-
 def _assess_weather_impact(weather_data: dict) -> str:
     """Assess weather impact on air quality and allergies"""
-    temp = weather_data.get("temp", 20)  # Default temperature
-    humidity = weather_data.get("humidity", 50)  # Default humidity
+    temp = weather_data.get("temperature")
+    humidity = weather_data.get("humidity")
+    if temp is None or humidity is None:
+        return "unknown"
     
     if temp > 25 and humidity < 50:
         return "high_pollen_risk"
@@ -1853,8 +1422,9 @@ def _assess_weather_impact(weather_data: dict) -> str:
 
 def _assess_fire_impact(fire_data: dict) -> str:
     """Assess fire impact on air quality"""
-    fire_count = fire_data.get("fires_within_100km", 0)  # Default to 0
-    fire_risk = fire_data.get("fire_risk_level", "minimal")  # Default to minimal
+    if fire_data.get("data_source") != "nasa_firms":
+        return "unknown"
+    fire_risk = fire_data.get("fire_risk_level")
     
     if fire_risk == "high":
         return "severe_air_quality_impact"
@@ -1867,17 +1437,17 @@ def _assess_fire_impact(fire_data: dict) -> str:
 
 def _assess_solar_impact(solar_data: dict) -> str:
     """Assess solar magnetic activity impact on sensitive individuals"""
-    storm_level = solar_data.get("storm_level", "quiet")  # Default to quiet
-    kp_index = solar_data.get("kp_index", 0)  # Default to 0
+    storm_level = solar_data.get("storm_level")
     
-    if storm_level == "severe":
+    if storm_level in ("severe", "extreme", "strong"):
         return "high_sensitivity_risk"
     elif storm_level == "moderate":
         return "moderate_sensitivity_risk"
     elif storm_level == "minor":
         return "minor_sensitivity_risk"
-    else:
+    elif storm_level == "quiet":
         return "no_solar_impact"
+    return "unknown"
 
 
 @router.get("/hazards", response_model=Dict[str, Any])

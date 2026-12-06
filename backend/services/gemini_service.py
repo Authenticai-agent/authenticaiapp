@@ -204,11 +204,16 @@ class GeminiService:
         """Query Gemini API for daily briefing"""
         name = user_profile.get('name', 'there')
         condition = user_profile.get('condition', 'respiratory health')
-        pm25 = environmental_data.get('pm25', 0)
-        ozone = environmental_data.get('ozone', 0)
-        pollen = environmental_data.get('pollen_level', 0)
-        temperature = environmental_data.get('temperature', 20)
-        humidity = environmental_data.get('humidity', 50)
+        def reading(key, fmt, unit):
+            value = environmental_data.get(key)
+            return f"{value:{fmt}} {unit}".strip() if isinstance(value, (int, float)) else "not available"
+
+        from services.breathing_risk import aqi_from_pollutants, AQI_CATEGORY_LABELS
+        from utils.us_aqi import aqi_category
+        aqi = environmental_data.get('aqi') or aqi_from_pollutants(environmental_data)
+        aqi_line = f"{aqi} ({AQI_CATEGORY_LABELS[aqi_category(aqi)]}, US EPA scale)" if aqi is not None else "not available"
+        pollen = environmental_data.get('pollen_risk') or "not available (free pollen forecasts only cover Europe)"
+        risk_line = f"{risk_score:.0f}/100" if isinstance(risk_score, (int, float)) else "not available"
         
         # Get detailed health information
         health_conditions = user_profile.get('health_conditions', [])
@@ -236,20 +241,22 @@ Generate a *Daily Air Quality and Wellbeing Briefing* for {name}.
 **User Profile:**
 {health_profile}
 
-**Current Environmental Conditions:**
-- PM2.5: {pm25:.1f} µg/m³ (safe limit: 35 µg/m³)
-- Ozone: {ozone:.0f} ppb (safe limit: 70 ppb)
-- Pollen: {pollen}/100 (0-20=low, 21-40=moderate, 41-100=high)
-- Temperature: {temperature}°C
-- Humidity: {humidity}%
-- Overall Risk Score: {risk_score:.0f}/100
+**Current Environmental Conditions (live readings; use only these numbers):**
+- Air Quality Index: {aqi_line}
+- PM2.5: {reading('pm25', '.1f', 'µg/m³')}
+- Ozone: {reading('ozone', '.0f', 'µg/m³')}
+- Pollen: {pollen}
+- Temperature: {reading('temperature', '.0f', '°C')}
+- Humidity: {reading('humidity', '.0f', '%')}
+- Breathing risk score: {risk_line} (built on the AQI above; 0-24 low, 25-49 moderate, 50-74 high, 75+ very high)
 
 **LANGUAGE REQUIREMENTS:**
 - Write at a 10th-grade reading level (clear, simple, direct)
 - Avoid medical jargon: NO "manifested", "epithelial lining", "mucociliary clearance", "alveolar sacs", "hypersensitivity"
 - Use everyday words: "airways" not "respiratory tract", "breathing tubes" not "bronchioles", "irritation" not "inflammation"
 - Be professional but conversational - like a knowledgeable friend who happens to be a health expert
-- Accurately describe pollen: 0-20="low", 21-40="moderate", 41-100="high"
+- Never invent numbers, percentages or statistics. Use only the readings above. If a reading says "not available", say it is not available instead of guessing.
+- The risk score and the AQI must be described consistently: a Good AQI means a low risk unless the listed conditions raise it.
 
 **Required Structure (300-400 words total):**
 
@@ -257,13 +264,13 @@ Generate a *Daily Air Quality and Wellbeing Briefing* for {name}.
 - Warm greeting with today's conditions in plain language
 - **PERSONALIZE based on their specific health conditions and medications**
 - Explain how air quality affects their specific condition (e.g., if they have asthma + take albuterol, mention how PM2.5 can trigger symptoms requiring rescue inhaler use)
-- Include risk score: {risk_score:.0f}/100
+- Include the AQI and the risk score: {aqi_line}, risk {risk_line}
 - If they have allergies, mention pollen levels and how it interacts with their specific allergens
 
 **2. How Pollutants Affect Your Health (75-100 words):**
 - Explain PM2.5 and ozone in simple terms (tiny particles + irritating gas)
 - **TAILOR to their health conditions**: If they have diabetes, mention cardiovascular effects; if COPD, mention lung function; if asthma, mention airway inflammation
-- When both are high, they work together to make breathing harder (30-40% more irritation)
+- When both are high, they can add to each other's irritation
 - Describe effects clearly: "makes airways swollen and sensitive", "harder to breathe deeply"
 - Mention how weather affects this (simple explanation)
 - **If they take medications, mention how air quality can affect medication effectiveness or need**
@@ -271,7 +278,7 @@ Generate a *Daily Air Quality and Wellbeing Briefing* for {name}.
 **3. 🎯 Your Action Plan (3-4 items):**
 - Clear, time-specific actions (e.g., "6-9 AM: Go for your morning walk")
 - **PERSONALIZE based on their triggers and medications**: If smoke is a trigger, emphasize avoiding outdoor cooking areas; if they take controller medications, remind them about timing
-- Explain benefits in simple terms (e.g., "cuts your exposure by 60%")
+- Explain benefits in simple terms, without made-up percentages
 - Include: when to open windows, water intake, exercise timing, what to avoid
 - Use numbered list with specific times and amounts
 - **If they have specific allergies, give allergy-specific advice** (e.g., "Keep windows closed during peak pollen hours 10 AM-3 PM")
@@ -344,7 +351,7 @@ Current Environmental Data:
 Generate 3–4 clear, science-backed action items that:
 - Include specific timing (e.g., "before 9 AM" or "after sunset")
 - Include specific duration or limit (e.g., "20 minutes outdoors")
-- Quantify benefits where possible (e.g., "reduces exposure by ~60%")
+- Do not invent percentages or statistics
 - Reflect both physical and mental wellness balance (e.g., rest, activity, air care)
 
 Return as a numbered list (1–4), each 1–2 sentences long.
@@ -370,15 +377,17 @@ Tone: Expert, concise, and motivating — like a trusted daily coach guiding saf
     ) -> str:
         """Basic fallback when both KB and API fail"""
         name = user_profile.get('name', 'there')
-        pm25 = environmental_data.get('pm25', 0)
-        ozone = environmental_data.get('ozone', 0)
+        def reading(key, fmt, unit):
+            value = environmental_data.get(key)
+            return f"{value:{fmt}} {unit}" if isinstance(value, (int, float)) else "not available"
+        risk_line = f"{risk_score:.0f}/100" if isinstance(risk_score, (int, float)) else "not available"
         
-        return f"""Good morning {name}!
+        return f"""Hello {name}!
 
 **Current Conditions:**
-- PM2.5: {pm25:.1f} µg/m³
-- Ozone: {ozone:.0f} ppb
-- Risk Score: {risk_score:.0f}/100
+- PM2.5: {reading('pm25', '.1f', 'µg/m³')}
+- Ozone: {reading('ozone', '.0f', 'µg/m³')}
+- Risk Score: {risk_line}
 
 **Recommendations:**
 - Check air quality before outdoor activities
@@ -394,9 +403,11 @@ Stay safe and take care of your respiratory health!"""
         risk_score: float
     ) -> str:
         """Basic wellness fallback"""
-        if risk_score < 30:
+        if risk_score is None:
+            return "Air quality readings are not available right now, so check back soon for today's guidance."
+        if risk_score < 25:
             return "Great job managing your respiratory health! Today's clean air is perfect for outdoor activities. Keep up the excellent work!"
-        elif risk_score < 60:
+        elif risk_score < 50:
             return "You're doing well managing your health. Be mindful of air quality today and adjust activities as needed. Your awareness makes a difference!"
         else:
             return "Taking precautions today shows you're prioritizing your health. Stay indoors when possible and use air purifiers. You're making smart choices!"

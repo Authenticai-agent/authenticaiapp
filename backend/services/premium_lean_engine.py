@@ -44,124 +44,13 @@ class PremiumLeanEngine:
         }
     
     def calculate_daily_risk_score(self, environmental_data: Dict) -> Dict[str, Any]:
+        """Today's breathing risk. See services/breathing_risk.py.
+
+        The score is anchored to the US AQI, so it can never contradict the
+        AQI shown next to it. Missing readings are not filled in.
         """
-        Comprehensive risk calculation including ALL pollutants and interactions
-        Returns risk score + detailed explanations
-        """
-        try:
-            # Extract ALL pollutants
-            pm25 = environmental_data.get('pm25', 0)
-            pm10 = environmental_data.get('pm10', 0)
-            ozone = environmental_data.get('ozone', 0)
-            no2 = environmental_data.get('no2', 0)
-            so2 = environmental_data.get('so2', 0)
-            co = environmental_data.get('co', 0)
-            nh3 = environmental_data.get('nh3', 0)
-            
-            # Weather factors
-            humidity = environmental_data.get('humidity', 50)
-            temperature = environmental_data.get('temperature', 20)
-            wind_speed = environmental_data.get('wind_speed', 5)
-            pressure = environmental_data.get('pressure', 1013)
-            pollen_level = environmental_data.get('pollen_level', 0)
-            
-            # Individual pollutant risk calculations (WHO/EPA thresholds)
-            pm25_risk = min(50, (pm25 / 15.0) * 50)  # WHO safe: 15 μg/m³
-            pm10_risk = min(20, (pm10 / 50.0) * 20)  # WHO safe: 50 μg/m³
-            ozone_risk = min(30, (ozone / 100.0) * 30)  # WHO safe: 100 ppb
-            no2_risk = min(20, (no2 / 40.0) * 20)  # WHO safe: 40 ppb
-            so2_risk = min(15, (so2 / 40.0) * 15)  # WHO safe: 40 ppb
-            co_risk = min(10, (co / 4000.0) * 10)  # WHO safe: 4000 μg/m³
-            nh3_risk = min(5, (nh3 / 200.0) * 5)  # Elevated: 200 μg/m³
-            
-            # Weather interactions
-            humidity_penalty = max(0, humidity - 70) * 0.15  # High humidity amplifies
-            temp_penalty = max(0, abs(temperature - 22)) * 0.15  # Extreme temps worse
-            wind_penalty = max(0, 10 - wind_speed) * 0.3  # Low wind traps pollutants
-            pressure_penalty = max(0, pressure - 1020) * 0.05 if (pm25 > 25 or ozone > 80) else 0  # Inversions
-            pollen_penalty = pollen_level * 0.5
-            
-            # SYNERGISTIC EFFECTS (combinations that amplify risk)
-            combination_bonus = 0
-            
-            # PM2.5 + Ozone (inflammation amplification)
-            if pm25 > 25 and ozone > 80:
-                combination_bonus += 15
-            
-            # PM2.5 + NO2 (traffic pollution cocktail)
-            if pm25 > 20 and no2 > 40:
-                combination_bonus += 10
-            
-            # SO2 + NO2 (industrial + traffic)
-            if so2 > 40 and no2 > 40:
-                combination_bonus += 8
-            
-            # High humidity + pollen
-            if humidity > 70 and pollen_level > 30:
-                combination_bonus += 5
-            
-            # Stagnant air + high pollution
-            if wind_speed < 5 and pm25 > 35:
-                combination_bonus += 8
-            
-            # Cold + humid (bronchospasm trigger)
-            if temperature < 10 and humidity > 70:
-                combination_bonus += 7
-            
-            # Calculate total risk
-            total_risk = (pm25_risk + pm10_risk + ozone_risk + no2_risk + so2_risk + 
-                         co_risk + nh3_risk + humidity_penalty + temp_penalty + 
-                         wind_penalty + pressure_penalty + pollen_penalty + combination_bonus)
-            total_risk = min(100, max(0, total_risk))
-            
-            # Generate detailed factor explanations
-            top_factors = []
-            if pm25_risk > 10:
-                top_factors.append({'factor': 'PM2.5 (tiny particles)', 'impact': pm25_risk, 'level': pm25})
-            if pm10_risk > 5:
-                top_factors.append({'factor': 'PM10 (dust)', 'impact': pm10_risk, 'level': pm10})
-            if ozone_risk > 8:
-                top_factors.append({'factor': 'Ozone (smog)', 'impact': ozone_risk, 'level': ozone})
-            if no2_risk > 5:
-                top_factors.append({'factor': 'NO₂ (car exhaust)', 'impact': no2_risk, 'level': no2})
-            if so2_risk > 5:
-                top_factors.append({'factor': 'SO₂ (factory smoke)', 'impact': so2_risk, 'level': so2})
-            if co_risk > 3:
-                top_factors.append({'factor': 'CO (carbon monoxide)', 'impact': co_risk, 'level': co})
-            if nh3_risk > 2:
-                top_factors.append({'factor': 'NH₃ (ammonia)', 'impact': nh3_risk, 'level': nh3})
-            if humidity_penalty > 3:
-                top_factors.append({'factor': 'High humidity', 'impact': humidity_penalty, 'level': humidity})
-            if wind_penalty > 2:
-                top_factors.append({'factor': 'Stagnant air', 'impact': wind_penalty, 'level': wind_speed})
-            if combination_bonus > 5:
-                top_factors.append({'factor': 'Pollutant combinations', 'impact': combination_bonus, 'level': combination_bonus})
-            
-            return {
-                'risk_score': round(total_risk, 1),
-                'risk_level': self._get_risk_level(total_risk),
-                'top_factors': sorted(top_factors, key=lambda x: x['impact'], reverse=True)[:5],
-                'combination_synergy': combination_bonus > 0,
-                'synergy_details': {
-                    'pm25_ozone': pm25 > 25 and ozone > 80,
-                    'pm25_no2': pm25 > 20 and no2 > 40,
-                    'so2_no2': so2 > 40 and no2 > 40,
-                    'humidity_pollen': humidity > 70 and pollen_level > 30,
-                    'stagnant_pollution': wind_speed < 5 and pm25 > 35,
-                    'cold_humid': temperature < 10 and humidity > 70
-                },
-                'weather_interaction': {
-                    'humidity_effect': humidity,
-                    'temperature_effect': temperature,
-                    'wind_effect': wind_speed,
-                    'pressure_effect': pressure,
-                    'pollen_contributor': pollen_level
-                }
-            }
-            
-        except Exception as e:
-            logger.error(f"Risk calculation error: {e}")
-            return {'risk_score': 50.0, 'risk_level': 'moderate', 'top_factors': []}
+        from services import breathing_risk
+        return breathing_risk.calculate(environmental_data)
     
     async def generate_premium_briefing(self, environmental_data: Dict, user_profile: Dict) -> str:
         """
@@ -387,40 +276,6 @@ class PremiumLeanEngine:
         
         return briefing
     
-    def generate_3_day_forecast(self, historical_data: List[Dict]) -> List[Dict]:
-        """
-        Simple ARIMA-style forecasting for pollutants
-        Much cheaper than Prophet/Darts
-        """
-        if len(historical_data) < 5:
-            return []
-        
-        forecasts = []
-        for i in range(3):
-            forecast_day = datetime.now() + timedelta(days=i+1)
-            
-            # Simple moving average + trend (ARIMA-like)
-            recent_values = [d['pm25'] for d in historical_data[-5:]]
-            trend = (recent_values[-1] - recent_values[0]) / len(recent_values)
-            
-            forecast_pm25 = recent_values[-1] + trend * (i + 1)
-            forecast_pm25 = max(0, min(100, forecast_pm25))  # Clamp realistic values
-            
-            # Feed forecast into risk model
-            forecast_env = historical_data[-1].copy()
-            forecast_env['pm25'] = forecast_pm25
-            
-            risk_analysis = self.calculate_daily_risk_score(forecast_env)
-            
-            forecasts.append({
-                'date': forecast_day.strftime('%Y-%m-%d'),
-                'pm25_forecast': round(forecast_pm25, 1),
-                'risk_score': risk_analysis['risk_score'],
-                'confidence': max(60, 85 - i * 8)  # Decreasing confidence
-            })
-        
-        return forecasts
-    
     def check_anomalies(self, environmental_data: Dict, historical_data: List[Dict]) -> List[str]:
         """
         Threshold-based anomaly detection
@@ -460,7 +315,7 @@ class PremiumLeanEngine:
         if 'pm25' in user_triggers and environmental_data.get('pm25', 0) > 25:
             recommendations.append({
                 'action': 'Close windows during peak hours',
-                'benefit': '~62% reduction in indoor PM2.5',
+                'benefit': 'Keeps more of the outdoor particles out of your home',
                 'time_frame': '2-6 PM',
                 'evidence_level': 'high_confirmed'
             })
@@ -468,15 +323,15 @@ class PremiumLeanEngine:
         if 'ozone' in user_triggers and environmental_data.get('ozone', 0) > 150:
             recommendations.append({
                 'action': 'Limit outdoor exercise',
-                'benefit': '~73% reduction in ozone exposure',
+                'benefit': 'Ozone peaks in the afternoon, so this avoids the worst of it',
                 'time_frame': '12-6 PM',
                 'evidence_level': 'high_confirmed'
             })
         
         if risk_score > 70:
             recommendations.append({
-                'action': 'Pre-medicate proactively',
-                'benefit': '73% reduction in severe reactions',
+                'action': 'Keep any prescribed rescue medicine with you',
+                'benefit': 'Follow the plan your clinician gave you',
                 'time_frame': 'Before leaving home',
                 'evidence_level': 'medically_established'
             })

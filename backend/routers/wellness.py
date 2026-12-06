@@ -60,14 +60,9 @@ async def create_emotional_checkin(checkin: EmotionalCheckIn):
         DATABASE_URL = os.getenv("DATABASE_URL")
         
         if not DATABASE_URL or "supabase" not in DATABASE_URL:
-            # Demo mode - return success without saving
-            return {
-                "status": "success",
-                "message": "Check-in recorded (demo mode)",
-                "checkin_id": f"demo_{datetime.now().timestamp()}",
-                "timestamp": datetime.now().isoformat()
-            }
-        
+            # No database: say so instead of returning sample data.
+            raise HTTPException(status_code=503, detail="Wellness data storage is not configured.")
+
         conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
@@ -121,6 +116,8 @@ async def create_emotional_checkin(checkin: EmotionalCheckIn):
             "timestamp": result[1].isoformat()
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to record check-in: {public_error(e)}")
 
@@ -140,23 +137,9 @@ async def get_checkin_history(
         DATABASE_URL = os.getenv("DATABASE_URL")
         
         if not DATABASE_URL or "supabase" not in DATABASE_URL:
-            # Demo mode - return sample data
-            return {
-                "user_id": user_id,
-                "period_days": days,
-                "total_checkins": 15,
-                "checkins": [
-                    {
-                        "date": (datetime.now() - timedelta(days=i)).isoformat(),
-                        "mood": ["happy", "calm", "anxious", "stressed"][i % 4],
-                        "mood_intensity": 7 - (i % 3),
-                        "energy_level": 6 + (i % 3),
-                        "stress_level": 5 - (i % 4)
-                    }
-                    for i in range(min(days, 15))
-                ]
-            }
-        
+            # No database: say so instead of returning sample data.
+            raise HTTPException(status_code=503, detail="Wellness data storage is not configured.")
+
         conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
@@ -194,6 +177,8 @@ async def get_checkin_history(
             "checkins": checkins
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to get check-in history: {public_error(e)}")
 
@@ -210,20 +195,9 @@ async def get_mood_trends(user_id: str, days: int = Query(30, description="Analy
         DATABASE_URL = os.getenv("DATABASE_URL")
         
         if not DATABASE_URL or "supabase" not in DATABASE_URL:
-            # Demo mode
-            return {
-                "user_id": user_id,
-                "period_days": days,
-                "trends": {
-                    "average_mood_intensity": 6.5,
-                    "average_energy": 7.2,
-                    "average_stress": 4.8,
-                    "most_common_mood": "calm",
-                    "mood_volatility": "moderate",
-                    "improvement_trend": "positive"
-                }
-            }
-        
+            # No database: say so instead of returning sample data.
+            raise HTTPException(status_code=503, detail="Wellness data storage is not configured.")
+
         conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
@@ -255,6 +229,8 @@ async def get_mood_trends(user_id: str, days: int = Query(30, description="Analy
             }
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to analyze trends: {public_error(e)}")
 
@@ -338,6 +314,8 @@ async def get_selfcare_recommendations(request: SelfCareRequest):
             "encouragement": "Take care of yourself today! 💚"
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         # Fallback if library fails
         return get_fallback_recommendations(request)
@@ -365,6 +343,8 @@ async def get_selfcare_library(category: str = Query("all", description="breathi
                 "meditation": {"exercises": MEDITATION_EXERCISES, "count": len(MEDITATION_EXERCISES)},
                 "total": len(BREATHING_EXERCISES) + len(MINDFULNESS_EXERCISES) + len(MEDITATION_EXERCISES)
             }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to load library: {public_error(e)}")
 
@@ -456,6 +436,8 @@ Format as JSON:
             "encouragement": recommendations.get("encouragement", "Take care of yourself today! 💚")
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         # Fallback recommendations if AI fails; log why so a dead key or model shows up in Railway logs
         logger.warning(
@@ -536,31 +518,9 @@ async def analyze_environmental_mood_correlation(
         DATABASE_URL = os.getenv("DATABASE_URL")
         
         if not DATABASE_URL or "supabase" not in DATABASE_URL:
-            # Demo mode
-            return {
-                "user_id": user_id,
-                "period_days": days,
-                "correlations": {
-                    "air_quality_impact": {
-                        "correlation": "moderate_negative",
-                        "insight": "Your mood tends to be 15% lower on high AQI days"
-                    },
-                    "weather_impact": {
-                        "best_weather": "sunny, 20-25°C",
-                        "insight": "You feel most energetic on sunny days with moderate temperature"
-                    },
-                    "seasonal_pattern": {
-                        "pattern": "consistent",
-                        "insight": "Your mood is relatively stable across seasons"
-                    }
-                },
-                "recommendations": [
-                    "Check air quality before outdoor activities",
-                    "Consider indoor exercise on high pollution days",
-                    "Maximize outdoor time on good air quality days"
-                ]
-            }
-        
+            # No database: say so instead of returning sample data.
+            raise HTTPException(status_code=503, detail="Wellness data storage is not configured.")
+
         conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
@@ -608,6 +568,8 @@ async def analyze_environmental_mood_correlation(
             "insight": "Continue tracking to discover personalized patterns between your mood and environment"
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to analyze correlations: {public_error(e)}")
 
@@ -625,19 +587,9 @@ async def get_personalized_insights(user_id: str):
         DATABASE_URL = os.getenv("DATABASE_URL")
         
         if not DATABASE_URL or "supabase" not in DATABASE_URL:
-            return {
-                "insights": [
-                    "Your stress levels tend to peak on weekdays - consider scheduling self-care breaks",
-                    "You report better sleep quality after evening walks",
-                    "Your energy is highest in the morning - schedule important tasks then"
-                ],
-                "action_items": [
-                    "Try a 5-minute breathing exercise when stress reaches 7+",
-                    "Aim for 7-8 hours of sleep for optimal mood",
-                    "Check air quality before outdoor activities"
-                ]
-            }
-        
+            # No database: say so instead of returning sample data.
+            raise HTTPException(status_code=503, detail="Wellness data storage is not configured.")
+
         conn = pg_pool.connect(DATABASE_URL)
         cursor = conn.cursor()
         
@@ -693,6 +645,8 @@ Provide insights as JSON:
         
         return insights
         
+    except HTTPException:
+        raise
     except Exception as e:
         # Fallback insights
         return {
