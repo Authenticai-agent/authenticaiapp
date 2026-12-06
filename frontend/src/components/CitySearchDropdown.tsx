@@ -27,6 +27,8 @@ interface NominatimResult {
   lat: string;
   lon: string;
   display_name: string;
+  name?: string;
+  class?: string;
   address: {
     city?: string;
     town?: string;
@@ -39,7 +41,7 @@ interface NominatimResult {
 }
 
 // Geocoding API function using OpenStreetMap Nominatim
-const searchCities = async (query: string): Promise<City[]> => {
+export const searchCities = async (query: string): Promise<City[]> => {
   if (!query || query.trim().length < 2) return [];
   
   try {
@@ -49,7 +51,9 @@ const searchCities = async (query: string): Promise<City[]> => {
       `format=json&` +
       `addressdetails=1&` +
       `limit=20&` +
-      `featuretype=city`,
+      `featuretype=city&` +
+      // English names, so Tokyo is not shown as 東京都
+      `accept-language=en`,
       {
         headers: {
           'User-Agent': 'AuthenticAI Air Quality App'
@@ -65,23 +69,21 @@ const searchCities = async (query: string): Promise<City[]> => {
     const results: NominatimResult[] = await response.json();
     
     // Transform Nominatim results to our City format
+    // Big cities such as Tokyo are mapped as a province, not a city, so
+    // their address has no city field: fall back to the place's own name.
+    const seen = new Set<string>();
     return results
-      .filter(result => {
-        // Only include results that are cities, towns, or villages
-        const address = result.address;
-        return address.city || address.town || address.village || address.municipality;
-      })
+      .filter(result => result.class === undefined || result.class === 'place' || result.class === 'boundary')
       .map(result => {
-        const address = result.address;
-        const cityName = address.city || address.town || address.village || address.municipality || '';
+        const address = result.address || {};
+        const cityName = address.city || address.town || address.village || address.municipality || result.name || '';
         const state = address.state || '';
         const country = address.country || '';
-        
-        // Build display name
+
         let displayName = cityName;
-        if (state) displayName += `, ${state}`;
-        if (country) displayName += `, ${country}`;
-        
+        if (state && state !== cityName) displayName += `, ${state}`;
+        if (country && country !== cityName) displayName += `, ${country}`;
+
         return {
           name: cityName,
           country: country,
@@ -90,6 +92,11 @@ const searchCities = async (query: string): Promise<City[]> => {
           lon: parseFloat(result.lon),
           displayName: displayName
         };
+      })
+      .filter(city => {
+        if (!city.name || seen.has(city.displayName)) return false;
+        seen.add(city.displayName);
+        return true;
       });
   } catch (error) {
     console.error('Error searching cities:', error);
