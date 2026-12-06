@@ -7,6 +7,11 @@ import {
   SunIcon,
   MegaphoneIcon,
   ArrowUpIcon,
+  ArrowPathIcon,
+  BoltIcon,
+  LifebuoyIcon,
+  FireIcon,
+  ArrowsUpDownIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 
@@ -35,6 +40,25 @@ interface Quake {
   time: string | null;
   distance_km: number;
   url?: string | null;
+}
+
+interface NearbyEvent {
+  name: string | null;
+  distance_km: number;
+  alert_level?: string | null;
+  level?: Level;
+  summary?: string | null;
+  severity?: string | null;
+  report_url?: string | null;
+}
+
+interface TsunamiBulletin {
+  region: string | null;
+  updated: string | null;
+  category: string | null;
+  magnitude: number | null;
+  level: Level;
+  distance_km: number;
 }
 
 export interface NaturalHazards {
@@ -90,6 +114,38 @@ export interface NaturalHazards {
     solar_wind_speed_kms?: number | null;
     magnetic_field_bt_nt?: number | null;
     magnetic_field_bz_nt?: number | null;
+  };
+  // Newer sections: optional so an older server reply still renders.
+  tropical_cyclones?: Section & {
+    radius_km?: number;
+    nearest?: NearbyEvent | null;
+    active_worldwide?: number | null;
+    alerts?: HazardAlert[];
+  };
+  tornado?: Section & {
+    probability_pct?: number | null;
+    severe_storm_outlook?: { code: string | null; label: string | null } | null;
+    alerts?: HazardAlert[];
+  };
+  tsunami?: Section & {
+    radius_km?: number;
+    latest?: TsunamiBulletin | null;
+    alerts?: HazardAlert[];
+    coverage_note?: string;
+  };
+  volcano?: Section & {
+    radius_km?: number;
+    nearest?: NearbyEvent | null;
+    alerts?: HazardAlert[];
+    partial?: boolean;
+  };
+  temperature?: Section & {
+    feels_like_max_today_c?: number | null;
+    feels_like_min_today_c?: number | null;
+    heat_level?: Level;
+    cold_level?: Level;
+    heat_alerts?: HazardAlert[];
+    cold_alerts?: HazardAlert[];
   };
 }
 
@@ -182,6 +238,14 @@ const Length: React.FC<{ cm: number }> = ({ cm }) => (
     <span className="text-xs font-normal text-gray-500">{cm} cm</span>
   </span>
 );
+// One number in °F, with °C underneath in small grey text.
+const Temp: React.FC<{ c: number }> = ({ c }) => (
+  <span className="inline-flex flex-col items-end leading-tight">
+    <span>{Math.round(c * 1.8 + 32)}°F</span>
+    <span className="text-xs font-normal text-gray-500">{Math.round(c)}°C</span>
+  </span>
+);
+
 const ago = (iso?: string | null) => {
   if (!iso) return '';
   const hours = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
@@ -323,6 +387,115 @@ const DroughtCard: React.FC<{ data: NaturalHazards['drought'] }> = ({ data }) =>
   </div>
 );
 
+const TropicalCard: React.FC<{ data: NaturalHazards['tropical_cyclones'] }> = ({ data }) => (
+  <div className="card">
+    <CardHeader icon={ArrowPathIcon} color="text-cyan-600" title="Hurricanes & Tropical Storms" />
+    {!data?.available ? <Unavailable note={data?.note} /> : (
+      <div className="space-y-3">
+        <Row label="Risk here"><Badge level={data.level} /></Row>
+        {data.nearest ? (
+          <>
+            <Row label="Nearest storm">{data.nearest.distance_km} km away</Row>
+            <p className="text-xs text-gray-600">
+              {data.nearest.name}{data.nearest.severity ? ` · ${data.nearest.severity}` : ''}
+            </p>
+          </>
+        ) : data.radius_km ? (
+          <p className="text-xs text-gray-500">No active storm within {data.radius_km} km.</p>
+        ) : null}
+        {data.active_worldwide != null && <Row label="Active worldwide">{data.active_worldwide}</Row>}
+        <AlertList alerts={data.alerts} />
+        <Source text={data.source} />
+      </div>
+    )}
+  </div>
+);
+
+const TornadoCard: React.FC<{ data: NaturalHazards['tornado'] }> = ({ data }) => (
+  <div className="card">
+    <CardHeader icon={BoltIcon} color="text-purple-600" title="Tornadoes" />
+    {!data?.available ? <Unavailable note={data?.note} /> : (
+      <div className="space-y-3">
+        <Row label="Risk today"><Badge level={data.level} /></Row>
+        <Row label="Tornado chance nearby">{data.probability_pct == null ? 'Not available' : data.probability_pct > 0 ? `${data.probability_pct}%` : 'Under 2%'}</Row>
+        {data.severe_storm_outlook?.label && (
+          <p className="text-xs text-gray-600">Storm outlook: {data.severe_storm_outlook.label}</p>
+        )}
+        <AlertList alerts={data.alerts} />
+        <Source text={data.source} />
+      </div>
+    )}
+  </div>
+);
+
+const TsunamiCard: React.FC<{ data: NaturalHazards['tsunami'] }> = ({ data }) => (
+  <div className="card">
+    <CardHeader icon={LifebuoyIcon} color="text-blue-700" title="Tsunamis" />
+    {!data?.available ? <Unavailable note={data?.note} /> : (
+      <div className="space-y-3">
+        <Row label="Threat here"><Badge level={data.level} /></Row>
+        {data.latest ? (
+          <>
+            <Row label="Latest bulletin">{data.latest.category}</Row>
+            <p className="text-xs text-gray-600">
+              {data.latest.magnitude ? `M${data.latest.magnitude.toFixed(1)}, ` : ''}
+              {data.latest.region}, {data.latest.distance_km} km away &middot; {ago(data.latest.updated)}
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-gray-500">No tsunami bulletins for this area in the last 48 hours.</p>
+        )}
+        <AlertList alerts={data.alerts} />
+        {data.coverage_note && <p className="text-xs text-gray-500">{data.coverage_note}</p>}
+        <Source text={data.source} />
+      </div>
+    )}
+  </div>
+);
+
+const VolcanoCard: React.FC<{ data: NaturalHazards['volcano'] }> = ({ data }) => (
+  <div className="card">
+    <CardHeader icon={FireIcon} color="text-red-600" title="Volcanoes" />
+    {!data?.available ? <Unavailable note={data?.note} /> : (
+      <div className="space-y-3">
+        <Row label="Risk here"><Badge level={data.level} /></Row>
+        {data.nearest ? (
+          <>
+            <Row label="Nearest active">{data.nearest.name}</Row>
+            <Row label="Distance">{data.nearest.distance_km} km</Row>
+            {data.nearest.alert_level && <Row label="Alert level">{data.nearest.alert_level}</Row>}
+          </>
+        ) : data.radius_km ? (
+          <p className="text-xs text-gray-500">No restless volcano within {data.radius_km} km.</p>
+        ) : null}
+        <AlertList alerts={data.alerts} />
+        {data.partial && <p className="text-xs text-gray-500">One volcano source did not answer, so this may be incomplete.</p>}
+        <Source text={data.source} />
+      </div>
+    )}
+  </div>
+);
+
+const TemperatureCard: React.FC<{ data: NaturalHazards['temperature'] }> = ({ data }) => (
+  <div className="card">
+    <CardHeader icon={ArrowsUpDownIcon} color="text-rose-500" title="Extreme Heat & Cold" />
+    {!data?.available ? <Unavailable note={data?.note} /> : (
+      <div className="space-y-3">
+        <Row label="Heat risk"><Badge level={data.heat_level} /></Row>
+        <Row label="Cold risk"><Badge level={data.cold_level} /></Row>
+        {data.feels_like_max_today_c != null && (
+          <Row label="Feels like, high today"><Temp c={data.feels_like_max_today_c} /></Row>
+        )}
+        {data.feels_like_min_today_c != null && (
+          <Row label="Feels like, low today"><Temp c={data.feels_like_min_today_c} /></Row>
+        )}
+        <AlertList alerts={[...(data.heat_alerts || []), ...(data.cold_alerts || [])]} />
+        <Source text={data.source} />
+      </div>
+    )}
+  </div>
+);
+
 export const NaturalHazardCards: React.FC<{ hazards: NaturalHazards | null; loading: boolean }> = ({ hazards, loading }) => {
   if (loading && !hazards) {
     return <p className="text-sm text-gray-500 mb-8">Loading natural hazards&hellip;</p>;
@@ -339,6 +512,11 @@ export const NaturalHazardCards: React.FC<{ hazards: NaturalHazards | null; load
         <SnowWindCard data={hazards.snow_wind} />
         <AvalancheCard data={hazards.avalanche} />
         <DroughtCard data={hazards.drought} />
+        {hazards.tropical_cyclones && <TropicalCard data={hazards.tropical_cyclones} />}
+        {hazards.tornado && <TornadoCard data={hazards.tornado} />}
+        {hazards.tsunami && <TsunamiCard data={hazards.tsunami} />}
+        {hazards.volcano && <VolcanoCard data={hazards.volcano} />}
+        {hazards.temperature && <TemperatureCard data={hazards.temperature} />}
       </div>
     </div>
   );

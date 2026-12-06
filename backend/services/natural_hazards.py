@@ -182,11 +182,25 @@ async def fetch_earthquakes(client: httpx.AsyncClient, lat: float, lon: float) -
 
 # --- NWS alerts (US only) --------------------------------------------------
 
-WINTER_WORDS = ("winter", "blizzard", "snow", "ice storm", "freezing", "wind chill", "cold")
+WINTER_WORDS = ("winter", "blizzard", "snow", "ice storm", "freezing", "sleet")
+COLD_WORDS = ("extreme cold", "cold weather", "wind chill", "freeze", "frost", "hard freeze")
+TROPICAL_WORDS = ("hurricane", "tropical storm", "typhoon", "storm surge", "tropical depression")
 
 
 def alert_category(event: str) -> str:
     e = (event or "").lower()
+    if "tsunami" in e:
+        return "tsunami"
+    if "tornado" in e:
+        return "tornado"
+    if any(w in e for w in TROPICAL_WORDS):
+        return "tropical"
+    if "volcan" in e or "ashfall" in e:
+        return "volcano"
+    if "heat" in e:
+        return "heat"
+    if any(w in e for w in COLD_WORDS):
+        return "cold"
     if "flash flood" in e:
         return "flash_flood"
     if "flood" in e:
@@ -195,7 +209,7 @@ def alert_category(event: str) -> str:
         return "avalanche"
     if any(w in e for w in WINTER_WORDS):
         return "winter"
-    if "wind" in e or "hurricane" in e or "tropical storm" in e:
+    if "wind" in e:
         return "wind"
     if "drought" in e:
         return "drought"
@@ -462,6 +476,10 @@ def parse_open_meteo(data: dict) -> Dict[str, Any]:
         "wind_gust_ms": current.get("wind_gusts_10m"),
         "wind_gust_max_today_ms": gust_today,
         "wind_direction_deg": current.get("wind_direction_10m"),
+        "feels_like_max_today_c": _first(daily.get("apparent_temperature_max")),
+        "feels_like_min_today_c": _first(daily.get("apparent_temperature_min")),
+        "temp_max_today_c": _first(daily.get("temperature_2m_max")),
+        "temp_min_today_c": _first(daily.get("temperature_2m_min")),
         "snow_level": snow_level(snowfall_today),
         "wind_level": wind_level(gust_today),
         "source": "Open-Meteo",
@@ -473,7 +491,8 @@ async def fetch_open_meteo(client: httpx.AsyncClient, lat: float, lon: float) ->
         "latitude": round(lat, 4),
         "longitude": round(lon, 4),
         "current": "snow_depth,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
-        "daily": "snowfall_sum,rain_sum,precipitation_sum,wind_gusts_10m_max",
+        "daily": "snowfall_sum,rain_sum,precipitation_sum,wind_gusts_10m_max,"
+                 "apparent_temperature_max,apparent_temperature_min,temperature_2m_max,temperature_2m_min",
         "wind_speed_unit": "ms",
         "timezone": "auto",
         "forecast_days": 2,
@@ -618,7 +637,8 @@ async def get_natural_hazards(lat: float, lon: float,
             result = await _gather(c, lat, lon)
 
     # Keep a result with a failed source only briefly, so it recovers quickly.
-    sections = ("earthquakes", "flood", "avalanche", "drought", "snow_wind", "space_weather")
+    sections = ("earthquakes", "flood", "avalanche", "drought", "snow_wind", "space_weather",
+                "tropical_cyclones", "tornado", "tsunami", "volcano", "temperature")
     any_failed = any(result[s].get("note") == _SOURCE_DOWN for s in sections)
     _cache[key] = (time.monotonic() - (540 if any_failed else 0), result)
     return result
@@ -626,13 +646,21 @@ async def get_natural_hazards(lat: float, lon: float,
 
 async def _gather(client: httpx.AsyncClient, lat: float, lon: float) -> Dict[str, Any]:
     failed = _unavailable(_SOURCE_DOWN)
-    quakes, alerts, county, weather, space, av_layer = await asyncio.gather(
+    from services import extreme_events as ee
+
+    (quakes, alerts, county, weather, space, av_layer,
+     gdacs, usgs_volcanoes, tsunami_bulletins, spc_torn, spc_cat) = await asyncio.gather(
         _safe("usgs", fetch_earthquakes(client, lat, lon), failed),
         _safe("nws", fetch_nws_alerts(client, lat, lon), _FAILED),
         _safe("census", fetch_county(client, lat, lon), _FAILED),
         _safe("open_meteo", fetch_open_meteo(client, lat, lon), failed),
         _safe("swpc", fetch_space_weather(client), failed),
         _safe("avalanche", fetch_avalanche_layer(client), None),
+        _safe("gdacs", ee.fetch_gdacs(client), None),
+        _safe("usgs_volcanoes", ee.fetch_usgs_volcanoes(client), None),
+        _safe("tsunami", ee.fetch_tsunami_bulletins(client), None),
+        _safe("spc_tornado", ee.fetch_spc(client, ee.SPC_TORNADO_URL), None),
+        _safe("spc_outlook", ee.fetch_spc(client, ee.SPC_CATEGORICAL_URL), None),
     )
 
     # US coverage: the county lookup is the main signal; NWS answering 400 for
@@ -685,4 +713,9 @@ async def _gather(client: httpx.AsyncClient, lat: float, lon: float) -> Dict[str
         "drought": drought,
         "snow_wind": build_snow_wind(weather, alerts),
         "space_weather": space,
+        "tropical_cyclones": ee.build_tropical(gdacs, alerts, lat, lon),
+        "tornado": ee.build_tornado(spc_torn, spc_cat, alerts, in_us, lat, lon),
+        "tsunami": ee.build_tsunami(tsunami_bulletins, alerts, quakes, lat, lon),
+        "volcano": ee.build_volcano(gdacs, usgs_volcanoes, alerts, lat, lon),
+        "temperature": ee.build_temperature(weather, alerts),
     }
