@@ -262,10 +262,10 @@ describe('API Service', () => {
       const mockResponse = { data: { forecast: [] } };
       api.get = jest.fn().mockResolvedValue(mockResponse);
 
-      const result = await predictionsAPI.getDailyForecast(14);
+      const result = await predictionsAPI.getDailyForecast(40.7128, -74.006, 4);
 
       expect(api.get).toHaveBeenCalledWith('/predictions/daily-forecast-test', {
-        params: { days: 14 }
+        params: { lat: 40.7128, lon: -74.006, days: 4 }
       });
       expect(result).toEqual(mockResponse);
     });
@@ -286,9 +286,11 @@ describe('API Service', () => {
       const mockResponse = { data: { factors: [] } };
       api.get = jest.fn().mockResolvedValue(mockResponse);
 
-      const result = await predictionsAPI.getRiskFactors();
+      const result = await predictionsAPI.getRiskFactors(40.7128, -74.006);
 
-      expect(api.get).toHaveBeenCalledWith('/predictions/risk-factors');
+      expect(api.get).toHaveBeenCalledWith('/predictions/risk-factors', {
+        params: { lat: 40.7128, lon: -74.006 }
+      });
       expect(result).toEqual(mockResponse);
     });
   });

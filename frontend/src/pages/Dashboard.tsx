@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useGlobalLocation } from '../contexts/LocationContext';
 import { useLocation } from '../hooks/useLocation';
-import { predictionsAPI, airQualityAPI, forecastAPI } from '../services/api';
+import { airQualityAPI, forecastAPI } from '../services/api';
 import { resolveEffectiveLocation } from '../utils/location';
 import { getLocationName } from '../utils/geocoding';
 import LocationLabel from '../components/LocationLabel';
@@ -30,13 +30,21 @@ import { CitySearchDropdown } from '../components/CitySearchDropdown';
 // API Base URL
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
+interface RiskFactor {
+  factor: string;
+  impact: number;
+  level: number | string;
+}
+
+// Built by the backend from the same readings as the AQI (services/breathing_risk.py).
 interface RiskPrediction {
-  id: string;
-  risk_score: number;
+  risk_score: number | null;
   risk_level: string;
-  factors: any;
-  recommendations: any[];
-  prediction_date: string;
+  aqi: number | null;
+  aqi_category?: string | null;
+  top_factors: RiskFactor[];
+  missing: string[];
+  basis?: string;
 }
 
 interface AirQualityData {
@@ -64,7 +72,8 @@ const Dashboard: React.FC = () => {
   const { currentLocation, setCurrentLocation } = useGlobalLocation();
   const { currentLocation: hookLocation } = useLocation(); // Also get from useLocation hook
   const [loading, setLoading] = useState(true);
-  const [usingDefaultLocation, setUsingDefaultLocation] = useState(false);
+  // True when neither the profile nor the browser gave us a location.
+  const [needsLocation, setNeedsLocation] = useState(false);
   
   // Use hookLocation if available, fallback to currentLocation
   const effectiveLocation = hookLocation || currentLocation;
@@ -146,7 +155,7 @@ const Dashboard: React.FC = () => {
   const loadCachedData = () => {
     try {
       // Load cached data from localStorage with timestamp validation
-      const cachedRiskPrediction = localStorage.getItem('riskPrediction');
+      const cachedRiskPrediction = localStorage.getItem('breathingRisk');
       const cachedAirQuality = localStorage.getItem('airQuality');
       const cachedDailyBriefing = localStorage.getItem('dailyBriefing');
       
@@ -185,7 +194,7 @@ const Dashboard: React.FC = () => {
       const timestamp = new Date().toISOString();
       
       if (riskPrediction) {
-        localStorage.setItem('riskPrediction', JSON.stringify({
+        localStorage.setItem('breathingRisk', JSON.stringify({
           ...riskPrediction,
           timestamp
         }));
@@ -218,20 +227,16 @@ const Dashboard: React.FC = () => {
       console.log('No effective location, trying to resolve...');
       const resolvedLocation = await resolveEffectiveLocation(user?.location);
       if (!resolvedLocation) {
-        console.error('Failed to resolve location');
-        toast.error('Unable to determine your location. Please try again.');
+        // No location: ask the user to pick one instead of showing another city's air.
+        setNeedsLocation(true);
+        setRiskPrediction(null);
+        setAirQuality(null);
         setLoading(false);
         return;
       }
       effectiveLocation = resolvedLocation;
-      
-      // Store if using default location for persistent banner
-      if (effectiveLocation.lat === 40.7128 && effectiveLocation.lon === -74.0060) {
-        setUsingDefaultLocation(true);
-      } else {
-        setUsingDefaultLocation(false);
-      }
     }
+    setNeedsLocation(false);
 
     setDataLocation(effectiveLocation);
     const loadedFor = effectiveLocation;
@@ -244,14 +249,6 @@ const Dashboard: React.FC = () => {
       // Load data with individual error handling to prevent one failure from breaking everything
       console.log('Loading dashboard data with location:', effectiveLocation);
       const promises = [
-        predictionsAPI.getFlareupRisk(effectiveLocation.lat, effectiveLocation.lon).then(res => {
-          console.log('Risk prediction response:', res);
-          return res;
-        }).catch(err => {
-          console.error('Risk prediction failed:', err);
-          toast.error('Failed to load risk predictions');
-          return null;
-        }),
          airQualityAPI.getComprehensive(effectiveLocation.lat, effectiveLocation.lon).then(res => {
            console.log('Air quality data received:', res?.data);
            // Transform comprehensive data to match expected format
@@ -259,6 +256,8 @@ const Dashboard: React.FC = () => {
            const apiData = res?.data;
            if (apiData?.air_quality) {
              return {
+               // Today's risk comes from the same response, so it always matches the AQI.
+               risk: apiData.breathing_risk || null,
                data: [{
                  id: `comprehensive_${Date.now()}`,
                  location: apiData.location,
@@ -291,15 +290,15 @@ const Dashboard: React.FC = () => {
         })
       ];
 
-      const [predictionRes, airQualityRes, forecastRes] = await Promise.all(promises);
+      const [airQualityRes, forecastRes] = await Promise.all(promises);
 
-      let newRiskPrediction = null;
+      let newRiskPrediction: RiskPrediction | null = null;
       let newAirQuality = null;
 
-      if (predictionRes?.data) {
-        newRiskPrediction = predictionRes.data;
-        setRiskPrediction(newRiskPrediction);
+      if (airQualityRes?.risk) {
+        newRiskPrediction = airQualityRes.risk as RiskPrediction;
       }
+      setRiskPrediction(newRiskPrediction);
 
       if (airQualityRes?.data && airQualityRes.data.length > 0) {
         newAirQuality = airQualityRes.data[0];
@@ -321,7 +320,6 @@ const Dashboard: React.FC = () => {
 
       // Show a more informative message if some services are unavailable
       const failedServices = [];
-      if (!predictionRes) failedServices.push('risk predictions');
       if (!airQualityRes) failedServices.push('air quality data');
       
       if (failedServices.length > 0) {
@@ -349,27 +347,6 @@ const Dashboard: React.FC = () => {
         return;
       }
       effectiveLocation = resolvedLocation;
-      
-      // Notify user if using default location
-      if (effectiveLocation.lat === 40.7128 && effectiveLocation.lon === -74.0060) {
-        toast((t) => (
-          <div>
-            <div className="font-medium">📍 Using default location (NYC)</div>
-            <div className="text-sm mt-1">
-              <a 
-                href="/air-quality" 
-                className="text-blue-600 hover:text-blue-800 underline"
-                onClick={() => toast.dismiss(t.id)}
-              >
-                Click here to set your location →
-              </a>
-            </div>
-          </div>
-        ), {
-          duration: 8000,
-          icon: '⚠️'
-        });
-      }
     }
     
     // Check briefing limit (5 per day for free tier)
@@ -452,7 +429,7 @@ const Dashboard: React.FC = () => {
         content: data.briefing || 'No briefing available',
         session_type: 'daily_briefing',
         created_at: data.generated_at || new Date().toISOString(),
-        risk_score: data.risk_score || data.metadata?.risk_score || 0,
+        risk_score: data.risk_score ?? data.metadata?.risk_score ?? null,
         risk_level: data.risk_level || data.metadata?.risk_level || 'unknown'
       };
       console.log('Formatted daily briefing:', newDailyBriefing);
@@ -475,20 +452,6 @@ const Dashboard: React.FC = () => {
           duration: 3000,
           icon: '✅'
         });
-      }
-      
-      // Update the dashboard risk score to match the briefing (ensures consistency)
-      if (data.risk_score) {
-        const updatedRiskPrediction = {
-          id: `risk_${Date.now()}`,
-          risk_score: data.risk_score,
-          risk_level: data.risk_level || 'unknown',
-          factors: riskPrediction?.factors || {},
-          recommendations: riskPrediction?.recommendations || [],
-          prediction_date: new Date().toISOString()
-        };
-        setRiskPrediction(updatedRiskPrediction);
-        console.log('✅ Updated dashboard risk score to match briefing:', data.risk_score);
       }
       
       // Save to localStorage for persistence
@@ -603,7 +566,7 @@ const Dashboard: React.FC = () => {
       : aqi <= 150 ? 'Go easy outside today'
       : 'Stay inside today';
   const advice =
-    aqi == null ? 'Loading the latest readings.'
+    aqi == null ? (loading ? 'Loading the latest readings.' : 'Air quality readings are not available right now.')
       : aqi <= 50 ? 'Particles are low. A good time for a walk or to air out your home.'
       : aqi <= 100 ? 'Most people are fine outside. Sensitive groups should keep an eye on it.'
       : aqi <= 150 ? 'Sensitive groups should cut back on long or hard exercise outdoors.'
@@ -637,7 +600,7 @@ const Dashboard: React.FC = () => {
               {aqi ?? '--'}
             </p>
             <p className="eg-label m-0" style={{ color: aqiTone, fontSize: 12 }}>
-              {aqi != null ? getAQIDescription(aqi) : 'Loading'}
+              {aqi != null ? getAQIDescription(aqi) : (loading ? 'Loading' : 'Not available')}
             </p>
           </div>
         }
@@ -680,8 +643,8 @@ const Dashboard: React.FC = () => {
       </EvergreenHero>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Location Banner - Persistent */}
-        {usingDefaultLocation && (
+        {/* No location known: ask for one rather than show another city's air */}
+        {needsLocation && (
           <div className="mb-6 bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
             <div className="flex items-start">
               <div className="flex-shrink-0">
@@ -689,19 +652,11 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="ml-3 flex-1">
                 <h3 className="text-sm font-medium text-amber-800">
-                  Using Default Location (New York City)
+                  We don't know your location yet
                 </h3>
-                <div className="mt-2 text-sm text-amber-700">
-                  <p>
-                    For accurate air quality data, please set your location.{' '}
-                    <Link 
-                      to="/air-quality" 
-                      className="font-medium underline text-amber-800 hover:text-amber-900"
-                    >
-                      Go to Air Quality page to set your location →
-                    </Link>
-                  </p>
-                </div>
+                <p className="mt-2 text-sm text-amber-700">
+                  Search for your city above, or allow location access in your browser, to see your air.
+                </p>
               </div>
             </div>
           </div>
@@ -714,7 +669,7 @@ const Dashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Today's Risk</p>
-                {riskPrediction ? (
+                {riskPrediction && riskPrediction.risk_score != null ? (
                   <>
                     <p className="text-4xl font-bold text-gray-900 mb-2">
                       {Math.round(riskPrediction.risk_score)}
@@ -730,13 +685,30 @@ const Dashboard: React.FC = () => {
                   <>
                     <p className="text-4xl font-bold text-gray-400 mb-2">--</p>
                     <span className="px-3 py-1 text-sm font-medium rounded-full bg-gray-100 text-gray-500">
-                      Loading...
+                      {loading ? 'Loading...' : 'Not available'}
                     </span>
                   </>
                 )}
               </div>
               <ExclamationTriangleIcon className="h-16 w-16 text-blue-200" />
             </div>
+            {riskPrediction && riskPrediction.risk_score != null && (
+              <div className="mt-3 text-xs text-gray-600 space-y-1" data-testid="risk-basis">
+                <p>
+                  Built on the air quality index above
+                  {riskPrediction.aqi != null && <> (AQI {riskPrediction.aqi}, {getAQIDescription(riskPrediction.aqi)})</>}.
+                  {' '}Low 0-24, moderate 25-49, high 50-74, very high 75+.
+                </p>
+                {riskPrediction.top_factors.length > 1 && (
+                  <p>
+                    Also counted: {riskPrediction.top_factors.slice(1).map(f => f.factor).join(', ')}.
+                  </p>
+                )}
+                {riskPrediction.missing.length > 0 && (
+                  <p className="text-gray-500">Not available here: {riskPrediction.missing.join(', ')}.</p>
+                )}
+              </div>
+            )}
             <p className="text-xs text-gray-500 mt-3">
               {locationName}
             </p>
@@ -751,16 +723,16 @@ const Dashboard: React.FC = () => {
         {/* Free Tier Engagement Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           <TomorrowOutlook 
-            currentAQI={airQuality?.aqi || 0}
+            currentAQI={airQuality?.aqi ?? undefined}
             tomorrowAQI={tomorrowForecast?.aqi}
-            currentPM25={airQuality?.pm25 || 0}
+            currentPM25={airQuality?.pm25 ?? undefined}
             tomorrowPM25={tomorrowForecast?.pm25}
-            currentOzone={airQuality?.ozone || 0}
+            currentOzone={airQuality?.ozone ?? undefined}
             tomorrowOzone={tomorrowForecast?.ozone}
           />
           <SmartScoreTrend 
-            currentScore={riskPrediction?.risk_score || 0} 
-            airQuality={airQuality}
+            currentScore={riskPrediction?.risk_score ?? null}
+            currentLevel={riskPrediction?.risk_level}
           />
           <EducationalMicroTips />
         </div>

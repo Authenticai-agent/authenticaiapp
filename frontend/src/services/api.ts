@@ -152,43 +152,23 @@ export const forecastAPI = {
 };
 
 export const predictionsAPI = {
-  // CONSOLIDATED: Get all prediction data in one call
-  getPredictionData: async () => {
-    try {
-      const results = await Promise.allSettled([
-        api.get('/predictions/daily-forecast-test', { params: { days: 7 } }),
-        api.get('/predictions/history', { params: { days: 30 } }),
-        api.get('/predictions/risk-factors'),
-        api.get('/predictions/hourly-predictions')
-      ]);
-      const [forecastRes, historyRes, factorsRes, hourlyRes] = results;
-      const forecast = forecastRes.status === 'fulfilled' ? forecastRes.value.data : [];
-      const history = historyRes.status === 'fulfilled' ? historyRes.value.data : [];
-      const riskFactors = factorsRes.status === 'fulfilled' ? factorsRes.value.data : [];
-      const hourly = hourlyRes.status === 'fulfilled' ? hourlyRes.value.data : [];
-      return { forecast, history, riskFactors, hourly };
-    } catch (error) {
-      throw error;
-    }
-  },
-
   // Hourly predictions (6h, 12h, 24h, 2d, 3d)
-  getHourlyPredictions: () =>
-    api.get('/predictions/hourly-predictions'),
+  getHourlyPredictions: (lat: number, lon: number) =>
+    api.get('/predictions/hourly-predictions', { params: { lat, lon } }),
 
   // Flare-up risk (for dashboard) 
   getFlareupRisk: (lat: number, lon: number) =>
     api.get('/predictions/flareup-risk', { params: { lat, lon } }),
 
   // Individual calls if needed
-  getDailyForecast: (days: number = 7) =>
-    api.get('/predictions/daily-forecast-test', { params: { days } }),
+  getDailyForecast: (lat: number, lon: number, days: number = 4) =>
+    api.get('/predictions/daily-forecast-test', { params: { lat, lon, days } }),
   
   getHistory: (days: number = 30) =>
     api.get('/predictions/history', { params: { days } }),
   
-  getRiskFactors: () =>
-    api.get('/predictions/risk-factors'),
+  getRiskFactors: (lat: number, lon: number) =>
+    api.get('/predictions/risk-factors', { params: { lat, lon } }),
 };
 
 export const coachingAPI = {

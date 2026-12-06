@@ -96,58 +96,13 @@ const GamificationDashboard: React.FC = () => {
     try {
       setLoading(true);
       
-      // Temporary mock data to test UI
-      setUserStats({
-        total_points: 1250,
-        current_level: 5,
-        level_progress: 75,
-        points_to_next_level: 250,
-        streak_days: 7,
-        badges_earned: ['early_bird', 'consistent_tracker'],
-        achievements_unlocked: 3,
-        health_score: 85,
-        last_activity: new Date().toISOString()
-      });
-      
-      setAchievements([
-        {
-          type: 'daily_checkin',
-          name: 'Early Bird',
-          description: 'Complete 7 daily check-ins',
-          points: 100,
-          icon: 'trophy',
-          status: 'unlocked',
-          unlocked_at: new Date().toISOString()
-        }
-      ]);
-      
-      setChallenges([
-        {
-          id: '1',
-          challenge_name: 'Weekly Wellness',
-          description: 'Track your health for 7 days',
-          challenge_type: 'daily',
-          target_value: 7,
-          current_progress: 5,
-          completion_percentage: 71,
-          points_reward: 200,
-          start_date: new Date().toISOString(),
-          end_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          is_active: true
-        }
-      ]);
-      
-      setLeaderboard([
-        { rank: 1, username: 'HealthHero', points: 2500, level: 8 },
-        { rank: 2, username: 'WellnessWarrior', points: 2200, level: 7 },
-        { rank: 3, username: 'You', points: 1250, level: 5 }
-      ]);
-      
-      setMotivation([
-        'Great job on your health journey!',
-        'Keep up the consistent tracking!',
-        'You\'re making excellent progress!'
-      ]);
+      // No gamification backend exists yet. Show nothing rather than sample points.
+      setUserStats(null);
+      setAchievements([]);
+      setChallenges([]);
+      setLeaderboard([]);
+      setMotivation([]);
+      setError('Points, levels and challenges are not tracked yet, so there is nothing to show here.');
       
     } catch (err: any) {
       console.error('Error loading gamification data:', err);

@@ -127,7 +127,7 @@ class LocationService {
    */
   async getCurrentLocationStatus(): Promise<any> {
     try {
-      const response = await api.get('/location/current-test');
+      const response = await api.get('/location/current');
       return response.data;
     } catch (error) {
       console.error('Error getting current location status:', error);
@@ -153,7 +153,7 @@ class LocationService {
    */
   async getTravelSummary(): Promise<TravelSummary> {
     try {
-      const response = await api.get('/location/travel-summary-test');
+      const response = await api.get('/location/travel-summary');
       return response.data;
     } catch (error) {
       console.error('Error getting travel summary:', error);

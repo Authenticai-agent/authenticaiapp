@@ -5,10 +5,8 @@ import {
   HeartIcon, 
   CheckCircleIcon,
   UserGroupIcon,
-  GlobeAltIcon,
   ShieldCheckIcon,
-  BeakerIcon,
-  ChartBarIcon
+  BeakerIcon
 } from '@heroicons/react/24/outline';
 
 const Pricing: React.FC = () => {
@@ -50,12 +48,6 @@ const Pricing: React.FC = () => {
     'Support independent health tech',
   ];
 
-  const impactStats = [
-    { icon: UserGroupIcon, value: '50,000+', label: 'Users Protected' },
-    { icon: GlobeAltIcon, value: '120+', label: 'Countries Served' },
-    { icon: BeakerIcon, value: '35+', label: 'Data Sources' },
-    { icon: ChartBarIcon, value: '1M+', label: 'Predictions Made' },
-  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
@@ -245,19 +237,6 @@ const Pricing: React.FC = () => {
             </div>
           </div>
 
-          {/* Impact Stats */}
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-white">
-            <h3 className="text-2xl font-bold text-center mb-8">Our Impact Together</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {impactStats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <stat.icon className="w-8 h-8 mx-auto mb-2 opacity-80" />
-                  <div className="text-3xl font-bold mb-1">{stat.value}</div>
-                  <div className="text-sm opacity-90">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* FAQ Section */}
@@ -316,11 +295,11 @@ const Pricing: React.FC = () => {
           <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8">
             <HeartIcon className="w-12 h-12 text-pink-500 mx-auto mb-4" />
             <h3 className="text-2xl font-bold text-gray-900 mb-4">
-              Join 10,000+ Members Supporting Clean Air for All
+              Support clean air data for everyone
             </h3>
             <p className="text-gray-600 mb-6">
-              Every contribution, no matter the size, helps us stay independent and improve 
-              health outcomes for millions worldwide.
+              Every contribution, no matter the size, helps us stay independent and improve
+              the app for everyone who uses it.
             </p>
             <Link
               to="#pricing"

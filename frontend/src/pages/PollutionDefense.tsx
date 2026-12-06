@@ -412,7 +412,7 @@ const PollutionDefense: React.FC = () => {
                 <div className="border-l-4 border-blue-500 pl-4">
                   <h3 className="font-semibold text-gray-900 mb-2">💨 Breathing Strategy</h3>
                   <ul className="text-gray-700 text-sm space-y-1">
-                    <li>• Breathe through nose, not mouth (filters ~30% of particulates)</li>
+                    <li>• Breathe through nose, not mouth</li>
                     <li>• Avoid deep or rapid breathing (no jogging in high pollution)</li>
                   </ul>
                 </div>
@@ -421,7 +421,7 @@ const PollutionDefense: React.FC = () => {
                   <h3 className="font-semibold text-gray-900 mb-2">🏙️ Route Behavior</h3>
                   <ul className="text-gray-700 text-sm space-y-1">
                     <li>• Walk on upwind side of traffic</li>
-                    <li>• Stay 1-2m from curb (cuts exposure 20-40%)</li>
+                    <li>• Stay 1-2m from curb</li>
                     <li>• Skip idling cars, bus stops, construction zones</li>
                   </ul>
                 </div>
@@ -431,7 +431,7 @@ const PollutionDefense: React.FC = () => {
                   <ul className="text-gray-700 text-sm space-y-1">
                     <li>• Stay outside only as long as necessary</li>
                     <li>• Take breaks indoors or in shaded green areas</li>
-                    <li>• Trees can cut local PM by up to 25%</li>
+                    <li>• Trees and hedges between you and traffic can lower the particles that reach you</li>
                   </ul>
                 </div>
               </div>
@@ -674,13 +674,13 @@ const PollutionDefense: React.FC = () => {
               <div className="space-y-4 mb-6">
                 <div className="bg-blue-50 rounded-lg p-4">
                   <h3 className="font-semibold text-blue-900 mb-2">💨 Nasal Breathing</h3>
-                  <p className="text-blue-800 text-sm">Inhale through the nose, relaxed pace. Nasal passages filter ~30% of particulates.</p>
+                  <p className="text-blue-800 text-sm">Inhale through the nose, relaxed pace. Your nose traps some larger particles before they reach your lungs.</p>
                 </div>
 
                 <div className="bg-purple-50 rounded-lg p-4">
                   <h3 className="font-semibold text-purple-900 mb-2">🚶 Micro-route Tips</h3>
                   <ul className="text-purple-800 text-sm space-y-1">
-                    <li>• Stay 1-2m from the curb (reduces exposure 20-40%)</li>
+                    <li>• Stay 1-2m from the curb</li>
                     <li>• Avoid idling vehicles and bus stops</li>
                     <li>• Walk on upwind side of traffic</li>
                   </ul>

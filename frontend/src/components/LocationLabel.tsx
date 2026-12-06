@@ -2,13 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { MapPinIcon } from '@heroicons/react/24/outline';
 import { getLocationName } from '../utils/geocoding';
 
-// The fallback used by resolveEffectiveLocation when the browser gives no location.
-export const DEFAULT_LOCATION = { lat: 40.7128, lon: -74.006 };
-
-export const isDefaultLocation = (lat?: number, lon?: number) =>
-  lat != null && lon != null &&
-  Math.abs(lat - DEFAULT_LOCATION.lat) < 1e-4 && Math.abs(lon - DEFAULT_LOCATION.lon) < 1e-4;
-
 interface Props {
   // Coordinates the data on screen was actually loaded for.
   lat?: number | null;
@@ -43,7 +36,6 @@ const LocationLabel: React.FC<Props> = ({ lat, lon, knownName, className }) => {
   }, [lat, lon, knownName]);
 
   if (lat == null || lon == null) return null;
-  const fallback = isDefaultLocation(lat, lon);
 
   return (
     <div className={className || 'flex items-start text-sm text-gray-700'} data-testid="location-label">
@@ -52,11 +44,6 @@ const LocationLabel: React.FC<Props> = ({ lat, lon, knownName, className }) => {
         <span>Data for </span>
         <span className="font-semibold text-gray-900">{name || formatCoords(lat, lon)}</span>
         {name && <span className="text-xs text-gray-500"> &middot; {formatCoords(lat, lon)}</span>}
-        {fallback && (
-          <span className="block text-xs text-amber-700">
-            Default location: we couldn't get yours. Search for your city to change it.
-          </span>
-        )}
       </div>
     </div>
   );

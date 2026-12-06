@@ -123,44 +123,11 @@ const HealthTracking: React.FC = () => {
     try {
       setLoading(true);
       
-      // Temporary mock data to test UI
-      setLungFunctionReadings([
-        {
-          id: '1',
-          reading_date: new Date().toISOString().split('T')[0],
-          peak_flow: 450,
-          fev1: 3.2,
-          fvc: 4.1,
-          fev1_fvc_ratio: 0.78,
-          notes: 'Feeling good today',
-          device_used: 'Peak flow meter'
-        }
-      ]);
-      
-      setMedications([
-        {
-          id: '1',
-          medication_name: 'Albuterol',
-          dosage: '100mcg',
-          frequency: 'as needed',
-          medication_type: 'rescue_inhaler',
-          start_date: new Date().toISOString().split('T')[0],
-          notes: 'For emergency use',
-          is_active: true
-        }
-      ]);
-      
-      setBiometricReadings([
-        {
-          id: '1',
-          reading_date: new Date().toISOString().split('T')[0],
-          reading_type: 'blood_pressure',
-          value: 120,
-          unit: 'mmHg',
-          notes: 'Normal reading',
-          device_used: 'Digital monitor'
-        }
-      ]);
+      // No health-tracking backend exists yet. Show empty lists rather than sample readings.
+      setLungFunctionReadings([]);
+      setMedications([]);
+      setBiometricReadings([]);
+      setError('Health tracking is not connected to storage yet, so readings you add are not saved.');
       
     } catch (err: any) {
       console.error('Error loading health data:', err);
@@ -329,7 +296,7 @@ const HealthTracking: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-green-700">
-                  {userStats?.health_score?.toFixed(0) || 0}/100
+                  {userStats?.health_score != null ? `${userStats.health_score.toFixed(0)}/100` : '—'}
                 </div>
                 <Progress 
                   value={userStats?.health_score || 0} 
@@ -382,7 +349,7 @@ const HealthTracking: React.FC = () => {
                 <Award className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{userStats?.achievements_unlocked || 0}</div>
+                <div className="text-2xl font-bold">{userStats?.achievements_unlocked ?? '—'}</div>
                 <p className="text-xs text-muted-foreground">
                   {userStats?.badges_earned?.length || 0} badges earned
                 </p>

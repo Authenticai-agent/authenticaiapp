@@ -141,16 +141,19 @@ const SmartHome: React.FC = () => {
               Manage your connected devices and automate your environment
             </p>
           </div>
-          <button
-            onClick={() => setShowAddDevice(true)}
-            className="btn-primary"
-          >
-            <PlusIcon className="h-4 w-4 mr-2" />
-            Add Device
-          </button>
+          {devices.length > 0 && (
+            <button
+              onClick={() => setShowAddDevice(true)}
+              className="btn-primary"
+            >
+              <PlusIcon className="h-4 w-4 mr-2" />
+              Add Device
+            </button>
+          )}
         </div>
 
-        {/* Automation Quick Actions */}
+        {/* Automation Quick Actions (only meaningful with connected devices) */}
+        {devices.length > 0 && (
         <div className="card mb-8">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Automation</h3>
           <p className="text-sm text-gray-600 mb-4">
@@ -183,6 +186,7 @@ const SmartHome: React.FC = () => {
             </button>
           </div>
         </div>
+        )}
 
         {/* Devices Grid */}
         {devices.length > 0 ? (
@@ -245,16 +249,10 @@ const SmartHome: React.FC = () => {
         ) : (
           <div className="card text-center">
             <HomeIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No Smart Devices</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No smart devices connected</h3>
             <p className="text-gray-500 mb-4">
-              Connect your smart home devices to enable automated environmental control.
+              Connecting indoor air monitors and purifiers is not built yet, so there are no indoor readings to show.
             </p>
-            <button
-              onClick={() => setShowAddDevice(true)}
-              className="btn-primary"
-            >
-              Add Your First Device
-            </button>
           </div>
         )}
 
