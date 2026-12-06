@@ -302,7 +302,7 @@ const PollutionDefenseProtocol: React.FC<PollutionDefenseProtocolProps> = ({
               <div>
                 <h4 className="font-semibold">Nasal Breathing</h4>
                 <p className="text-sm text-gray-600">
-                  Inhale through nose, relaxed pace. Nose filters ~30% of particulates.
+                  Inhale through nose, relaxed pace. Your nose traps some larger particles before they reach your lungs.
                 </p>
               </div>
             </div>

@@ -7,72 +7,41 @@ interface TrendData {
   level: 'low' | 'moderate' | 'high';
 }
 
-interface AirQuality {
-  aqi?: number;
-  pm25?: number;
-  pm10?: number;
-  ozone?: number;
-  no2?: number;
-  so2?: number;
-  co?: number;
-}
+type Level = TrendData['level'];
 
-const SmartScoreTrend: React.FC<{ currentScore: number; airQuality?: AirQuality | null }> = ({ currentScore, airQuality }) => {
+// Same bands as the backend (services/breathing_risk.py).
+const levelFor = (score: number): Level =>
+  score < 25 ? 'low' : score < 50 ? 'moderate' : 'high';
+
+const STORAGE_KEY = 'breathingRiskTrendV2'; // V1 held scores from the old formula
+
+/**
+ * Today's score is the one the dashboard shows (built on the AQI). Earlier
+ * days are the scores this browser saw on those days; a day with no visit
+ * stays empty. Nothing is estimated.
+ */
+const SmartScoreTrend: React.FC<{ currentScore: number | null; currentLevel?: string }> = ({ currentScore }) => {
   const [trendData, setTrendData] = useState<TrendData[]>([]);
 
-  // Calculate breathing risk score from air quality data
-  const calculateRiskScore = (aq: AirQuality | null | undefined): number => {
-    if (!aq) return 0;
-    
-    // Weighted formula based on pollutants
-    const aqi = aq.aqi || 0;
-    const pm25 = aq.pm25 || 0;
-    const ozone = aq.ozone || 0;
-    
-    // AQI-based risk (0-500 scale, normalize to 0-100)
-    const aqiRisk = Math.min(100, (aqi / 300) * 100);
-    
-    // PM2.5-based risk (0-250 scale, normalize to 0-100)
-    const pm25Risk = Math.min(100, (pm25 / 150) * 100);
-    
-    // Ozone-based risk (0-200 scale, normalize to 0-100)
-    const ozoneRisk = Math.min(100, (ozone / 150) * 100);
-    
-    // Weighted average (AQI 50%, PM2.5 30%, Ozone 20%)
-    const riskScore = Math.round(
-      (aqiRisk * 0.5) + (pm25Risk * 0.3) + (ozoneRisk * 0.2)
-    );
-    
-    return Math.min(100, Math.max(0, riskScore));
-  };
-
   useEffect(() => {
-    // Load trend data from localStorage
-    const storedTrend = localStorage.getItem('breathingRiskTrend');
-    let trend: TrendData[] = storedTrend ? JSON.parse(storedTrend) : [];
+    const stored = localStorage.getItem(STORAGE_KEY);
+    let trend: TrendData[] = stored ? JSON.parse(stored) : [];
 
-    // Calculate today's score: use riskPrediction if available, otherwise calculate from air quality
-    const todayScore = currentScore > 0 ? currentScore : calculateRiskScore(airQuality);
-    
-    // Add today's score
-    const today = new Date().toISOString().split('T')[0];
-    const existingIndex = trend.findIndex(t => t.date === today);
-    
-    const level: 'low' | 'moderate' | 'high' = todayScore < 30 ? 'low' : todayScore < 60 ? 'moderate' : 'high';
-    const newEntry: TrendData = { date: today, score: todayScore, level };
-
-    if (existingIndex >= 0) {
-      trend[existingIndex] = newEntry;
-    } else {
-      trend.push(newEntry);
+    if (currentScore != null) {
+      const today = new Date().toISOString().split('T')[0];
+      const score = Math.round(currentScore);
+      const entry: TrendData = { date: today, score, level: levelFor(score) };
+      const existingIndex = trend.findIndex(t => t.date === today);
+      if (existingIndex >= 0) {
+        trend[existingIndex] = entry;
+      } else {
+        trend.push(entry);
+      }
+      trend = trend.slice(-7);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trend));
     }
-
-    // Keep only last 7 days
-    trend = trend.slice(-7);
-    
-    localStorage.setItem('breathingRiskTrend', JSON.stringify(trend));
     setTrendData(trend);
-  }, [currentScore, airQuality]);
+  }, [currentScore]);
 
   const getColorClass = (level: string) => {
     switch (level) {
@@ -106,11 +75,10 @@ const SmartScoreTrend: React.FC<{ currentScore: number; airQuality?: AirQuality 
         return existingData;
       }
       
-      // For today, always use current score
-      if (index === 2) {
-        const todayScore = currentScore > 0 ? currentScore : calculateRiskScore(airQuality);
-        const level: 'low' | 'moderate' | 'high' = todayScore < 30 ? 'low' : todayScore < 60 ? 'moderate' : 'high';
-        return { date, score: todayScore, level };
+      // For today, use the dashboard's score when it has loaded
+      if (index === 2 && currentScore != null) {
+        const score = Math.round(currentScore);
+        return { date, score, level: levelFor(score) };
       }
       
       // For past days without data, return null to show placeholder
@@ -190,16 +158,16 @@ const SmartScoreTrend: React.FC<{ currentScore: number; airQuality?: AirQuality 
             // Only today's data
             if (hasToday && !hasYesterday) {
               const today = last3Days[2]!;
-              if (today.score < 30) {
+              if (today.score < 25) {
                 return '✅ Today\'s breathing risk is low. Great conditions for outdoor activities!';
-              } else if (today.score < 60) {
+              } else if (today.score < 50) {
                 return '⚠️ Today\'s breathing risk is moderate. Be mindful of triggers and symptoms.';
               } else {
                 return '🚨 Today\'s breathing risk is high. Consider staying indoors and using air purification.';
               }
             }
             
-            return '📊 Check in daily to start tracking your breathing risk trends.';
+            return '📊 Scores from the days you open the app show up here.';
           })()}
         </p>
       </div>

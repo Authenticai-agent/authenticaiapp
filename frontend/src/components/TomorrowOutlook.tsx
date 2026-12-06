@@ -2,13 +2,15 @@ import React from 'react';
 import { ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusIcon } from '@heroicons/react/24/outline';
 
 interface TomorrowOutlookProps {
-  currentAQI: number;
-  tomorrowAQI?: number;
-  currentPM25: number;
-  tomorrowPM25?: number;
-  currentOzone: number;
-  tomorrowOzone?: number;
+  currentAQI?: number | null;
+  tomorrowAQI?: number | null;
+  currentPM25?: number | null;
+  tomorrowPM25?: number | null;
+  currentOzone?: number | null;
+  tomorrowOzone?: number | null;
 }
+
+const fmt = (v: number | null | undefined, digits = 0) => (v == null ? '—' : v.toFixed(digits));
 
 const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
   currentAQI,
@@ -18,8 +20,8 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
   currentOzone,
   tomorrowOzone,
 }) => {
-  const getTrend = (current: number, tomorrow?: number) => {
-    if (!tomorrow) return 'stable';
+  const getTrend = (current?: number | null, tomorrow?: number | null) => {
+    if (current == null || tomorrow == null) return 'unknown';
     const diff = tomorrow - current;
     if (diff > 5) return 'up';
     if (diff < -5) return 'down';
@@ -53,7 +55,7 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
   const ozoneTrend = getTrend(currentOzone, tomorrowOzone);
 
   // Check if we have forecast data
-  const hasForecastData = tomorrowAQI !== undefined || tomorrowPM25 !== undefined || tomorrowOzone !== undefined;
+  const hasForecastData = tomorrowAQI != null || tomorrowPM25 != null || tomorrowOzone != null;
 
   return (
     <div className="card">
@@ -61,8 +63,8 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
       
       {!hasForecastData ? (
         <div className="text-center py-8">
-          <p className="text-sm text-gray-500 mb-2">Forecast data coming soon</p>
-          <p className="text-xs text-gray-400">Check back later for tomorrow's air quality predictions</p>
+          <p className="text-sm text-gray-500 mb-2">Tomorrow's forecast is not available right now</p>
+          <p className="text-xs text-gray-400">It comes from the OpenWeather air pollution forecast</p>
         </div>
       ) : (
         <>
@@ -71,12 +73,12 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
             <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
               <div>
                 <p className="text-sm font-medium text-gray-700">Air Quality Index</p>
-                <p className="text-xs text-gray-500">Today: {currentAQI}</p>
+                <p className="text-xs text-gray-500">Today: {fmt(currentAQI)}</p>
               </div>
               <div className={`flex items-center space-x-2 px-3 py-1 rounded-full ${getTrendColor(aqiTrend)}`}>
                 {getTrendIcon(aqiTrend)}
                 <span className="text-sm font-semibold">
-                  {tomorrowAQI ? tomorrowAQI : '—'}
+                  {fmt(tomorrowAQI)}
                 </span>
               </div>
             </div>
@@ -85,12 +87,12 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
             <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
               <div>
                 <p className="text-sm font-medium text-gray-700">PM2.5 Particles</p>
-                <p className="text-xs text-gray-500">Today: {currentPM25.toFixed(1)} μg/m³</p>
+                <p className="text-xs text-gray-500">Today: {fmt(currentPM25, 1)} μg/m³</p>
               </div>
               <div className={`flex items-center space-x-2 px-3 py-1 rounded-full ${getTrendColor(pm25Trend)}`}>
                 {getTrendIcon(pm25Trend)}
                 <span className="text-sm font-semibold">
-                  {tomorrowPM25 ? tomorrowPM25.toFixed(1) : '—'}
+                  {fmt(tomorrowPM25, 1)}
                 </span>
               </div>
             </div>
@@ -99,12 +101,12 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
             <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
               <div>
                 <p className="text-sm font-medium text-gray-700">Ozone Level</p>
-                <p className="text-xs text-gray-500">Today: {currentOzone} ppb</p>
+                <p className="text-xs text-gray-500">Today: {fmt(currentOzone)} μg/m³</p>
               </div>
               <div className={`flex items-center space-x-2 px-3 py-1 rounded-full ${getTrendColor(ozoneTrend)}`}>
                 {getTrendIcon(ozoneTrend)}
                 <span className="text-sm font-semibold">
-                  {tomorrowOzone ? tomorrowOzone : '—'}
+                  {fmt(tomorrowOzone)}
                 </span>
               </div>
             </div>
@@ -115,6 +117,7 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
               {aqiTrend === 'down' && '✨ Good news! Air quality improving tomorrow.'}
               {aqiTrend === 'up' && '⚠️ Air quality may worsen tomorrow. Plan indoor activities.'}
               {aqiTrend === 'stable' && '📊 Air quality expected to remain similar tomorrow.'}
+              {aqiTrend === 'unknown' && 'Not enough readings to compare today with tomorrow.'}
             </p>
           </div>
         </>

@@ -10,6 +10,7 @@ from typing import Dict, List, Optional, Any, Tuple
 from geopy.distance import geodesic
 from geopy.geocoders import Nominatim
 import json
+from services import breathing_risk
 
 logger = logging.getLogger(__name__)
 
@@ -245,17 +246,8 @@ class LocationTrackingService:
             
             if comprehensive_data:
                 # Extract environmental data
-                pollen_risk = comprehensive_data.get('pollen', {}).get('overall_risk', 'low')
-                pollen_level = {'low': 10, 'moderate': 30, 'high': 60}.get(pollen_risk, 10)
-                
-                environmental_data = {
-                    'pm25': comprehensive_data.get('air_quality', {}).get('pm25', 0),
-                    'ozone': comprehensive_data.get('air_quality', {}).get('ozone', 0),
-                    'no2': comprehensive_data.get('air_quality', {}).get('no2', 0),
-                    'humidity': comprehensive_data.get('weather', {}).get('humidity', 0),
-                    'temperature': comprehensive_data.get('weather', {}).get('temperature', 0),
-                    'pollen_level': pollen_level
-                }
+                # Real readings only; missing values are left out, not guessed.
+                environmental_data = breathing_risk.environment_from_comprehensive(comprehensive_data)
                 
                 # Calculate new risk score
                 risk_analysis = premium_lean_engine.calculate_daily_risk_score(environmental_data)

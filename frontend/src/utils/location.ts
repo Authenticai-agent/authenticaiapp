@@ -71,12 +71,10 @@ export async function resolveEffectiveLocation(userLocation: any | null | undefi
     }
   } catch {}
 
-  // 4) LAST RESORT: Fallback to default location only if browser denied permission
-  // This prevents blocking new signups but should rarely be used
-  const defaultLocation = { lat: 40.7128, lon: -74.0060 }; // NYC
-  console.warn('⚠️ Browser geolocation unavailable - using default location (NYC)');
-  console.warn('User should enable location permissions for accurate data');
-  return defaultLocation;
+  // 4) No location known. Return null so the page asks the user to pick a city,
+  //    instead of quietly showing another city's air.
+  console.warn('Browser geolocation unavailable and no saved location');
+  return null;
 }
 
 

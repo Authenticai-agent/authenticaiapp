@@ -32,8 +32,9 @@ interface MLPrediction {
     urgency: string;
     expected_benefit: string;
   }>;
-  confidence_level: number;
+  confidence_level: number | null;
   emergency_indicators: string[];
+  aqi?: number | null;
 }
 
 const Predictions: React.FC = () => {
@@ -48,18 +49,21 @@ const Predictions: React.FC = () => {
   const [selectedPrediction, setSelectedPrediction] = useState<MLPrediction | null>(null);
 
   const loadPredictionData = React.useCallback(async () => {
-    if (!user?.location) return;
+    const lat = user?.location?.lat;
+    const lon = user?.location?.lon;
+    if (lat == null || lon == null) return;
 
     setLoading(true);
     try {
       const [forecastRes, historyRes, factorsRes] = await Promise.all([
-        predictionsAPI.getDailyForecast(7),
-        predictionsAPI.getHistory(30),
-        predictionsAPI.getRiskFactors()
+        predictionsAPI.getDailyForecast(lat, lon),
+        // No saved prediction history exists on the server yet; an empty list shows "no data".
+        predictionsAPI.getHistory(30).catch(() => ({ data: [] })),
+        predictionsAPI.getRiskFactors(lat, lon).catch(() => ({ data: null }))
       ]);
 
-      setForecast(forecastRes.data || []);
-      setHistory(historyRes.data || []);
+      setForecast([]);
+      setHistory(Array.isArray(historyRes.data) ? historyRes.data : []);
       setRiskFactors(factorsRes.data || null);
       
       // Load ML predictions
@@ -186,7 +190,7 @@ const Predictions: React.FC = () => {
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-gray-900">Risk Predictions</h1>
           <p className="mt-1 text-sm text-gray-600">
-            AI-powered flareup risk forecasting based on environmental data
+            Breathing risk built on the air quality index, from current readings and the OpenWeather air pollution forecast
           </p>
         </div>
 
@@ -198,7 +202,7 @@ const Predictions: React.FC = () => {
               onChange={(e) => setSelectedView(e.target.value as 'forecast' | 'history')}
               className="input"
             >
-              <option value="forecast">7-Day Forecast</option>
+              <option value="forecast">Forecast</option>
               <option value="history">30-Day History</option>
             </select>
           </div>
@@ -213,7 +217,7 @@ const Predictions: React.FC = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 )}
               >
-                7-Day Forecast
+                Forecast
               </button>
               <button
                 onClick={() => setSelectedView('history')}
@@ -255,7 +259,7 @@ const Predictions: React.FC = () => {
                       <XAxis dataKey="date" />
                       <YAxis domain={[0, 100]} />
                       <Tooltip 
-                        formatter={(value) => [`${Number(value).toFixed(1)}%`, 'Risk Score']}
+                        formatter={(value) => [`${Number(value).toFixed(0)}`, 'Risk Score']}
                         labelFormatter={(label) => `Date: ${label}`}
                       />
                       <Bar 
@@ -280,30 +284,23 @@ const Predictions: React.FC = () => {
           <div className="mt-6">
             <div className="card">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Risk Factors</h3>
-              {riskFactors.environmental_factors && riskFactors.environmental_factors.length > 0 ? (
-                <div className="space-y-3">
-                  {riskFactors.environmental_factors.map((factor: any, index: number) => (
-                    <div key={index} className="flex items-start space-x-3">
-                      <span className={clsx(
-                        'px-2 py-1 text-xs font-medium rounded-full',
-                        getFactorImpactColor(factor.risk_level)
-                      )}>
-                        {factor.risk_level}
-                      </span>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-gray-900 capitalize">
-                          {factor.factor.replace('_', ' ')}
-                        </p>
-                        <p className="text-xs text-gray-600">{factor.reasoning}</p>
-                        {factor.impact_score && (
-                          <p className="text-xs text-gray-500">Impact Score: {factor.impact_score}</p>
-                        )}
-                      </div>
+              {riskFactors.explanation && (
+                <p className="text-sm text-gray-600 mb-3">{riskFactors.explanation}</p>
+              )}
+              {riskFactors.contributing_factors && riskFactors.contributing_factors.length > 0 ? (
+                <div className="space-y-2">
+                  {riskFactors.contributing_factors.map((factor: any, index: number) => (
+                    <div key={index} className="flex items-center justify-between text-sm">
+                      <span className="text-gray-900">{factor.factor}</span>
+                      <span className="text-gray-500">+{Math.round(factor.impact)}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">No significant environmental risk factors detected</p>
+                <p className="text-sm text-gray-500">Risk factors are not available right now</p>
+              )}
+              {riskFactors.not_measured && riskFactors.not_measured.length > 0 && (
+                <p className="text-xs text-gray-500 mt-3">Not available here: {riskFactors.not_measured.join(', ')}.</p>
               )}
             </div>
           </div>
@@ -322,13 +319,13 @@ const Predictions: React.FC = () => {
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h4 className="text-lg font-semibold text-gray-900">ML Risk Assessment</h4>
+                      <h4 className="text-lg font-semibold text-gray-900">Risk assessment</h4>
                       <p className="text-sm text-gray-600">Time Horizon: {selectedPrediction.time_horizon}</p>
                       <p className="text-sm text-gray-600">Prediction Time: {new Date(selectedPrediction.prediction_time).toLocaleString()}</p>
                     </div>
                     <div className="text-right">
                       <div className="text-3xl font-bold text-gray-900">
-                        {Math.round(selectedPrediction.risk_score)}%
+                        {Math.round(selectedPrediction.risk_score)}
                       </div>
                       <div className={clsx(
                         'px-3 py-1 text-sm font-medium rounded-full',
@@ -339,6 +336,7 @@ const Predictions: React.FC = () => {
                     </div>
                   </div>
                   
+                  {selectedPrediction.confidence_level != null && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm font-medium text-gray-700 mb-2">Confidence Level</p>
@@ -351,6 +349,10 @@ const Predictions: React.FC = () => {
                       <p className="text-xs text-gray-600 mt-1">{selectedPrediction.confidence_level.toFixed(0)}% confidence</p>
                     </div>
                   </div>
+                  )}
+                  {selectedPrediction.aqi != null && (
+                    <p className="text-sm text-gray-600">Peak AQI: {selectedPrediction.aqi}</p>
+                  )}
                 </div>
 
                 {/* Contributing Factors */}

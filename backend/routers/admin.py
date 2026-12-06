@@ -178,7 +178,7 @@ async def get_admin_metrics(
             "activeToday": active_today,
             "dailyRitualCompletionRate": completion_rate,
             "avgSessionDuration": avg_session,
-            "retentionRate": 82  # Placeholder - calculate from actual data
+            "retentionRate": None  # Not calculated yet; shown as not available
         }
         
     except Exception as e:
@@ -219,22 +219,7 @@ async def get_correlations(
                 }
                 for corr in result.data
             ]
-        else:
-            # Return sample correlations if no data yet
-            return [
-                {
-                    "metric": "PM2.5 vs Symptoms",
-                    "correlation": 0.72,
-                    "sampleSize": 150,
-                    "insight": "Users report 72% fewer symptoms when PM2.5 levels are below 25 µg/m³"
-                },
-                {
-                    "metric": "Daily Ritual vs Wellness",
-                    "correlation": 0.68,
-                    "sampleSize": 200,
-                    "insight": "Users completing daily ritual 5+ days/week report 40% better wellness scores"
-                }
-            ]
+        return []
             
     except Exception as e:
         print(f"Error fetching correlations: {str(e)}")

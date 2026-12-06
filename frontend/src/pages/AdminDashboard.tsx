@@ -313,7 +313,7 @@ const AdminDashboard: React.FC = () => {
           
           <div className="text-center p-4 bg-purple-50 rounded-lg">
             <TrendingUp className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-purple-600">{featureAnalytics?.engagement.retentionRate || 0}%</p>
+            <p className="text-2xl font-bold text-purple-600">{featureAnalytics?.engagement.retentionRate != null ? `${featureAnalytics.engagement.retentionRate}%` : '–'}</p>
             <p className="text-sm text-gray-600">7-day retention</p>
           </div>
         </div>

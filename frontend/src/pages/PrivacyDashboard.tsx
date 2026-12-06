@@ -79,32 +79,11 @@ const PrivacyDashboard: React.FC = () => {
     try {
       setLoading(true);
       
-      // Temporary mock data to test UI
-      setPrivacySettings({
-        data_sharing_consent: true,
-        analytics_consent: false,
-        marketing_consent: false,
-        research_participation: true,
-        data_retention_period: 365,
-        export_format_preference: 'json'
-      });
-      
-      setDataAccessLog([
-        {
-          timestamp: new Date().toISOString(),
-          access_type: 'data_view',
-          data_types: ['health_data'],
-          purpose: 'Dashboard display',
-          accessed_by: 'user',
-          ip_address: '127.0.0.1'
-        }
-      ]);
-      
-      setDataSummary({
-        health_data: { record_count: 150, last_updated: new Date().toISOString() },
-        environmental_data: { record_count: 500, last_updated: new Date().toISOString() },
-        user_preferences: { record_count: 25, last_updated: new Date().toISOString() }
-      });
+      // The privacy settings API is not built yet. Do not show sample consents or record counts.
+      setPrivacySettings(null);
+      setDataAccessLog([]);
+      setDataSummary({});
+      setError('Privacy settings, stored record counts and the data access log are not available in the app yet.');
       
     } catch (err: any) {
       console.error('Error loading privacy data:', err);
@@ -490,7 +469,7 @@ const PrivacyDashboard: React.FC = () => {
                   <div>
                     <h4 className="font-medium text-blue-900">Data Retention Policy</h4>
                     <p className="text-sm text-blue-800 mt-1">
-                      Your data is retained for {privacySettings?.data_retention_period || 365} days after account deletion. 
+                      {privacySettings?.data_retention_period != null ? `Your data is retained for ${privacySettings.data_retention_period} days after account deletion.` : 'See the Privacy Policy for how long data is kept.'} 
                       You can modify this period in Privacy Settings or request immediate deletion.
                     </p>
                   </div>

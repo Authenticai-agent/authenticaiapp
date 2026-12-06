@@ -16,7 +16,8 @@ interface PredictionData {
     urgency: string;
     expected_benefit: string;
   }>;
-  confidence_level: number;
+  confidence_level: number | null;
+  aqi?: number | null;
   emergency_indicators: string[];
 }
 
@@ -35,13 +36,9 @@ const InteractivePredictionChart: React.FC<InteractivePredictionChartProps> = ({
 
   // Prepare chart data
   const chartData = predictions.map((pred, index) => {
-    // Calculate the actual date based on time horizon from September 27, 2025
-    const baseDate = new Date('2025-09-27');
-    const timeHorizons: Record<string, number> = {
-      '6h': 0.25, '10h': 0.42, '24h': 1, '2d': 2, '3d': 3, '4d': 4, '5d': 5, '6d': 6, '7d': 7
-    };
-    const daysToAdd = timeHorizons[pred.time_horizon] || index;
-    const date = new Date(baseDate.getTime() + (daysToAdd * 24 * 60 * 60 * 1000));
+    // pred.date is the forecast's local date (YYYY-MM-DD); parse it as a local day.
+    const [y, m, d] = pred.date.split('-').map(Number);
+    const date = new Date(y, (m || 1) - 1, d || 1);
     
     const isToday = index === 0;
     const isSelected = selectedDay === pred.date;
@@ -87,14 +84,13 @@ const InteractivePredictionChart: React.FC<InteractivePredictionChartProps> = ({
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       
-      // Use real ML prediction data instead of hardcoded text
-      const prediction = data.personalized_recommendations && data.personalized_recommendations.length > 0 
-        ? data.personalized_recommendations[0].reasoning || "ML prediction based on environmental factors"
-        : "ML prediction based on environmental factors";
-      
-      const recommendation = data.personalized_recommendations && data.personalized_recommendations.length > 0 
-        ? data.personalized_recommendations[0].action || "Follow ML recommendations"
-        : "Follow ML recommendations";
+      // Explain the score from the factors the backend actually counted.
+      const prediction = data.contributing_factors && data.contributing_factors.length > 0
+        ? `Based on ${data.contributing_factors.join(', ')}`
+        : 'Based on the air quality forecast';
+      const recommendation = data.personalized_recommendations && data.personalized_recommendations.length > 0
+        ? data.personalized_recommendations[0].action
+        : null;
       
       return (
         <div className="bg-white p-4 border border-gray-200 rounded-lg shadow-lg max-w-md">
@@ -107,11 +103,11 @@ const InteractivePredictionChart: React.FC<InteractivePredictionChartProps> = ({
                 data.risk_level === 'moderate' ? 'bg-yellow-100 text-yellow-800' :
                 'bg-green-100 text-green-800'
               }`}>
-                {data.risk_score.toFixed(0)}% Risk
+                Risk {data.risk_score.toFixed(0)}
               </span>
-              <span className="text-xs text-gray-500">
-                {data.confidence_level.toFixed(0)}% Confidence
-              </span>
+              {data.aqi != null && (
+                <span className="text-xs text-gray-500">Peak AQI {data.aqi}</span>
+              )}
             </div>
           </div>
           
@@ -120,10 +116,12 @@ const InteractivePredictionChart: React.FC<InteractivePredictionChartProps> = ({
             <p className="text-xs text-gray-600 leading-relaxed">{prediction}</p>
           </div>
           
-          <div className="mb-3">
-            <p className="text-xs font-medium text-gray-700 mb-1">Recommendation:</p>
-            <p className="text-xs text-gray-600 leading-relaxed">{recommendation}</p>
-          </div>
+          {recommendation && (
+            <div className="mb-3">
+              <p className="text-xs font-medium text-gray-700 mb-1">Recommendation:</p>
+              <p className="text-xs text-gray-600 leading-relaxed">{recommendation}</p>
+            </div>
+          )}
           
           {data.dayRiskFactors && data.dayRiskFactors.length > 0 && (
             <div className="mb-2">
@@ -193,7 +191,7 @@ const InteractivePredictionChart: React.FC<InteractivePredictionChartProps> = ({
               tickLine={false}
               tick={{ fontSize: 12, fill: '#6B7280' }}
               domain={[0, 100]}
-              label={{ value: 'ML Risk Score (%)', angle: -90, position: 'insideLeft' }}
+              label={{ value: 'Risk score', angle: -90, position: 'insideLeft' }}
             />
             <Tooltip content={<CustomTooltip />} />
             <Bar 

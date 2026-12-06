@@ -140,8 +140,8 @@ test('location label names city, state and country from the coordinates', async 
   expect(screen.getByText(/39.74°N, 104.99°W/)).toBeInTheDocument();
 });
 
-test('location label uses a known name and flags the default location', () => {
+test('location label uses a known name and never claims a default location', () => {
   render(<LocationLabel lat={40.7128} lon={-74.006} knownName="New York, New York, United States" />);
   expect(screen.getByText('New York, New York, United States')).toBeInTheDocument();
-  expect(screen.getByText(/Default location/)).toBeInTheDocument();
+  expect(screen.queryByText(/Default location/)).not.toBeInTheDocument();
 });

@@ -9,6 +9,7 @@ from datetime import datetime
 import logging
 from utils.cache_manager import cache_manager
 from utils.http_retry import retrying_client
+from utils.us_aqi import us_aqi
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +50,8 @@ class CachedAirQualityService:
         
         try:
             data = await self._fetch_from_openweather(lat, lon)
+            if data is None:
+                return None
             
             # Cache for 60 minutes
             cache_manager.set(
@@ -63,8 +66,7 @@ class CachedAirQualityService:
             
         except Exception as e:
             logger.error(f"Error fetching air quality: {e}")
-            # Return fallback data
-            return self._generate_fallback(lat, lon)
+            return None
     
     async def _fetch_from_openweather(self, lat: float, lon: float) -> Dict[str, Any]:
         """Fetch from OpenWeather API"""
@@ -85,7 +87,7 @@ class CachedAirQualityService:
                 aqi = data['list'][0]['main']['aqi']
                 
                 return {
-                    'aqi': aqi * 50,  # Convert to US AQI scale
+                    'aqi': us_aqi(components),  # US EPA AQI from the concentrations
                     'pm25': components.get('pm2_5', 0),
                     'pm10': components.get('pm10', 0),
                     'ozone': components.get('o3', 0),
@@ -97,28 +99,7 @@ class CachedAirQualityService:
                     'cached': False
                 }
             
-            return self._generate_fallback(lat, lon)
-    
-    def _generate_fallback(self, lat: float, lon: float) -> Dict[str, Any]:
-        """Generate fallback data when API fails"""
-        import random
-        
-        # Simple fallback based on location
-        base_aqi = 50
-        base_pm25 = 12.0
-        
-        return {
-            'aqi': base_aqi + random.randint(-10, 10),
-            'pm25': round(base_pm25 + random.uniform(-3, 3), 1),
-            'pm10': round(base_pm25 * 1.8, 1),
-            'ozone': round(random.uniform(30, 60), 1),
-            'no2': round(random.uniform(15, 30), 1),
-            'so2': round(random.uniform(3, 8), 1),
-            'co': round(random.uniform(1.5, 3.5), 1),
-            'source': 'fallback',
-            'timestamp': datetime.utcnow().isoformat(),
-            'cached': False
-        }
+            return None
     
     async def get_weather_data(self, lat: float, lon: float) -> Dict[str, Any]:
         """
@@ -160,7 +141,7 @@ class CachedAirQualityService:
                     'temperature': data['main']['temp'],
                     'humidity': data['main']['humidity'],
                     'pressure': data['main']['pressure'],
-                    'wind_speed': data['wind']['speed'],
+                    'wind_speed': (data.get('wind') or {}).get('speed'),
                     'description': data['weather'][0]['description'],
                     'timestamp': datetime.utcnow().isoformat(),
                     'cached': False
@@ -179,15 +160,7 @@ class CachedAirQualityService:
                 
         except Exception as e:
             logger.error(f"Error fetching weather: {e}")
-            return {
-                'temperature': 20,
-                'humidity': 50,
-                'pressure': 1013,
-                'wind_speed': 3.0,
-                'description': 'clear sky',
-                'timestamp': datetime.utcnow().isoformat(),
-                'cached': False
-            }
+            return None
     
     def get_cache_stats(self) -> Dict[str, Any]:
         """Get cache performance statistics"""

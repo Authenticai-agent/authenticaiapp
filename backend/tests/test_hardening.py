@@ -295,7 +295,7 @@ def test_firms_uses_noaa_satellites_and_dedupes(monkeypatch):
     assert data["data_source"] == "nasa_firms"
 
 
-def test_firms_non_csv_answer_falls_back_to_estimate(monkeypatch):
+def test_firms_non_csv_answer_reports_not_available(monkeypatch):
     import asyncio
     from unittest.mock import AsyncMock
     from routers.air_quality import AirQualityService
@@ -307,7 +307,10 @@ def test_firms_non_csv_answer_falls_back_to_estimate(monkeypatch):
     client.get = AsyncMock(return_value=resp)
     service = AirQualityService.__new__(AirQualityService)
     data = asyncio.run(service._get_fire_data(client, 12.0, 8.52))
-    assert data["data_source"] == "estimated"
+    # No guessed "fire season" level any more: the data is simply not available.
+    assert data["data_source"] is None
+    assert data["fires_within_100km"] is None
+    assert data["fire_risk_level"] == "unknown"
 
 
 def test_firms_spelled_out_confidence_gives_high_risk(monkeypatch):
