@@ -324,13 +324,15 @@ class SymptomLoggingEngine:
             age = user_profile.get('age')
             if age is None:
                 return None
-            asthma_severity = user_profile.get('asthma_severity', 'moderate')
             allergies = user_profile.get('allergies', [])
             triggers = user_profile.get('triggers', [])
             
-            # Convert asthma severity to score
+            # Convert asthma severity to score; an unrecorded severity is not
+            # assumed, so the log is skipped
             severity_map = {'none': 0, 'mild': 1, 'moderate': 2, 'severe': 3}
-            asthma_severity_score = severity_map.get(asthma_severity, 2)
+            asthma_severity_score = severity_map.get(user_profile.get('asthma_severity'))
+            if asthma_severity_score is None:
+                return None
             
             features.extend([
                 age,

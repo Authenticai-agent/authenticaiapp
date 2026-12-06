@@ -437,7 +437,7 @@ class EducationEngine:
             # Get user allergies and triggers
             allergies = user_profile.get('allergies', [])
             triggers = user_profile.get('triggers', [])
-            asthma_severity = user_profile.get('asthma_severity', 'moderate')
+            asthma_severity = user_profile.get('asthma_severity') or 'unknown'
             
             # Generate insights based on user profile
             for factor in key_factors:

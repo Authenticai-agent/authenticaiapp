@@ -31,6 +31,20 @@ def _measured(data: Dict, key: str) -> float:
     value = data.get(key)
     return float('nan') if value is None else value
 
+
+def _local_timezone(source: Dict):
+    """Time zone name for the saved location, or None when there is no location.
+
+    Missing coordinates are never replaced with 0,0 (a point in the Atlantic),
+    so callers fall back to UTC or skip local-time wording instead.
+    """
+    lat = source.get('lat')
+    lon = source.get('lon')
+    if lat is None or lon is None:
+        return None
+    from timezonefinder import TimezoneFinder
+    return TimezoneFinder().timezone_at(lat=lat, lng=lon)
+
 class DynamicDailyBriefingEngine:
     """
     Generates dynamic, personalized daily briefings that adapt to:
@@ -115,19 +129,16 @@ class DynamicDailyBriefingEngine:
             from timezonefinder import TimezoneFinder
             
             # Get timezone from coordinates
-            tf = TimezoneFinder()
-            lat = environmental_data.get('lat', 0)
-            lon = environmental_data.get('lon', 0)
-            timezone_str = tf.timezone_at(lat=lat, lng=lon)
+            timezone_str = _local_timezone(environmental_data)
             
             if timezone_str:
                 local_tz = pytz.timezone(timezone_str)
                 local_time = datetime.now(local_tz).strftime('%I:%M %p')
                 time_display = f"{local_time} local time"
             else:
-                # Fallback to UTC if timezone not found
+                # No location: show UTC and say why, rather than guess a local time
                 current_time = datetime.utcnow().strftime('%H:%M UTC')
-                time_display = current_time
+                time_display = f"{current_time} (no location saved, so local time isn't known)"
             
             # Format briefing with clear sections and visual hierarchy
             conditions_formatted = explanation.replace(" | ", "\n\n• ")
@@ -193,11 +204,9 @@ class DynamicDailyBriefingEngine:
         has_asthma = 'asthma' in condition
         has_allergies = 'allerg' in condition or 'pollen' in str(user_profile.get('triggers', []))
         
-        # Determine time of day based on location
-        lat = user_profile.get('lat', 0)
-        lon = user_profile.get('lon', 0)
-        tf = TimezoneFinder()
-        timezone_str = tf.timezone_at(lat=lat, lng=lon)
+        # Determine time of day based on location; with no location the
+        # greeting stays time-neutral ("Hello")
+        timezone_str = _local_timezone(user_profile)
         
         greeting = "Hello"
         if timezone_str:
@@ -600,7 +609,7 @@ class DynamicDailyBriefingEngine:
                     "😷 N95 respirator required for outdoor exposure — fit test for proper seal"
                 ]
                 purifier_actions = [
-                    "💨 Run air purifier on high — reduces indoor PM2.5 by 80%",
+                    "💨 Run air purifier on high to lower indoor PM2.5",
                     "💨 Keep air purifier running continuously — change to high setting",
                     "💨 Close windows and run HEPA air purifier — creates clean air sanctuary"
                 ]
@@ -609,8 +618,8 @@ class DynamicDailyBriefingEngine:
                 actions.append(random.choice(purifier_actions))
             elif pm25 > self.thresholds['pm25']['epa_moderate']:
                 route_actions = [
-                    "🛣️ Choose exercise routes away from traffic — cuts PM2.5 exposure by 60%",
-                    "🌳 Exercise in parks away from roads — trees filter PM2.5 by 30-50%",
+                    "🛣️ Choose exercise routes away from traffic",
+                    "🌳 Exercise in parks away from roads",
                     "🚶 Walk on side streets, not main roads — reduces PM2.5 exposure significantly"
                 ]
                 timing_actions = [
@@ -633,25 +642,25 @@ class DynamicDailyBriefingEngine:
                 actions.append("🪟 Keep windows closed, especially 12-6 PM when ozone peaks")
                 actions.append("💊 Have rescue inhaler accessible at all times")
             elif ozone > self.thresholds['ozone']['epa_moderate']:
-                actions.append("⏰ Exercise 6-9 AM when ozone drops 40% below afternoon levels")
+                actions.append("⏰ Exercise 6-9 AM, before ozone builds up in the afternoon")
                 actions.append("🚫 Avoid outdoor activity 12-6 PM (ozone peak causes 3x more symptoms)")
-                actions.append("🌳 If afternoon needed: stay in shade, reduces exposure 25%")
+                actions.append("🌳 If you must go out in the afternoon, stay in the shade")
         
         elif primary_risk == 'pollen':
             actions.append("🕐 Exercise early morning (6-8 AM) when pollen counts are lowest")
-            actions.append("🪟 Keep windows shut 10 AM-6 PM (blocks 60% of indoor pollen)")
+            actions.append("🪟 Keep windows shut 10 AM-6 PM to keep pollen out")
             actions.append("🚿 Shower after outdoor activity to remove pollen from hair and skin")
             if humidity > self.thresholds['humidity']['high_threshold']:
                 actions.append(f"💧 Humidity at {humidity:.0f}% makes pollen more reactive — extra precautions needed")
         
         elif primary_risk == 'no2':
-            actions.append("🚗 Choose exercise routes >500m from highways (reduces NO₂ exposure 70%)")
-            actions.append("🏞️ Parks and green spaces have 60% less NO₂ than roadside routes")
+            actions.append("🚗 Choose exercise routes >500m from highways")
+            actions.append("🏞️ Parks and green spaces away from traffic usually have less NO₂")
             actions.append("⏰ Avoid rush hours (7-9 AM, 4-7 PM) when traffic emissions peak")
         
         elif 'pollen' in str(primary_risk):
             actions.append("🕐 Exercise early morning (6-8 AM) when pollen counts are lowest")
-            actions.append("🪟 Keep windows shut 10 AM-6 PM (blocks 60% of indoor pollen)")
+            actions.append("🪟 Keep windows shut 10 AM-6 PM to keep pollen out")
             actions.append("🚿 Shower after outdoor activity to remove pollen from hair and skin")
             if humidity > 70:
                 actions.append(f"💧 Humidity at {humidity:.0f}% makes pollen more reactive — extra precautions needed")
@@ -670,7 +679,7 @@ class DynamicDailyBriefingEngine:
                 excellent_actions = [
                     [f"🏃 {kb_guidance['duration']}", f"🌳 {kb_guidance['location']}", f"💪 {kb_guidance['benefit']}"],
                     ["🚴 Great day for longer outdoor workout — take advantage of clean air!", f"🏞️ {kb_guidance['location']}", f"⚡ {kb_guidance['longevity']}"],
-                    [f"🏃‍♀️ {kb_guidance['duration']} — ideal conditions", "🌲 Forest paths have 50% cleaner air than urban streets", f"🎯 {kb_guidance['benefit']}"]
+                    [f"🏃‍♀️ {kb_guidance['duration']} — ideal conditions", "🌲 Paths away from traffic usually have cleaner air", f"🎯 {kb_guidance['benefit']}"]
                 ]
                 actions.extend(random.choice(excellent_actions))
             elif score < 50:
@@ -686,9 +695,9 @@ class DynamicDailyBriefingEngine:
                     "⏳ Moderate duration (30-40 min) — pay attention to breathing"
                 ]
                 route_options = [
-                    "🛣️ Choose routes away from busy roads (reduces NO₂ exposure 70%)",
+                    "🛣️ Choose routes away from busy roads",
                     "🌳 Stick to parks and residential areas — avoid highways",
-                    "🚶 Side streets and greenways have 60% less traffic pollution"
+                    "🚶 Side streets and greenways have less traffic pollution"
                 ]
                 actions.append(random.choice(timing_options))
                 actions.append(random.choice(duration_options))
@@ -739,14 +748,14 @@ class DynamicDailyBriefingEngine:
                 actions.append("😷 Consider N95 mask for essential outdoor activities — blocks 95% of harmful particles")
                 actions.append("🏠 Stay indoors when possible — indoor air is 5x cleaner with proper ventilation")
             elif score > 60:
-                actions.append("😷 Wear mask if exercising outdoors — reduces pollutant exposure by 70%")
+                actions.append("😷 Wear a well-fitted N95 if exercising outdoors")
         
         # Add fitness goal-specific advice
         if 'run' in fitness_goal.lower():
             if score > 60:
                 actions.append("🏃 Consider treadmill/indoor training today — lungs recover faster indoors")
             elif score > 40:
-                actions.append("🏃 Reduce pace by 20% and use 'talk test' — if can't speak comfortably, slow down")
+                actions.append("🏃 Slow your pace and use the 'talk test' — if you can't speak comfortably, slow down")
         
         return actions if actions else ["✅ Conditions are good — enjoy your day with normal precautions"]
     

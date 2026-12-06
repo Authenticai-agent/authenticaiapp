@@ -40,7 +40,7 @@ class HealthKnowledgeBase:
                 'impact': 'Severe airway constriction risk',
                 'health_effect': 'Emergency inhaler use increases 40% at this level',
                 'quantified': 'Hospital visits for asthma spike 20% within 24 hours',
-                'action': 'Stay indoors, run air purifiers (reduce indoor PM2.5 by 80%)'
+                'action': 'Stay indoors and run air purifiers'
             }
         }
         
@@ -59,7 +59,7 @@ class HealthKnowledgeBase:
                 'impact': 'Causes coughing, chest pain, shortness of breath',
                 'health_effect': 'Reduces lung function by 10-15% during exercise',
                 'timing': 'Peak exposure 12-6 PM causes 3x more symptoms than morning',
-                'action': 'Avoid outdoor exercise 12-6 PM, stay in shade (reduces exposure 25%)'
+                'action': 'Avoid outdoor exercise 12-6 PM and stay in the shade'
             },
             'unhealthy': {  # > 150 ppb
                 'impact': 'Severe respiratory distress, even at rest',
@@ -75,7 +75,7 @@ class HealthKnowledgeBase:
                 'impact': 'Humid air makes pollen grains swell and burst, releasing more allergens',
                 'quantified': 'Pollen stays airborne 3x longer in humid conditions',
                 'health_effect': 'Allergy symptoms 50% worse than dry conditions',
-                'action': 'Close windows 10 AM-6 PM (blocks 60% of indoor pollen)'
+                'action': 'Close windows 10 AM-6 PM to keep pollen out'
             },
             'high_pollen_low_humidity': {  # Pollen > 50, Humidity < 40%
                 'impact': 'Dry air irritates already inflamed airways',
@@ -88,15 +88,15 @@ class HealthKnowledgeBase:
         self.exercise_guidance = {
             'low_risk': {  # Risk < 25
                 'duration': '45-60 minutes vigorous exercise safe',
-                'benefit': 'Regular cardio reduces asthma symptoms 30% long-term',
-                'location': 'Parks with trees filter PM2.5 by 30-50% vs. streets',
+                'benefit': 'Regular cardio in clean air supports long-term lung health',
+                'location': 'Parks away from traffic usually have cleaner air than streets',
                 'longevity': 'Consistent outdoor exercise adds 3-5 years life expectancy'
             },
             'moderate_risk': {  # Risk 25-50
                 'duration': '20-30 minutes moderate exercise, monitor symptoms',
                 'timing': 'Morning exercise (6-9 AM) when pollutants lowest',
-                'route': 'Choose routes away from traffic (cuts PM2.5 exposure 60%)',
-                'medication': 'Pre-medicate 30 min before exercise (reduces symptoms 70%)'
+                'route': 'Choose routes away from traffic',
+                'medication': 'If your clinician prescribed a pre-exercise inhaler, use it as directed'
             },
             'high_risk': {  # Risk 50-75
                 'duration': 'Limit to 10-15 minutes light activity',
@@ -116,13 +116,13 @@ class HealthKnowledgeBase:
         self.medication_facts = {
             'preventive': {
                 'timing': 'Take controller medication 30 minutes before outdoor activity',
-                'effectiveness': 'Reduces exercise-induced symptoms by 70%',
-                'compliance': 'Daily controller use reduces hospitalizations by 50%'
+                'effectiveness': 'Can reduce exercise-induced symptoms',
+                'compliance': 'Taking your controller medicine as prescribed helps prevent flare-ups'
             },
             'rescue': {
                 'when': 'Use at first sign of symptoms - waiting reduces effectiveness',
                 'carry': 'Keep rescue inhaler in pocket/bag at all times on moderate+ risk days',
-                'technique': 'Proper inhaler technique increases medication delivery by 40%'
+                'technique': 'Good inhaler technique gets more medicine into your lungs'
             }
         }
         
@@ -131,8 +131,8 @@ class HealthKnowledgeBase:
             'clean_air_benefit': 'Living in areas with PM2.5 < 12 µg/m³ adds 2-3 years life expectancy',
             'pollution_cost': 'Each 10 µg/m³ increase in PM2.5 reduces life expectancy by 6 months',
             'asthma_control': 'Well-controlled asthma (proper medication + air quality awareness) = normal lifespan',
-            'exercise_benefit': 'Regular exercise in clean air reduces asthma symptoms 30% and improves lung function',
-            'indoor_air': 'Using HEPA air purifiers reduces indoor PM2.5 by 80%, cutting respiratory symptoms 40%'
+            'exercise_benefit': 'Regular exercise in clean air supports lung function',
+            'indoor_air': 'HEPA air purifiers lower indoor PM2.5'
         }
         
         # NO2 Health Impacts (from Air Quality Assessment and Management)
@@ -140,7 +140,7 @@ class HealthKnowledgeBase:
             'traffic_exposure': {
                 'impact': 'NO2 from traffic peaks within 300m of major roads',
                 'quantified': 'Living near busy roads increases asthma risk by 25%',
-                'action': 'Choose exercise routes >500m from highways (reduces NO2 exposure 70%)'
+                'action': 'Choose exercise routes >500m from highways'
             },
             'indoor_sources': {
                 'sources': 'Gas stoves, heaters, and fireplaces emit NO2 indoors',
@@ -197,12 +197,12 @@ class HealthKnowledgeBase:
             'antioxidants': {
                 'foods': 'Berries, leafy greens, nuts, green tea',
                 'benefit': 'Antioxidants neutralize free radicals from air pollution',
-                'quantified': 'High antioxidant diet reduces pollution-related inflammation 35%'
+                'quantified': 'A diet rich in fruit and vegetables supports overall health'
             },
             'omega3': {
                 'foods': 'Fatty fish, flaxseeds, walnuts',
                 'benefit': 'Omega-3s reduce airway inflammation',
-                'quantified': 'Regular omega-3 intake cuts asthma symptoms 25%'
+                'quantified': 'Omega-3 sources like fish are part of a balanced diet'
             },
             'vitamin_c': {
                 'foods': 'Citrus fruits, bell peppers, broccoli',
@@ -212,7 +212,7 @@ class HealthKnowledgeBase:
             'hydration': {
                 'amount': '8-10 glasses water daily, more on high pollution days',
                 'benefit': 'Helps mucus membranes trap and clear pollutants',
-                'quantified': 'Proper hydration reduces respiratory symptoms 20%'
+                'quantified': 'Staying hydrated keeps airway mucus thinner'
             }
         }
         
@@ -221,15 +221,15 @@ class HealthKnowledgeBase:
             'importance': {
                 'immune': 'Sleep <7 hours weakens immune response to pollutants by 40%',
                 'inflammation': 'Quality sleep reduces airway inflammation overnight',
-                'medication': 'Well-rested patients need 30% less rescue medication'
+                'medication': 'Good sleep supports better asthma control'
             },
             'bedroom_air': {
-                'purifier': 'Run air purifier in bedroom - improves sleep quality 25%',
+                'purifier': 'Run an air purifier in the bedroom',
                 'humidity': 'Keep bedroom humidity 40-50% for optimal breathing',
-                'allergens': 'Wash bedding weekly in hot water (kills 95% of dust mites)'
+                'allergens': 'Wash bedding weekly in hot water to kill dust mites'
             },
             'timing': {
-                'consistency': 'Regular sleep schedule improves asthma control 35%',
+                'consistency': 'A regular sleep schedule supports asthma control',
                 'duration': '7-9 hours optimal for respiratory health',
                 'quality': 'Deep sleep crucial for lung tissue repair and recovery'
             }

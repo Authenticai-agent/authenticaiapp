@@ -53,3 +53,29 @@ def test_no_aqi_alerts_without_an_aqi_reading():
     assert engagement_engine._generate_opportunity_alerts({"air_quality": {}}, {}) == []
     safety = engagement_engine._generate_safety_alerts({"air_quality": {}}, {})
     assert not any("AQI" in alert["message"] for alert in safety)
+
+
+def test_no_timezone_without_a_saved_location():
+    from services.dynamic_daily_briefing_engine import _local_timezone
+    assert _local_timezone({}) is None
+    assert _local_timezone({"lat": 51.5, "lon": -0.12}) == "Europe/London"
+
+
+def test_missing_asthma_severity_is_not_assumed_moderate():
+    context = personalized_action_engine._extract_user_context({}, "u1")
+    assert context["asthma_severity"] == "unknown"
+    assert context["age"] is None
+    assert personalized_action_engine._get_user_cluster(context) == "general_population"
+
+
+def test_action_plan_has_no_unsourced_percentages():
+    import re
+    plan = daily_briefing_engine._generate_personalized_action_plan(
+        {"air_quality": {"pm25": 60.0}, "weather": {"humidity": 80}},
+        {"triggers": ["pm25"]},
+        {},
+    )
+    assert "estimated_benefit" not in plan
+    assert plan["actions"]
+    for action in plan["actions"]:
+        assert not re.search(r"\d+%", action["benefit"])

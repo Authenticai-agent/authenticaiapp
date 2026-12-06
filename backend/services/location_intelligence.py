@@ -163,15 +163,18 @@ class LocationIntelligenceEngine:
                 
                 if response.status_code == 200:
                     data = response.json()
+                    # No coordinates means no location; never fall back to 0,0
+                    if data.get('latitude') is None or data.get('longitude') is None:
+                        return None
                     return LocationData(
-                        lat=float(data.get('latitude', 0)),
-                        lon=float(data.get('longitude', 0)),
+                        lat=float(data['latitude']),
+                        lon=float(data['longitude']),
                         city=data.get('city', 'Unknown'),
                         region=data.get('state_prov', 'Unknown'),
                         country=data.get('country_name', 'Unknown'),
                         timezone=data.get('time_zone', {}).get('name', 'UTC'),
                         elevation_m=data.get('elevation', {}).get('digit', 0),
-                        climate_type=self._get_climate_type(float(data.get('latitude', 0)), float(data.get('longitude', 0))),
+                        climate_type=self._get_climate_type(float(data['latitude']), float(data['longitude'])),
                         population_density=self._get_population_density(data.get('city', ''))
                     )
                     

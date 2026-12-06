@@ -156,11 +156,9 @@ class DailyBriefingEngine:
             pollen_grass = features.get('pollen_grass', 0)
             
             if humidity is not None and humidity > 70 and (pollen_tree > 2 or pollen_grass > 2):
-                amplification = min(25, (humidity - 70) * 0.5 + (pollen_tree + pollen_grass) * 2)
                 interactions['humidity_pollen'] = {
-                    'amplification': f"{amplification:.1f}%",
-                    'explanation': f"High humidity ({humidity}%) amplifies pollen reactivity by {amplification:.1f}%",
-                    'impact': 'high' if amplification > 15 else 'medium'
+                    'explanation': f"High humidity ({humidity}%) with elevated pollen can make allergy symptoms worse",
+                    'impact': 'medium'
                 }
             
             # Analyze PM2.5-Ozone interaction
@@ -168,22 +166,18 @@ class DailyBriefingEngine:
             ozone = features.get('ozone', 0)
             
             if pm25 > 35 and ozone > 70:
-                synergy = min(30, (pm25 - 35) * 0.3 + (ozone - 70) * 0.4)
                 interactions['pm25_ozone'] = {
-                    'synergy': f"{synergy:.1f}%",
-                    'explanation': f"PM2.5 ({pm25:.1f} μg/m³) + Ozone ({ozone:.1f} ppb) creates {synergy:.1f}% higher risk",
-                    'impact': 'high' if synergy > 20 else 'medium'
+                    'explanation': f"PM2.5 ({pm25:.1f} μg/m³) and ozone ({ozone:.1f} ppb) are both elevated, so your airways face two irritants at once",
+                    'impact': 'high'
                 }
             
             # Analyze temperature-humidity interaction
             temperature = features.get('temperature')
             
             if temperature is not None and humidity is not None and temperature > 30 and humidity > 60:
-                discomfort = min(20, (temperature - 30) * 0.5 + (humidity - 60) * 0.3)
                 interactions['temperature_humidity'] = {
-                    'discomfort': f"{discomfort:.1f}%",
-                    'explanation': f"Hot ({temperature}°C) and humid ({humidity}%) conditions increase airway sensitivity by {discomfort:.1f}%",
-                    'impact': 'medium' if discomfort > 10 else 'low'
+                    'explanation': f"Hot ({temperature}°C) and humid ({humidity}%) air can make breathing harder",
+                    'impact': 'medium'
                 }
             
             return {
@@ -344,7 +338,7 @@ class DailyBriefingEngine:
     def _generate_personalized_action_plan(self, environmental_data: Dict[str, Any], 
                                          user_profile: Dict[str, Any], 
                                          interactions: Dict[str, Any]) -> Dict[str, Any]:
-        """Generate personalized action plan with exact timing and quantified benefits"""
+        """Generate personalized action plan with exact timing"""
         try:
             actions = []
             
@@ -362,7 +356,7 @@ class DailyBriefingEngine:
                     'action': f"Run HEPA filter 2-6 PM when PM2.5 peaks at {pm25:.1f} μg/m³",
                     'timing': "2-6 PM",
                     'duration': "4 hours",
-                    'benefit': f"Reduces PM2.5 exposure by ~72% in your household size",
+                    'benefit': "Lowers the fine particles you breathe indoors",
                     'urgency': 'high' if pm25 > 55 else 'medium'
                 })
             
@@ -385,7 +379,7 @@ class DailyBriefingEngine:
                     'action': f"Keep windows closed until 8 PM - moderate pollen levels {max(pollen_tree, pollen_grass):.1f}/5 detected",
                     'timing': "Until 8 PM",
                     'duration': "8 hours",
-                    'benefit': "Reduces pollen exposure by 60% during peak hours",
+                    'benefit': "Keeps pollen out during peak hours",
                     'urgency': 'medium'
                 })
             
@@ -396,15 +390,14 @@ class DailyBriefingEngine:
                     'action': "Run bathroom fan 20-30 minutes after showering",
                     'timing': "After showering",
                     'duration': "20-30 minutes",
-                    'benefit': "Reduces indoor humidity by 15-20%",
+                    'benefit': "Lowers indoor humidity",
                     'urgency': 'medium'
                 })
             
             return {
                 'actions': actions,
                 'total_actions': len(actions),
-                'high_priority': len([a for a in actions if a['urgency'] == 'high']),
-                'estimated_benefit': f"Following these actions can reduce flare-up risk by {min(80, len(actions) * 15)}%"
+                'high_priority': len([a for a in actions if a['urgency'] == 'high'])
             }
             
         except Exception as e:
@@ -413,7 +406,7 @@ class DailyBriefingEngine:
                 'actions': [],
                 'total_actions': 0,
                 'high_priority': 0,
-                'estimated_benefit': "Unable to generate action plan"
+                'message': "Unable to generate action plan"
             }
     
     def _generate_educational_insights(self, interactions: Dict[str, Any], 
@@ -428,13 +421,13 @@ class DailyBriefingEngine:
                     if interaction_name == 'humidity_pollen':
                         insights.append({
                             'title': "Humidity-Pollen Synergy",
-                            'insight': "Did you know humidity makes pollen 20% more reactive? High humidity causes pollen grains to swell and release more allergens.",
+                            'insight': "High humidity can cause pollen grains to swell and release more allergens.",
                             'relevance': 'high'
                         })
                     elif interaction_name == 'pm25_ozone':
                         insights.append({
                             'title': "PM2.5-Ozone Interaction",
-                            'insight': "PM2.5 and ozone work together to create 15-25% higher risk than either pollutant alone. This is why air quality can feel worse than the AQI suggests.",
+                            'insight': "PM2.5 and ozone both irritate the airways, so days when both are elevated can feel worse than either alone.",
                             'relevance': 'high'
                         })
             

@@ -25,23 +25,6 @@ class PremiumLeanEngine:
             'no2_safe': 50.0      # ppb
         }
         
-        # Rule-based NLG templates
-        self.briefing_templates = {
-            'risk_explanation': {
-                'pm25_primary': "PM2.5 is {value} μg/m³ (above safe 12), the leading risk factor.",
-                'ozone_primary': "Ozone at {value} ppb (above safe 100) is driving elevated risk.",
-                'combination': "Combined PM2.5 ({pm25}) + Ozone ({ozone}) multiplies respiratory stress.",
-                'weather_contribution': "With {humidity}% humidity, pollutants are {effect} trapping irritants.",
-                'pollen_contribution': "Pollen levels ({type}: {value}) intensified by {condition} conditions."
-            },
-            'quantified_recommendations': {
-                'windows': "Closing windows from {time_range} reduces exposure by ~62% (research-backed).",
-                'filter': "HEPA filter on high reduces particles by ~85% in 2-3 hours.",
-                'avoid_outdoors': "Limiting outdoor time from {start}-{end} drops exposure by ~45%.",
-                'pre_medication': "Early medication at {trigger_level} prevents 73% of severe reactions.",
-                'humidity_control': "Indoor humidity 30-50% reduces allergen activity ~40%."
-            }
-        }
     
     def calculate_daily_risk_score(self, environmental_data: Dict) -> Dict[str, Any]:
         """Today's breathing risk. See services/breathing_risk.py.
@@ -87,7 +70,7 @@ class PremiumLeanEngine:
                 'evidence_level': 'high_confirmed'
             })
         
-        if risk_score > 70:
+        if risk_score is not None and risk_score > 70:
             recommendations.append({
                 'action': 'Keep any prescribed rescue medicine with you',
                 'benefit': 'Follow the plan your clinician gave you',
