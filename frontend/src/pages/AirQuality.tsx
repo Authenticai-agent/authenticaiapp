@@ -20,6 +20,7 @@ import clsx from 'clsx';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import { MapPinIcon } from '@heroicons/react/24/outline';
 import WindowAdviceCard from '../components/WindowAdviceCard';
+import LocationLabel from '../components/LocationLabel';
 import PollenCard, { PollenData } from '../components/PollenCard';
 import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, SpaceWeatherRows, Speed, WindDirection } from '../components/NaturalHazardCards';
 
@@ -261,9 +262,18 @@ const AirQuality: React.FC = () => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Environmental Monitor</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Comprehensive real-time environmental data for your location
-          </p>
+          <LocationLabel
+            className="mt-2 flex items-start text-base text-gray-700"
+            lat={environmentalData.location?.lat}
+            lon={environmentalData.location?.lon}
+            knownName={
+              currentLocation?.displayName && environmentalData.location &&
+              Math.abs(currentLocation.lat - environmentalData.location.lat) < 1e-4 &&
+              Math.abs(currentLocation.lon - environmentalData.location.lon) < 1e-4
+                ? currentLocation.displayName
+                : null
+            }
+          />
           <p className="text-xs text-gray-500 mt-1">
             Last updated: {new Date(environmentalData.timestamp).toLocaleString('en-US', {
               month: 'numeric',
@@ -279,13 +289,6 @@ const AirQuality: React.FC = () => {
 
         {/* City Search and Current Location */}
         <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg">
-          <div className="mb-4">
-            <h3 className="text-lg font-semibold text-blue-800 mb-2">📍 Current Location</h3>
-            <p className="text-sm text-blue-600 mb-3">
-              {currentLocation?.displayName || currentLocation?.city || 'Showing data for your current location'}
-            </p>
-          </div>
-          
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
               <MapPinIcon className="w-4 h-4 mr-1" />

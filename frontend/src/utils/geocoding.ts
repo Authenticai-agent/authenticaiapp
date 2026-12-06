@@ -17,7 +17,7 @@ interface LocationName {
 export async function reverseGeocode(lat: number, lon: number): Promise<LocationName | null> {
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1&accept-language=en`,
       {
         headers: {
           'User-Agent': 'Authenticai/1.0'
@@ -43,17 +43,12 @@ export async function reverseGeocode(lat: number, lon: number): Promise<Location
     const state = address.state || '';
     const country = address.country || '';
 
-    // Build display name
-    let displayName = '';
-    if (city && state) {
-      displayName = `${city}, ${state}`;
-    } else if (city) {
-      displayName = city;
-    } else if (state) {
-      displayName = state;
-    } else {
-      displayName = country || 'Unknown Location';
+    // "City, State, Country", skipping parts that repeat (Tokyo, Tokyo, Japan).
+    const parts: string[] = [];
+    for (const part of [city, state, country]) {
+      if (part && !parts.includes(part)) parts.push(part);
     }
+    const displayName = parts.join(', ') || 'Unknown location';
 
     return {
       city,
