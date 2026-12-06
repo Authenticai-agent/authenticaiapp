@@ -269,9 +269,13 @@ def test_firms_uses_noaa_satellites_and_dedupes(monkeypatch):
     from routers.air_quality import AirQualityService
 
     monkeypatch.setenv("NASA_FIRMS_MAP_KEY", "testkey")
+    from datetime import datetime, timedelta, timezone
+    recent = datetime.now(timezone.utc) - timedelta(hours=2)
+    day, hhmm = recent.strftime("%Y-%m-%d"), recent.strftime("%H%M")
     csv_text = ("latitude,longitude,bright_ti4,confidence,acq_date,acq_time,satellite\n"
-                "12.01,8.52,330,h,2026-12-05,1200,N20\n"
-                "12.30,8.70,320,n,2026-12-05,1200,N20\n")
+                f"12.01,8.52,330,h,{day},{hhmm},N20\n"
+                f"12.30,8.70,320,n,{day},{hhmm},N20\n"
+                "12.05,8.55,320,n,2020-01-01,1200,N20\n")  # old detection, ignored
     urls = []
 
     async def fake_get(url, **kw):
@@ -321,3 +325,13 @@ def test_firms_spelled_out_confidence_gives_high_risk(monkeypatch):
     data = asyncio.run(service._get_fire_data(client, 12.0, 8.52))
     assert data["max_confidence"] == 90.0
     assert data["fire_risk_level"] == "high"
+
+
+
+def test_firms_window_is_last_24_hours():
+    from datetime import datetime, timezone
+    from routers.air_quality import _within_last_24h
+    now = datetime(2026, 12, 6, 0, 10, tzinfo=timezone.utc)  # just after UTC midnight
+    assert _within_last_24h("2026-12-05", "1330", now)      # yesterday afternoon counts
+    assert not _within_last_24h("2026-12-04", "2300", now)  # older than 24 h
+    assert _within_last_24h("bad", None, now)               # undated rows kept
