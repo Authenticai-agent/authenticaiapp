@@ -632,6 +632,7 @@ const Dashboard: React.FC = () => {
         lede={`Good ${partOfDay}, ${user?.first_name || 'there'}. ${advice}`}
         aside={
           <div className="flex flex-col items-end gap-2">
+            <p className="eg-label m-0 text-[#D9D4C7]">Air quality</p>
             <p className="eg-serif m-0 text-[120px] sm:text-[180px] leading-[0.85] text-bone" style={{ fontWeight: 400 }}>
               {aqi ?? '--'}
             </p>
