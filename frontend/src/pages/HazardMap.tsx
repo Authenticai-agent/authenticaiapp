@@ -8,6 +8,7 @@ import { airQualityAPI, api } from '../services/api';
 import { resolveEffectiveLocation } from '../utils/location';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import type { NaturalHazards } from '../components/NaturalHazardCards';
+import LocationLabel from '../components/LocationLabel';
 
 // One map for fires (NASA FIRMS), smoke plumes (NOAA HMS), earthquakes,
 // storms and volcanoes, plus the user's saved places. Tiles are free
@@ -111,9 +112,19 @@ const HazardMap: React.FC = () => {
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900">Map</h1>
           <p className="mt-1 text-sm text-gray-600">
-            Fires, wildfire smoke, earthquakes, storms, volcanoes and your saved places around{' '}
-            {currentLocation?.displayName || currentLocation?.city || 'your location'}.
+            Fires, wildfire smoke, earthquakes, storms, volcanoes and your saved places.
           </p>
+          <LocationLabel
+            className="mt-2 flex items-start text-base text-gray-700"
+            lat={center?.[0]}
+            lon={center?.[1]}
+            knownName={
+              currentLocation?.displayName && center &&
+              Math.abs(currentLocation.lat - center[0]) < 1e-4 && Math.abs(currentLocation.lon - center[1]) < 1e-4
+                ? currentLocation.displayName
+                : null
+            }
+          />
         </div>
 
         <div className="mb-4 max-w-md">

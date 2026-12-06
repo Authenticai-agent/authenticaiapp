@@ -121,3 +121,27 @@ test('smoke and radon outside their coverage explain why', () => {
   expect(screen.getByText('NOAA smoke maps only cover North America.')).toBeInTheDocument();
   expect(screen.getByText('EPA radon zones only cover the United States.')).toBeInTheDocument();
 });
+
+// --- location label ---------------------------------------------------------
+
+jest.mock('../utils/geocoding', () => ({
+  // A plain function: CRA resets jest.fn mocks before each test.
+  getLocationName: () => Promise.resolve('Denver, Colorado, United States'),
+}));
+
+// eslint-disable-next-line import/first
+import { waitFor } from '@testing-library/react';
+// eslint-disable-next-line import/first
+import LocationLabel from '../components/LocationLabel';
+
+test('location label names city, state and country from the coordinates', async () => {
+  render(<LocationLabel lat={39.74} lon={-104.99} />);
+  await waitFor(() => expect(screen.getByText('Denver, Colorado, United States')).toBeInTheDocument());
+  expect(screen.getByText(/39.74°N, 104.99°W/)).toBeInTheDocument();
+});
+
+test('location label uses a known name and flags the default location', () => {
+  render(<LocationLabel lat={40.7128} lon={-74.006} knownName="New York, New York, United States" />);
+  expect(screen.getByText('New York, New York, United States')).toBeInTheDocument();
+  expect(screen.getByText(/Default location/)).toBeInTheDocument();
+});

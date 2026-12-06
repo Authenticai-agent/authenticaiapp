@@ -6,6 +6,7 @@ import { useLocation } from '../hooks/useLocation';
 import { predictionsAPI, airQualityAPI, forecastAPI } from '../services/api';
 import { resolveEffectiveLocation } from '../utils/location';
 import { getLocationName } from '../utils/geocoding';
+import LocationLabel from '../components/LocationLabel';
 import ReactMarkdown from 'react-markdown';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
@@ -73,6 +74,8 @@ const Dashboard: React.FC = () => {
   const [briefingLoading, setBriefingLoading] = useState(false);
   const [tomorrowForecast, setTomorrowForecast] = useState<any>(null);
   const [locationName, setLocationName] = useState<string>('');
+  // The coordinates the cards were actually loaded for, so the label can never disagree with the data.
+  const [dataLocation, setDataLocation] = useState<{ lat: number; lon: number } | null>(null);
 
   useEffect(() => {
     if (user?.id) {
@@ -97,13 +100,8 @@ const Dashboard: React.FC = () => {
     // Clear briefing when location changes to prevent showing stale data
     setDailyBriefing(null);
     
-    // Load location name
-    if (effectiveLocation) {
-      getLocationName(effectiveLocation.lat, effectiveLocation.lon)
-        .then(name => setLocationName(name))
-        .catch(() => setLocationName(`${effectiveLocation.lat.toFixed(4)}, ${effectiveLocation.lon.toFixed(4)}`));
-    }
-    
+    // The location name is set in loadDashboardData, from the coordinates it actually uses.
+
     // Load data from localStorage first, then fetch fresh data
     loadCachedData();
     
@@ -234,6 +232,12 @@ const Dashboard: React.FC = () => {
         setUsingDefaultLocation(false);
       }
     }
+
+    setDataLocation(effectiveLocation);
+    const loadedFor = effectiveLocation;
+    getLocationName(loadedFor.lat, loadedFor.lon)
+      .then(name => setLocationName(name))
+      .catch(() => setLocationName(`${loadedFor.lat.toFixed(4)}, ${loadedFor.lon.toFixed(4)}`));
 
     try {
       setLoading(true);
@@ -604,9 +608,18 @@ const Dashboard: React.FC = () => {
           <h1 className="text-3xl font-bold text-gray-900">
             Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {user?.first_name || 'there'}!
           </h1>
-          <p className="mt-2 text-gray-600">
-            {locationName || 'Loading location...'}
-          </p>
+          <LocationLabel
+            className="mt-2 flex items-start text-gray-700"
+            lat={dataLocation?.lat}
+            lon={dataLocation?.lon}
+            knownName={
+              currentLocation?.displayName && dataLocation &&
+              Math.abs(currentLocation.lat - dataLocation.lat) < 1e-4 &&
+              Math.abs(currentLocation.lon - dataLocation.lon) < 1e-4
+                ? currentLocation.displayName
+                : null
+            }
+          />
         </div>
 
         {/* Location Banner - Persistent */}

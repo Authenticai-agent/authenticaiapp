@@ -234,6 +234,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('dailyBriefing');
     localStorage.removeItem('lastUserId');
     localStorage.removeItem('lastBriefingUserId');
+    localStorage.removeItem('currentLocation');
     
     // Wellness data - MUST be cleared for security
     localStorage.removeItem('breathingRiskTrend');

@@ -35,7 +35,15 @@ interface LocationProviderProps {
 }
 
 export const LocationProvider: React.FC<LocationProviderProps> = ({ children }) => {
-  const [currentLocation, setCurrentLocationState] = useState<LocationData | null>(null);
+  // Start from the last place the user picked, so a reload doesn't lose it.
+  const [currentLocation, setCurrentLocationState] = useState<LocationData | null>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('currentLocation') || 'null');
+      return saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lon) ? saved : null;
+    } catch {
+      return null;
+    }
+  });
   const [isDetecting, setIsDetecting] = useState(false);
 
   // Don't request location on page load - wait for user action
