@@ -4,8 +4,8 @@ import {
   ExclamationTriangleIcon, 
   SunIcon,
   FireIcon,
-  CloudArrowDownIcon,
   BeakerIcon,
+  CloudArrowDownIcon,
   EyeIcon
 } from '@heroicons/react/24/outline';
 // Removed chart imports as we're now using a comprehensive dashboard layout
@@ -19,6 +19,8 @@ import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import { MapPinIcon } from '@heroicons/react/24/outline';
+import WindowAdviceCard from '../components/WindowAdviceCard';
+import PollenCard, { PollenData } from '../components/PollenCard';
 import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, SpaceWeatherRows, Speed, WindDirection } from '../components/NaturalHazardCards';
 
 interface ComprehensiveEnvironmentalData {
@@ -46,17 +48,8 @@ interface ComprehensiveEnvironmentalData {
     description: string;
   };
   uv_index: number;
-  pollen: {
-    source: string;
-    zipcode: string | null;
-    tree: number;
-    grass: number;
-    weed: number;
-    mold: number;
-    overall_risk: string;
-    forecast_date: string;
-    raw_data: any;
-  };
+  pollen: PollenData;
+
   purpleair: {
     sensors_found: number;
     sensors_processed: number;
@@ -185,21 +178,7 @@ const AirQuality: React.FC = () => {
     return 'Health alert: everyone may experience serious health effects. Stay indoors.';
   };
 
-  const getPollenLevelColor = (level: number) => {
-    if (level <= 1) return 'text-green-600 bg-green-50';
-    if (level <= 2) return 'text-yellow-600 bg-yellow-50';
-    if (level <= 3) return 'text-orange-600 bg-orange-50';
-    if (level <= 4) return 'text-red-600 bg-red-50';
-    return 'text-purple-600 bg-purple-50';
-  };
 
-  const getPollenLevelText = (level: number) => {
-    if (level <= 1) return 'Low';
-    if (level <= 2) return 'Moderate';
-    if (level <= 3) return 'High';
-    if (level <= 4) return 'Very High';
-    return 'Extreme';
-  };
 
   const getRiskLevelColor = (risk: string | undefined) => {
     if (!risk) return 'text-gray-600 bg-gray-50';
@@ -352,6 +331,8 @@ const AirQuality: React.FC = () => {
 
         <HazardAlertsBanner hazards={hazards} />
 
+        <WindowAdviceCard lat={environmentalData.location?.lat} lon={environmentalData.location?.lon} />
+
         {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Air Quality Card */}
@@ -478,62 +459,7 @@ const AirQuality: React.FC = () => {
         {/* Secondary Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
           {/* Pollen Card */}
-          <div className="card">
-            <div className="flex items-center mb-4">
-              <BeakerIcon className="h-6 w-6 text-green-500 mr-2" />
-              <h3 className="text-lg font-semibold text-gray-900">Pollen</h3>
-            </div>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Tree</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full',
-                  getPollenLevelColor(pollen.tree)
-                )}>
-                  {getPollenLevelText(pollen.tree)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Grass</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full',
-                  getPollenLevelColor(pollen.grass)
-                )}>
-                  {getPollenLevelText(pollen.grass)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Weed</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full',
-                  getPollenLevelColor(pollen.weed)
-                )}>
-                  {getPollenLevelText(pollen.weed)}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Mold</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full',
-                  getPollenLevelColor(pollen.mold)
-                )}>
-                  {getPollenLevelText(pollen.mold)}
-                </span>
-              </div>
-              <div className="pt-2 border-t">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-gray-700">Overall Risk</span>
-                  <span className={clsx(
-                    'px-2 py-1 text-xs font-medium rounded-full capitalize',
-                    getRiskLevelColor(pollen.overall_risk)
-                  )}>
-                    {pollen.overall_risk.replace('_', ' ')}
-                  </span>
-                </div>
-                <p className="text-xs text-gray-500 mt-1">Source: {pollen.source}</p>
-              </div>
-            </div>
-          </div>
+          <PollenCard pollen={pollen} />
 
           {/* PurpleAir VOC Card */}
           <div className="card">

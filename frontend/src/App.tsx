@@ -22,6 +22,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const ProfileWellness = lazy(() => import('./pages/ProfileWellness'));
 const AirQuality = lazy(() => import('./pages/AirQuality'));
+const HazardMap = lazy(() => import('./pages/HazardMap'));
 const Predictions = lazy(() => import('./pages/Predictions'));
 const PremiumDashboard = lazy(() => import('./pages/PremiumDashboard'));
 const SmartHome = lazy(() => import('./pages/SmartHome'));
@@ -164,6 +165,10 @@ const routes = [
   {
     path: '/air-quality',
     element: <ProtectedRoute><AirQuality /></ProtectedRoute>
+  },
+  {
+    path: '/map',
+    element: <ProtectedRoute><HazardMap /></ProtectedRoute>
   },
   {
     path: '/predictions',

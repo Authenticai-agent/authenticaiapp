@@ -12,6 +12,7 @@ import {
   LifebuoyIcon,
   FireIcon,
   ArrowsUpDownIcon,
+  HomeModernIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 
@@ -40,10 +41,14 @@ interface Quake {
   time: string | null;
   distance_km: number;
   url?: string | null;
+  lat?: number;
+  lon?: number;
 }
 
 interface NearbyEvent {
   name: string | null;
+  lat?: number;
+  lon?: number;
   distance_km: number;
   alert_level?: string | null;
   level?: Level;
@@ -73,6 +78,7 @@ export interface NaturalHazards {
     min_magnitude?: number;
     largest?: Quake | null;
     nearest?: Quake | null;
+    recent?: Quake[];
   };
   flood: Section & { flood_alerts?: HazardAlert[]; flash_flood_alerts?: HazardAlert[] };
   avalanche: Section & {
@@ -147,6 +153,20 @@ export interface NaturalHazards {
     heat_alerts?: HazardAlert[];
     cold_alerts?: HazardAlert[];
   };
+  smoke?: Section & {
+    overhead?: 'Light' | 'Medium' | 'Heavy' | null;
+    nearby_km?: number | null;
+    nearby_density?: string | null;
+    map_date?: string | null;
+  };
+  radon?: Section & {
+    zone?: 1 | 2 | 3;
+    meaning?: string;
+    county?: string | null;
+    advice?: string;
+    test_kit_url?: string;
+    zone_map_url?: string;
+  };
 }
 
 export const levelColor = (level?: string | null) => {
@@ -163,20 +183,20 @@ const LEVEL_TEXT: Record<string, string> = {
   none: 'None', low: 'Low', moderate: 'Moderate', high: 'High', severe: 'Severe',
 };
 
-const Badge: React.FC<{ level?: string | null; text?: string }> = ({ level, text }) => (
+export const Badge: React.FC<{ level?: string | null; text?: string }> = ({ level, text }) => (
   <span className={clsx('px-2 py-1 text-xs font-medium rounded-full capitalize', levelColor(level))}>
     {text || (level ? LEVEL_TEXT[level] || level : 'Unknown')}
   </span>
 );
 
-const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+export const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <div className="flex justify-between items-center">
     <span className="text-sm text-gray-600">{label}</span>
     <span className="font-medium text-right">{children}</span>
   </div>
 );
 
-const Unavailable: React.FC<{ note?: string | null }> = ({ note }) => (
+export const Unavailable: React.FC<{ note?: string | null }> = ({ note }) => (
   <div className="text-center">
     <div className="text-2xl font-bold text-gray-400">&ndash;</div>
     <div className="text-xs text-gray-500 mt-1">{note || 'Data not available for this location.'}</div>
@@ -198,10 +218,10 @@ const AlertList: React.FC<{ alerts?: HazardAlert[] }> = ({ alerts }) =>
     </div>
   ) : null;
 
-const Source: React.FC<{ text?: string }> = ({ text }) =>
+export const Source: React.FC<{ text?: string }> = ({ text }) =>
   text ? <p className="text-xs text-gray-500">Source: {text}</p> : null;
 
-const CardHeader: React.FC<{ icon: React.ElementType; color: string; title: string }> = ({ icon: Icon, color, title }) => (
+export const CardHeader: React.FC<{ icon: React.ElementType; color: string; title: string }> = ({ icon: Icon, color, title }) => (
   <div className="flex items-center mb-4">
     <Icon className={clsx('h-6 w-6 mr-2', color)} />
     <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
@@ -239,7 +259,7 @@ const Length: React.FC<{ cm: number }> = ({ cm }) => (
   </span>
 );
 // One number in °F, with °C underneath in small grey text.
-const Temp: React.FC<{ c: number }> = ({ c }) => (
+export const Temp: React.FC<{ c: number }> = ({ c }) => (
   <span className="inline-flex flex-col items-end leading-tight">
     <span>{Math.round(c * 1.8 + 32)}°F</span>
     <span className="text-xs font-normal text-gray-500">{Math.round(c)}°C</span>
@@ -496,6 +516,52 @@ const TemperatureCard: React.FC<{ data: NaturalHazards['temperature'] }> = ({ da
   </div>
 );
 
+const SmokeCard: React.FC<{ data: NaturalHazards['smoke'] }> = ({ data }) => (
+  <div className="card">
+    <CardHeader icon={CloudIcon} color="text-gray-600" title="Wildfire Smoke" />
+    {!data?.available ? <Unavailable note={data?.note} /> : (
+      <div className="space-y-3">
+        <Row label="Smoke overhead"><Badge level={data.level} text={data.overhead || 'None'} /></Row>
+        {!data.overhead && data.nearby_km != null && (
+          <p className="text-xs text-gray-600">{data.nearby_density} smoke about {data.nearby_km} km away.</p>
+        )}
+        {data.note && <p className="text-xs text-gray-500">{data.note}</p>}
+        {data.map_date && <p className="text-xs text-gray-500">Satellite map of {data.map_date}</p>}
+        <Source text={data.source} />
+      </div>
+    )}
+  </div>
+);
+
+const RadonCard: React.FC<{ data: NaturalHazards['radon'] }> = ({ data }) => (
+  <div className="card">
+    <CardHeader icon={HomeModernIcon} color="text-amber-700" title="Radon" />
+    {!data?.available ? (
+      <div className="space-y-2">
+        <Unavailable note={data?.note} />
+        {data?.test_kit_url && (
+          <a href={data.test_kit_url} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-primary-600 underline">
+            Find a radon test kit
+          </a>
+        )}
+      </div>
+    ) : (
+      <div className="space-y-3">
+        <Row label={`EPA zone ${data.zone}`}><Badge level={data.level} /></Row>
+        <p className="text-xs text-gray-600">{data.meaning}</p>
+        {data.county && <p className="text-xs text-gray-500">{data.county}</p>}
+        <p className="text-xs text-gray-600">{data.advice}</p>
+        {data.test_kit_url && (
+          <a href={data.test_kit_url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary-600 underline">
+            Find a radon test kit
+          </a>
+        )}
+        <Source text={data.source} />
+      </div>
+    )}
+  </div>
+);
+
 export const NaturalHazardCards: React.FC<{ hazards: NaturalHazards | null; loading: boolean }> = ({ hazards, loading }) => {
   if (loading && !hazards) {
     return <p className="text-sm text-gray-500 mb-8">Loading natural hazards&hellip;</p>;
@@ -517,6 +583,8 @@ export const NaturalHazardCards: React.FC<{ hazards: NaturalHazards | null; load
         {hazards.tsunami && <TsunamiCard data={hazards.tsunami} />}
         {hazards.volcano && <VolcanoCard data={hazards.volcano} />}
         {hazards.temperature && <TemperatureCard data={hazards.temperature} />}
+        {hazards.smoke && <SmokeCard data={hazards.smoke} />}
+        {hazards.radon && <RadonCard data={hazards.radon} />}
       </div>
     </div>
   );

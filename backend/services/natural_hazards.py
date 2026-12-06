@@ -10,6 +10,8 @@ Every source here is free and keyless, and was checked live in December 2026:
 - avalanche.org forecast zones (US only): api.avalanche.org/v2/public/products/map-layer
 - Open-Meteo forecast (global): api.open-meteo.com/v1/forecast
 - NOAA SWPC space weather (global): services.swpc.noaa.gov
+- NOAA Hazard Mapping System smoke plumes (North America): see services/smoke.py
+- EPA Map of Radon Zones (US counties): see services/radon.py
 
 Each section reports ``available``. When a source does not cover the location
 (for example drought outside the US) the section says so in ``note`` instead
@@ -20,6 +22,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+import os
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -38,7 +41,8 @@ NWS_ALERTS_URL = "https://api.weather.gov/alerts/active"
 CENSUS_URL = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates"
 USDM_URL = "https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent"
 AVALANCHE_URL = "https://api.avalanche.org/v2/public/products/map-layer"
-OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+# Set OPEN_METEO_URL to use a self-hosted Open-Meteo server.
+OPEN_METEO_URL = os.getenv("OPEN_METEO_URL") or "https://api.open-meteo.com/v1/forecast"
 SWPC = "https://services.swpc.noaa.gov"
 
 EARTHQUAKE_RADIUS_KM = 300
@@ -145,6 +149,8 @@ def parse_earthquakes(geojson: dict, lat: float, lon: float) -> Dict[str, Any]:
             "depth_km": round(coords[2], 1) if len(coords) > 2 and coords[2] is not None else None,
             "tsunami": bool(props.get("tsunami")),
             "url": props.get("url"),
+            "lat": coords[1],
+            "lon": coords[0],
         })
     quakes.sort(key=lambda q: q["time"] or "", reverse=True)
     largest = max(quakes, key=lambda q: q["magnitude"]) if quakes else None
@@ -615,6 +621,10 @@ _FAILED = "failed"
 _SOURCE_DOWN = "This data source did not respond. Try again in a few minutes."
 
 
+async def _none():
+    return None
+
+
 async def _safe(label: str, coro, fallback):
     try:
         return await coro
@@ -638,7 +648,8 @@ async def get_natural_hazards(lat: float, lon: float,
 
     # Keep a result with a failed source only briefly, so it recovers quickly.
     sections = ("earthquakes", "flood", "avalanche", "drought", "snow_wind", "space_weather",
-                "tropical_cyclones", "tornado", "tsunami", "volcano", "temperature")
+                "tropical_cyclones", "tornado", "tsunami", "volcano", "temperature",
+                "smoke", "radon")
     any_failed = any(result[s].get("note") == _SOURCE_DOWN for s in sections)
     _cache[key] = (time.monotonic() - (540 if any_failed else 0), result)
     return result
@@ -647,9 +658,11 @@ async def get_natural_hazards(lat: float, lon: float,
 async def _gather(client: httpx.AsyncClient, lat: float, lon: float) -> Dict[str, Any]:
     failed = _unavailable(_SOURCE_DOWN)
     from services import extreme_events as ee
+    from services import radon as radon_svc
+    from services import smoke as smoke_svc
 
     (quakes, alerts, county, weather, space, av_layer,
-     gdacs, usgs_volcanoes, tsunami_bulletins, spc_torn, spc_cat) = await asyncio.gather(
+     gdacs, usgs_volcanoes, tsunami_bulletins, spc_torn, spc_cat, hms) = await asyncio.gather(
         _safe("usgs", fetch_earthquakes(client, lat, lon), failed),
         _safe("nws", fetch_nws_alerts(client, lat, lon), _FAILED),
         _safe("census", fetch_county(client, lat, lon), _FAILED),
@@ -661,6 +674,8 @@ async def _gather(client: httpx.AsyncClient, lat: float, lon: float) -> Dict[str
         _safe("tsunami", ee.fetch_tsunami_bulletins(client), None),
         _safe("spc_tornado", ee.fetch_spc(client, ee.SPC_TORNADO_URL), None),
         _safe("spc_outlook", ee.fetch_spc(client, ee.SPC_CATEGORICAL_URL), None),
+        _safe("hms_smoke", smoke_svc.fetch_hms(client), None)
+        if smoke_svc.in_coverage(lat, lon) else _none(),
     )
 
     # US coverage: the county lookup is the main signal; NWS answering 400 for
@@ -718,4 +733,6 @@ async def _gather(client: httpx.AsyncClient, lat: float, lon: float) -> Dict[str
         "tsunami": ee.build_tsunami(tsunami_bulletins, alerts, quakes, lat, lon),
         "volcano": ee.build_volcano(gdacs, usgs_volcanoes, alerts, lat, lon),
         "temperature": ee.build_temperature(weather, alerts),
+        "smoke": smoke_svc.build_smoke(hms, lat, lon),
+        "radon": radon_svc.build_radon(county, in_us),
     }

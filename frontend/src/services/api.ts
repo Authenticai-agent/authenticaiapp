@@ -106,9 +106,17 @@ export const airQualityAPI = {
     }
   },
   
-  // Earthquakes, floods, avalanche, drought, snow, wind and space weather.
+  // Earthquakes, floods, avalanche, drought, snow, wind, space weather, smoke and radon.
   getHazards: (lat: number, lon: number) =>
     api.get('/air-quality/hazards', { params: { lat, lon }, headers: { 'X-Suppress-Api-Error': 'true' } as any }),
+
+  // "Open the windows now, or wait until 7pm": hourly air, pollen, temperature and rain.
+  getWindowAdvice: (lat: number, lon: number) =>
+    api.get('/air-quality/window-advice', { params: { lat, lon }, headers: { 'X-Suppress-Api-Error': 'true' } as any }),
+
+  // NOAA wildfire smoke plumes near a location, for the map (North America only).
+  getSmokeMap: (lat: number, lon: number) =>
+    api.get('/air-quality/smoke-map', { params: { lat, lon }, headers: { 'X-Suppress-Api-Error': 'true' } as any }),
 
   getHistory: (lat: number, lon: number, hours: number = 24) =>
     api.get('/air-quality/history', { params: { lat, lon, hours } }),

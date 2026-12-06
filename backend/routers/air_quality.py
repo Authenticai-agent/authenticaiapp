@@ -463,7 +463,7 @@ class AirQualityService:
                 # Get precipitation forecast
                 forecast_data = await self._get_precipitation_forecast(client, lat, lon)
                 
-                # Get real pollen data from Pollen.com
+                # Pollen forecast (Open-Meteo / CAMS, Europe only)
                 pollen_data = await self._get_pollen_data(client, lat, lon)
                 
                 # Get PurpleAir hyperlocal sensor data (VOCs and community sensors)
@@ -476,7 +476,7 @@ class AirQualityService:
                 if not weather_data.get("main"):
                     raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Weather data incomplete")
                 
-                # Allow pollen data to be optional since it requires ZIP code lookup
+                # Pollen is optional: there is no free source outside Europe.
                 pollen_data = pollen_data or {}
                 
                 return {
@@ -500,16 +500,17 @@ class AirQualityService:
                         "description": weather_data["weather"][0]["description"] if weather_data.get("weather") else None
                     },
                     "pollen": {
-                        # Align keys with frontend expectations
+                        "available": pollen_data.get("available", False),
+                        "note": pollen_data.get("note"),
                         "source": pollen_data.get("source"),
-                        "zipcode": pollen_data.get("zipcode"),
                         "tree": pollen_data.get("tree"),
                         "grass": pollen_data.get("grass"),
                         "weed": pollen_data.get("weed"),
                         "mold": pollen_data.get("mold"),
                         "overall_risk": pollen_data.get("overall_risk"),
                         "forecast_date": pollen_data.get("forecast_date"),
-                        "raw_data": pollen_data.get("raw_data")
+                        "species": pollen_data.get("species", []),
+                        "scale": pollen_data.get("scale"),
                     },
                     "uv": uv_data,
                     "solar": solar_data,
@@ -872,6 +873,7 @@ class AirQualityService:
                 max_confidence = 0.0
                 total_fires = 0
                 seen_spots = set()
+                map_fires = []
 
                 for row in rows:
                     try:
@@ -894,6 +896,14 @@ class AirQualityService:
                         confidence = 0.0
                     brightness = row.get("bright_ti4") or row.get("brightness")
                     total_fires += 1
+                    if len(map_fires) < 300:
+                        map_fires.append({
+                            "lat": fire_lat,
+                            "lon": fire_lon,
+                            "confidence": confidence,
+                            "acq_date": row.get("acq_date"),
+                            "acq_time": row.get("acq_time"),
+                        })
 
                     distance_approx = (((fire_lat - lat) ** 2 + (fire_lon - lon) ** 2) ** 0.5) * 111  # km
                     if distance_approx <= 100:
@@ -916,6 +926,8 @@ class AirQualityService:
                     "fire_risk_level": self._get_fire_risk_level(fire_count, max_confidence),
                     "nearby_fires": sorted(fires_nearby, key=lambda x: x["distance_km"])[:5],
                     "total_fires_detected": total_fires,
+                    # Every hotspot in the ~220 km box, for the map.
+                    "map_fires": map_fires,
                     "data_source": "nasa_firms",
                 })
 
@@ -1129,263 +1141,24 @@ class AirQualityService:
             return []
     
     async def _get_pollen_data(self, client: httpx.AsyncClient, lat: float, lon: float) -> dict:
-        """Get real pollen data from Pollen.com API"""
+        """Pollen from Open-Meteo's CAMS forecast (Europe only).
+
+        This used to read pollen.com, which needed a US ZIP code. The ZIP lookup
+        only knew about 50 cities and sent every other place, Tokyo included,
+        Cincinnati's pollen. Outside Europe there is no free pollen source, so the
+        answer now says it is unavailable instead of guessing.
+        """
+        from services.air_outlook import get_pollen
         try:
-            # First, convert lat/lon to ZIP code (approximate)
-            zipcode = await self._get_zipcode_from_coords(client, lat, lon)
-            
-            if not zipcode:
-                # Fallback to estimated pollen if no ZIP code found
-                return self._get_estimated_pollen_data(lat, lon)
-            
-            # Pollen.com API endpoint
-            pollen_url = f"https://www.pollen.com/api/forecast/current/pollen/{zipcode}"
-            
-            # Required headers to mimic browser request
-            headers = {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-                'Referer': 'https://www.pollen.com/',
-                'Accept': 'application/json, text/plain, */*',
-                'Accept-Language': 'en-US,en;q=0.9',
-                'Accept-Encoding': 'gzip, deflate, br',
-                'Connection': 'keep-alive',
-                'Sec-Fetch-Dest': 'empty',
-                'Sec-Fetch-Mode': 'cors',
-                'Sec-Fetch-Site': 'same-origin'
-            }
-            
-            pollen_response = await client.get(pollen_url, headers=headers, timeout=10.0)
-            pollen_response.raise_for_status()
-            
-            try:
-                pollen_raw = pollen_response.json()
-            except Exception as json_error:
-                logger.warning(f"Failed to parse JSON from Pollen.com: {json_error}")
-                return self._get_estimated_pollen_data(lat, lon)
-            
-            # Parse Pollen.com response - actual format has keys: Type, ForecastDate, Location
-            if isinstance(pollen_raw, str):
-                return self._get_estimated_pollen_data(lat, lon)
-            
-            # Get Location data which contains the periods
-            location_data = pollen_raw.get('Location', {})
-            if isinstance(location_data, str):
-                periods = pollen_raw.get('periods', [])
-            else:
-                periods = location_data.get('periods', [])
-            
-            if not periods:
-                return self._get_estimated_pollen_data(lat, lon)
-            
-            # Get current day's data - look for "Today" type first
-            current_period = None
-            for period in periods:
-                if period.get('Type') == 'Today':
-                    current_period = period
-                    break
-            
-            # Fallback to first period if no "Today" found
-            if not current_period:
-                current_period = periods[0] if periods else {}
-            
-            triggers = current_period.get('Triggers', [])
-            
-            # Extract pollen counts
-            tree_pollen = 0
-            grass_pollen = 0
-            weed_pollen = 0
-            mold_spores = 0
-            
-            # Get the overall index for the period
-            period_index = current_period.get('Index', 0)  # Default to 0
-            
-            for trigger in triggers:
-                trigger_name = trigger.get('Name', '').lower()
-                plant_type = trigger.get('PlantType', '').lower()
-                
-                # Use the period index as base and categorize by plant type
-                if 'tree' in plant_type or 'tree' in trigger_name:
-                    tree_pollen = max(tree_pollen, period_index)
-                elif 'grass' in plant_type or 'grass' in trigger_name:
-                    grass_pollen = max(grass_pollen, period_index)
-                elif 'ragweed' in plant_type or 'ragweed' in trigger_name or 'weed' in trigger_name:
-                    weed_pollen = max(weed_pollen, period_index)
-                elif 'mold' in plant_type or 'mold' in trigger_name:
-                    mold_spores = max(mold_spores, period_index)
-            
+            return await get_pollen(client, lat, lon)
+        except Exception as e:
+            logger.warning(f"Pollen forecast unavailable: {type(e).__name__}")
             return {
-                "source": "pollen.com",
-                "zipcode": zipcode,
-                "tree": self._normalize_pollen_level(tree_pollen),
-                "grass": self._normalize_pollen_level(grass_pollen),
-                "weed": self._normalize_pollen_level(weed_pollen),
-                "mold": self._normalize_pollen_level(mold_spores),
-                "overall_risk": self._calculate_overall_pollen_risk(
-                    self._normalize_pollen_level(tree_pollen), 
-                    self._normalize_pollen_level(grass_pollen), 
-                    self._normalize_pollen_level(weed_pollen)
-                ),
-                "forecast_date": current_period.get('Date'),
-                "raw_data": {
-                    "tree_raw": tree_pollen,
-                    "grass_raw": grass_pollen,
-                    "weed_raw": weed_pollen,
-                    "mold_raw": mold_spores
-                }
+                "available": False,
+                "note": "The pollen forecast did not respond. Try again in a few minutes.",
+                "source": "Open-Meteo (CAMS European pollen forecast)",
             }
-            
-        except Exception as e:
-            logger.warning(f"Error fetching pollen data: {e}")
-            # Return empty pollen data instead of failing completely
-            return {}
-    
-    async def _get_zipcode_from_coords(self, client: httpx.AsyncClient, lat: float, lon: float) -> str:
-        """Convert coordinates to ZIP code using OpenWeather geocoding"""
-        try:
-            # Use OpenWeather reverse geocoding (free with your existing key)
-            geo_url = "http://api.openweathermap.org/geo/1.0/reverse"
-            geo_params = {
-                "lat": lat,
-                "lon": lon,
-                "limit": 1,
-                "appid": self.openweather_api_key
-            }
-            
-            geo_response = await client.get(geo_url, params=geo_params, timeout=5.0)
-            geo_response.raise_for_status()
-            geo_data = geo_response.json()
-            
-            if geo_data and len(geo_data) > 0:
-                # Try to extract ZIP code from the response
-                location = geo_data[0]
-                
-                # Some locations might have ZIP in the name or we can use a mapping
-                # For now, let's use major city ZIP codes as approximation
-                city_zip_mapping = {
-                    "cincinnati": "45202",
-                    "columbus": "43215",
-                    "cleveland": "44113",
-                    "toledo": "43604",
-                    "akron": "44308",
-                    "dayton": "45402",
-                    "new york": "10001",
-                    "los angeles": "90210",
-                    "chicago": "60601",
-                    "houston": "77001",
-                    "phoenix": "85001",
-                    "philadelphia": "19101",
-                    "san antonio": "78201",
-                    "san diego": "92101",
-                    "dallas": "75201",
-                    "san jose": "95101",
-                    "austin": "78701",
-                    "jacksonville": "32099",
-                    "fort worth": "76101",
-                    "columbus": "43215",
-                    "charlotte": "28201",
-                    "san francisco": "94102",
-                    "indianapolis": "46201",
-                    "seattle": "98101",
-                    "denver": "80201",
-                    "washington": "20001",
-                    "boston": "02101",
-                    "el paso": "79901",
-                    "detroit": "48201",
-                    "nashville": "37201",
-                    "portland": "97201",
-                    "memphis": "38101",
-                    "oklahoma city": "73101",
-                    "las vegas": "89101",
-                    "louisville": "40201",
-                    "baltimore": "21201",
-                    "milwaukee": "53201",
-                    "albuquerque": "87101",
-                    "tucson": "85701",
-                    "fresno": "93701",
-                    "mesa": "85201",
-                    "sacramento": "95814",
-                    "atlanta": "30301",
-                    "kansas city": "64108",
-                    "colorado springs": "80903",
-                    "omaha": "68101",
-                    "raleigh": "27601",
-                    "miami": "33101",
-                    "long beach": "90802",
-                    "virginia beach": "23451",
-                    "oakland": "94601",
-                    "minneapolis": "55401",
-                    "tulsa": "74101",
-                    "tampa": "33601",
-                    "arlington": "76010",
-                    "new orleans": "70112"
-                }
-                
-                city_name = location.get('name', '').lower()
-                if city_name not in city_zip_mapping:
-                    # Try to find a nearby city or use a default
-                    return "45202"  # Default to Cincinnati for testing
-                return city_zip_mapping.get(city_name)
-            
-            return "45202"  # Default ZIP code for testing
-            
-        except Exception as e:
-            logger.warning(f"Error getting ZIP code: {e}")
-            return "45202"  # Default ZIP code for testing
-    
-    def _get_estimated_pollen_data(self, lat: float, lon: float) -> dict:
-        """Fallback to estimated pollen data when Pollen.com is unavailable"""
-        # Use existing estimation logic but return in new format
-        temp_data = {"temp": 20, "humidity": 60}  # Default values
-        
-        tree_level = self._estimate_pollen_level("tree", temp_data)
-        grass_level = self._estimate_pollen_level("grass", temp_data)
-        weed_level = self._estimate_pollen_level("weed", temp_data)
-        
-        return {
-            "source": "estimated",
-            "zipcode": None,
-            "tree": tree_level,
-            "grass": grass_level,
-            "weed": weed_level,
-            "mold": 2.0,  # Default moderate mold level
-            "overall_risk": self._calculate_overall_pollen_risk(tree_level, grass_level, weed_level),
-            "forecast_date": datetime.utcnow().strftime("%Y-%m-%d"),
-            "raw_data": None
-        }
-    
-    def _normalize_pollen_level(self, raw_count: float) -> float:
-        """Convert Pollen.com raw counts to 0-5 scale"""
-        # Pollen.com uses 0-12 scale, normalize to 0-5
-        if raw_count >= 9.7:
-            return 5.0  # Very High
-        elif raw_count >= 7.3:
-            return 4.0  # High  
-        elif raw_count >= 4.9:
-            return 3.0  # Moderate
-        elif raw_count >= 2.5:
-            return 2.0  # Low
-        elif raw_count > 0:
-            return 1.0  # Very Low
-        else:
-            return 0.0  # None
-    
-    def _calculate_overall_pollen_risk(self, tree: float, grass: float, weed: float) -> str:
-        """Calculate overall pollen risk level based on normalized values (0-5 scale)"""
-        # Use the maximum of the three pollen types
-        max_level = max(tree, grass, weed)
-        
-        # Convert normalized scale (0-5) to risk levels
-        if max_level >= 4.0:
-            return "very_high"
-        elif max_level >= 3.0:
-            return "high"
-        elif max_level >= 2.0:
-            return "moderate"
-        elif max_level >= 1.0:
-            return "low"
-        else:
-            return "very_low"
-    
+
     def normalize_air_quality_data(self, raw_data: dict, source: str, lat: float, lon: float) -> AirQualityData:
         """Normalize air quality data from different sources"""
         normalized = {
@@ -1512,39 +1285,6 @@ class AirQualityService:
         
         return AirQualityData(**normalized)
     
-    def _estimate_pollen_level(self, pollen_type: str, weather_data: dict) -> float:
-        """Estimate pollen levels based on weather conditions and season"""
-        from datetime import datetime
-        
-        # Get current month for seasonal estimation
-        current_month = datetime.utcnow().month
-        temp = weather_data.get("temp", 20)  # Default temperature
-        humidity = weather_data.get("humidity", 50)  # Default humidity
-        
-        # Base pollen levels by season and type
-        pollen_seasons = {
-            "tree": [3, 4, 5, 6],      # March-June
-            "grass": [5, 6, 7, 8],     # May-August  
-            "weed": [8, 9, 10, 11]     # August-November
-        }
-        
-        # Check if current month is in pollen season
-        if current_month in pollen_seasons.get(pollen_type, []):
-            base_level = 3.0  # Moderate level during season
-        else:
-            base_level = 1.0  # Low level outside season
-        
-        # Adjust based on weather conditions
-        # Warm, dry weather increases pollen
-        if temp > 20 and humidity < 60:
-            base_level *= 1.5
-        elif temp < 10 or humidity > 80:
-            base_level *= 0.5
-        
-        # Cap at reasonable levels (0-5 scale)
-        return min(max(base_level, 0.0), 5.0)
-
-# Initialize service lazily to ensure environment variables are loaded
 air_quality_service = None
 
 def get_air_quality_service():
@@ -1768,6 +1508,7 @@ async def get_current_air_quality(
                         weather = environmental_data.get("weather", {})
                         uv_data = environmental_data.get("uv", {})
                         main_weather = weather.get("main", {})
+                        pollen = environmental_data.get("pollen") or {}
                         
                         # Add weather data to normalized response
                         normalized_dict = normalized_data.dict()
@@ -1777,10 +1518,10 @@ async def get_current_air_quality(
                             "pressure": main_weather.get("pressure"),
                             "visibility": weather.get("visibility") / 1000 if weather.get("visibility") else None,  # Convert to km
                             "uv_index": uv_data.get("value"),
-                            # Estimate pollen levels based on season and weather (simplified)
-                            "tree_pollen": service._estimate_pollen_level("tree", main_weather),
-                            "grass_pollen": service._estimate_pollen_level("grass", main_weather),
-                            "weed_pollen": service._estimate_pollen_level("weed", main_weather)
+                            # Pollen forecast levels, 0 none to 4 very high (None outside Europe)
+                            "tree_pollen": pollen.get("tree"),
+                            "grass_pollen": pollen.get("grass"),
+                            "weed_pollen": pollen.get("weed")
                         })
                         
                         # Return enhanced data
@@ -2156,6 +1897,47 @@ async def get_natural_hazards_endpoint(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Hazard data temporarily unavailable",
         )
+
+
+@router.get("/window-advice", response_model=Dict[str, Any])
+async def get_window_advice_endpoint(
+    lat: float = Query(..., ge=-90, le=90, description="Latitude"),
+    lon: float = Query(..., ge=-180, le=180, description="Longitude"),
+    current_user: User = Depends(get_current_user),
+):
+    """Whether to open the windows now, and the next good hours, from the
+    hourly outdoor air, pollen, temperature and rain forecast."""
+    from services.air_outlook import get_window_advice
+    from services.natural_hazards import USER_AGENT
+    async with retrying_client(headers={"User-Agent": USER_AGENT}) as client:
+        return await get_window_advice(client, lat, lon)
+
+
+@router.get("/smoke-map", response_model=Dict[str, Any])
+async def get_smoke_map_endpoint(
+    lat: float = Query(..., ge=-90, le=90, description="Latitude"),
+    lon: float = Query(..., ge=-180, le=180, description="Longitude"),
+    current_user: User = Depends(get_current_user),
+):
+    """NOAA smoke plumes around a location, for the map."""
+    from services import smoke
+    from services.natural_hazards import USER_AGENT
+    if not smoke.in_coverage(lat, lon):
+        return {"available": False, "note": smoke.NOT_COVERED, "plumes": []}
+    try:
+        async with retrying_client(headers={"User-Agent": USER_AGENT}) as client:
+            hms = await smoke.fetch_hms(client)
+    except Exception as e:
+        logger.warning(f"HMS smoke map failed: {type(e).__name__}")
+        return {"available": False, "note": "The NOAA smoke map did not respond. Try again in a few minutes.",
+                "plumes": []}
+    return {
+        "available": hms.get("date") is not None,
+        "map_date": hms.get("date"),
+        "plumes": smoke.plumes_near(hms, lat, lon),
+        "note": smoke.ALOFT_NOTE,
+        "source": "NOAA Hazard Mapping System",
+    }
 
 
 @router.get("/history", response_model=List[AirQualityResponse])
