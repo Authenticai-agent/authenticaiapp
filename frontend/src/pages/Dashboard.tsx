@@ -632,21 +632,12 @@ const Dashboard: React.FC = () => {
         lede={`Good ${partOfDay}, ${user?.first_name || 'there'}. ${advice}`}
         aside={
           <div className="flex flex-col items-end gap-2">
-            <p className="eg-label m-0 text-[#D9D4C7]">US AQI</p>
             <p className="eg-serif m-0 text-[120px] sm:text-[180px] leading-[0.85] text-bone" style={{ fontWeight: 400 }}>
               {aqi ?? '--'}
             </p>
             <p className="eg-label m-0" style={{ color: aqiTone, fontSize: 12 }}>
               {aqi != null ? getAQIDescription(aqi) : 'Loading'}
             </p>
-            {airQuality && (
-              <div className="mt-5 flex flex-wrap justify-end gap-x-7 gap-y-1 text-xs text-[#D9D4C7]">
-                <span>PM2.5 <b className="font-semibold text-bone">{airQuality.pm25?.toFixed(1)}</b> µg/m³</span>
-                {airQuality.ozone != null && (
-                  <span>Ozone <b className="font-semibold text-bone">{airQuality.ozone.toFixed(1)}</b> µg/m³</span>
-                )}
-              </div>
-            )}
           </div>
         }
         footer={
