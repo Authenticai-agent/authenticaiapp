@@ -21,6 +21,7 @@ import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import { MapPinIcon } from '@heroicons/react/24/outline';
 import WindowAdviceCard from '../components/WindowAdviceCard';
 import LocationLabel from '../components/LocationLabel';
+import EvergreenHero from '../components/EvergreenHero';
 import PollenCard, { PollenData } from '../components/PollenCard';
 import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, SpaceWeatherRows, Speed, WindDirection } from '../components/NaturalHazardCards';
 
@@ -115,6 +116,14 @@ const AirQuality: React.FC = () => {
     }
   };
 
+  // Links like /air-quality#hazards from the dashboard: scroll once the section has rendered.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id || loading || hazardsLoading) return;
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [loading, hazardsLoading, environmentalData]);
+
   useEffect(() => {
     // Always try to load data, even if no location (will use default)
     loadEnvironmentalData();
@@ -205,7 +214,7 @@ const AirQuality: React.FC = () => {
 
   if (!environmentalData || !environmentalData.air_quality) {
     return (
-      <div className="min-h-screen bg-gray-50 py-12">
+      <div className="theme-evergreen min-h-screen py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-8">
@@ -257,13 +266,12 @@ const AirQuality: React.FC = () => {
   const { air_quality, weather, pollen, purpleair, solar_magnetic, forest_fires, precipitation } = environmentalData;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Environmental Monitor</h1>
+    <div className="theme-evergreen min-h-screen">
+      <EvergreenHero
+        compact
+        eyebrow={
           <LocationLabel
-            className="mt-2 flex items-start text-base text-gray-700"
+            className="flex items-start text-sand"
             lat={environmentalData.location?.lat}
             lon={environmentalData.location?.lon}
             knownName={
@@ -274,67 +282,59 @@ const AirQuality: React.FC = () => {
                 : null
             }
           />
-          <p className="text-xs text-gray-500 mt-1">
-            Last updated: {new Date(environmentalData.timestamp).toLocaleString('en-US', {
-              month: 'numeric',
-              day: 'numeric',
-              year: 'numeric',
-              hour: 'numeric',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: true
-            })} (your local time)
-          </p>
-        </div>
-
-        {/* City Search and Current Location */}
-        <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
-              <MapPinIcon className="w-4 h-4 mr-1" />
-              Search for a city to view its air quality
-              {isTemporary && (
-                <span className="ml-2 text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
-                  Temporary
-                </span>
-              )}
-            </label>
-            <CitySearchDropdown
-              currentCity={currentLocation?.displayName || ''}
-              onCitySelect={async (city) => {
-                // Update global location context for immediate display
-                setCurrentLocation({
-                  lat: city.lat,
-                  lon: city.lon,
-                  city: city.name,
-                  state: city.state,
-                  country: city.country,
-                  displayName: city.displayName
+        }
+        title="Environmental monitor"
+        lede={`Updated ${new Date(environmentalData.timestamp).toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        })}, your local time.`}
+      >
+        <div className="max-w-md">
+          <label htmlFor="aq-city-search" className="eg-label mb-2.5 flex items-center gap-3 text-bone">
+            Change location
+            {isTemporary && (
+              <span className="border border-amber-300/60 px-2 py-0.5 text-[10px] text-amber-200">Temporary</span>
+            )}
+          </label>
+          <CitySearchDropdown
+            inputId="aq-city-search"
+            currentCity={currentLocation?.displayName || ''}
+            onCitySelect={async (city) => {
+              // Update global location context for immediate display
+              setCurrentLocation({
+                lat: city.lat,
+                lon: city.lon,
+                city: city.name,
+                state: city.state,
+                country: city.country,
+                displayName: city.displayName
+              });
+              
+              // Save to user profile permanently
+              try {
+                await updateGPSLocation({ lat: city.lat, lon: city.lon });
+                toast.success(`📍 Location saved: ${city.displayName}`, {
+                  duration: 3000
                 });
-                
-                // Save to user profile permanently
-                try {
-                  await updateGPSLocation({ lat: city.lat, lon: city.lon });
-                  toast.success(`📍 Location saved: ${city.displayName}`, {
-                    duration: 3000
-                  });
-                } catch (error) {
-                  console.error('Failed to save location:', error);
-                  toast.error('Location updated temporarily (will reset on logout)');
-                }
-              }}
-              className="w-full"
-            />
-          </div>
-          
-          <p className="text-xs text-gray-600 mt-3">
-            💡 Type a city name (e.g., "Los Angeles", "London", "Tokyo") to save your location
-          </p>
+              } catch (error) {
+                console.error('Failed to save location:', error);
+                toast.error('Location updated temporarily (will reset on logout)');
+              }
+            }}
+            className="w-full"
+          />
         </div>
+      </EvergreenHero>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <HazardAlertsBanner hazards={hazards} />
 
-        <WindowAdviceCard lat={environmentalData.location?.lat} lon={environmentalData.location?.lon} />
+        <div id="windows" className="scroll-mt-24">
+          <WindowAdviceCard lat={environmentalData.location?.lat} lon={environmentalData.location?.lon} />
+        </div>
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -460,7 +460,7 @@ const AirQuality: React.FC = () => {
         </div>
 
         {/* Secondary Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+        <div id="conditions" className="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
           {/* Pollen Card */}
           <PollenCard pollen={pollen} />
 
@@ -608,7 +608,9 @@ const AirQuality: React.FC = () => {
           </div>
         </div>
 
-        <NaturalHazardCards hazards={hazards} loading={hazardsLoading} />
+        <div id="hazards" className="scroll-mt-24">
+          <NaturalHazardCards hazards={hazards} loading={hazardsLoading} />
+        </div>
 
         {/* Refresh Button */}
         <div className="text-center">

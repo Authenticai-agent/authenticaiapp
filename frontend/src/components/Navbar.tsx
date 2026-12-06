@@ -86,27 +86,30 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <Disclosure as="nav" key={userKey} className="bg-white shadow-sm border-b border-gray-200 fixed w-full top-0 z-50">
+    <Disclosure as="nav" key={userKey} className="theme-evergreen bg-evergreen-950 border-b border-white/10 fixed w-full top-0 z-50">
       {({ open }) => (
         <>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16">
               <div className="flex">
                 <div className="flex-shrink-0 flex items-center">
-                  <Link to="/dashboard" className="text-xl font-bold text-gradient">
-                    Authenticai
+                  <Link to="/dashboard" className="flex items-center gap-3 text-bone font-label text-[13px] font-semibold tracking-[0.32em]">
+                    <svg aria-hidden="true" width="20" height="28" viewBox="0 0 28 36" fill="none" stroke="currentColor" strokeWidth="1.4">
+                      <path d="M14 2 V34 M14 8 L6 14 M14 8 L22 14 M14 15 L4 22 M14 15 L24 22 M14 22 L6 29 M14 22 L22 29" />
+                    </svg>
+                    AUTHENTICAI
                   </Link>
                 </div>
-                <div className="hidden sm:ml-6 sm:flex sm:space-x-8 sm:items-center">
+                <div className="hidden lg:ml-8 lg:flex lg:space-x-6 lg:items-center">
                   {activeNavigation.map((item) => (
                     <Link
                       key={item.name}
                       to={item.href}
                       className={clsx(
-                        'inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-200',
+                        'inline-flex items-center px-1 pt-1 border-b-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200',
                         location.pathname === item.href
-                          ? 'border-primary-500 text-gray-900'
-                          : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                          ? 'border-bone text-bone'
+                          : 'border-transparent text-[#D9D4C7] hover:border-sand hover:text-bone'
                       )}
                     >
                       {item.name}
@@ -116,10 +119,10 @@ const Navbar: React.FC = () => {
                   {/* Games Dropdown */}
                   <Menu as="div" className="relative">
                     <Menu.Button className={clsx(
-                      'inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-200',
+                      'inline-flex items-center px-1 pt-1 border-b-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200',
                       games.some(game => game.href === location.pathname)
-                        ? 'border-primary-500 text-gray-900'
-                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                        ? 'border-bone text-bone'
+                        : 'border-transparent text-[#D9D4C7] hover:border-sand hover:text-bone'
                     )}>
                       🎮 Games
                       <ChevronDownIcon className="ml-1 h-4 w-4" />
@@ -198,7 +201,7 @@ const Navbar: React.FC = () => {
                   
                   {/* Wellness Dropdown */}
                   <Menu as="div" className="relative">
-                    <Menu.Button className="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    <Menu.Button className="inline-flex items-center px-1 pt-1 border-b-2 border-transparent font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9D4C7] hover:text-bone hover:border-sand">
                       Wellness
                       <ChevronDownIcon className="ml-1 h-4 w-4" />
                     </Menu.Button>
@@ -242,7 +245,7 @@ const Navbar: React.FC = () => {
                   
                   {/* Premium Features Dropdown */}
                   <Menu as="div" className="relative">
-                    <Menu.Button className="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    <Menu.Button className="inline-flex items-center px-1 pt-1 border-b-2 border-transparent font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9D4C7] hover:text-bone hover:border-sand">
                       Premium Features
                       <ChevronDownIcon className="ml-1 h-4 w-4" />
                     </Menu.Button>
@@ -282,10 +285,10 @@ const Navbar: React.FC = () => {
                   </Menu>
                 </div>
               </div>
-              <div className="hidden sm:ml-6 sm:flex sm:items-center">
+              <div className="hidden lg:ml-6 lg:flex lg:items-center">
                 <Menu as="div" className="ml-3 relative">
                   <div>
-                    <Menu.Button className="bg-white flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    <Menu.Button className="bg-white flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-evergreen-950 focus:ring-sand">
                       <span className="sr-only">Open user menu</span>
                       {renderAvatar('sm')}
                     </Menu.Button>
@@ -368,8 +371,8 @@ const Navbar: React.FC = () => {
                   </Transition>
                 </Menu>
               </div>
-              <div className="-mr-2 flex items-center sm:hidden">
-                <Disclosure.Button className="bg-white inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500">
+              <div className="-mr-2 flex items-center lg:hidden">
+                <Disclosure.Button className="bg-white inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sand">
                   <span className="sr-only">Open main menu</span>
                   {open ? (
                     <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
@@ -381,7 +384,7 @@ const Navbar: React.FC = () => {
             </div>
           </div>
 
-          <Disclosure.Panel className="sm:hidden">
+          <Disclosure.Panel className="lg:hidden">
             <div className="pt-2 pb-3 space-y-1">
               {activeNavigation.map((item) => (
                 <Disclosure.Button
@@ -391,7 +394,7 @@ const Navbar: React.FC = () => {
                   className={clsx(
                     'block pl-3 pr-4 py-2 border-l-4 text-base font-medium transition-colors duration-200',
                     location.pathname === item.href
-                      ? 'bg-primary-50 border-primary-500 text-primary-700'
+                      ? 'bg-white/5 border-sand text-bone'
                       : 'border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800'
                   )}
                 >
@@ -430,7 +433,7 @@ const Navbar: React.FC = () => {
                         className={clsx(
                           'block pl-3 pr-4 py-2 border-l-4 text-base font-medium transition-colors duration-200',
                           location.pathname === game.href
-                            ? 'bg-primary-50 border-primary-500 text-primary-700'
+                            ? 'bg-white/5 border-sand text-bone'
                             : 'border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800'
                         )}
                       >

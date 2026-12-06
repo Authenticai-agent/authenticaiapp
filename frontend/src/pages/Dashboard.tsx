@@ -13,7 +13,6 @@ import toast from 'react-hot-toast';
 import { canGenerateBriefing, incrementBriefingCount, getRemainingBriefings, syncUsageFromBackend } from '../utils/briefingLimit';
 import { 
   ExclamationTriangleIcon, 
-  CloudIcon,
   SparklesIcon
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
@@ -25,7 +24,8 @@ import IndoorWellnessTip from '../components/IndoorWellnessTip';
 import DonationCTA from '../components/DonationCTA';
 import AppointmentReminder from '../components/AppointmentReminder';
 import GoogleCalendarConnect from '../components/GoogleCalendarConnect';
-import DashboardLocationSearch from '../components/DashboardLocationSearch';
+import EvergreenHero, { HazardIconRow } from '../components/EvergreenHero';
+import { CitySearchDropdown } from '../components/CitySearchDropdown';
 
 // API Base URL
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
@@ -61,7 +61,7 @@ interface DailyBriefing {
 
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
-  const { currentLocation } = useGlobalLocation();
+  const { currentLocation, setCurrentLocation } = useGlobalLocation();
   const { currentLocation: hookLocation } = useLocation(); // Also get from useLocation hook
   const [loading, setLoading] = useState(true);
   const [usingDefaultLocation, setUsingDefaultLocation] = useState(false);
@@ -540,13 +540,6 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  const getAQIColor = (aqi: number) => {
-    if (aqi <= 50) return 'text-success-600 bg-success-50';
-    if (aqi <= 100) return 'text-warning-600 bg-warning-50';
-    if (aqi <= 150) return 'text-danger-600 bg-danger-50';
-    return 'text-red-600 bg-red-50';
-  };
-
   const getAQIDescription = (aqi: number) => {
     if (aqi <= 50) return 'Good';
     if (aqi <= 100) return 'Moderate';
@@ -558,7 +551,7 @@ const Dashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="theme-evergreen min-h-screen py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Show skeleton UI while loading */}
           <div className="mb-8">
@@ -600,28 +593,101 @@ const Dashboard: React.FC = () => {
   // Allow dashboard access even without saved location - use browser location or default
   // This ensures new users can sign up and use the app immediately
 
+  const hour = new Date().getHours();
+  const partOfDay = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  const aqi = airQuality?.aqi ?? null;
+  const headline =
+    aqi == null ? 'Your air today'
+      : aqi <= 50 ? `Clear air this ${partOfDay}`
+      : aqi <= 100 ? `Fair air this ${partOfDay}`
+      : aqi <= 150 ? 'Go easy outside today'
+      : 'Stay inside today';
+  const advice =
+    aqi == null ? 'Loading the latest readings.'
+      : aqi <= 50 ? 'Particles are low. A good time for a walk or to air out your home.'
+      : aqi <= 100 ? 'Most people are fine outside. Sensitive groups should keep an eye on it.'
+      : aqi <= 150 ? 'Sensitive groups should cut back on long or hard exercise outdoors.'
+      : 'Keep windows shut and limit time outdoors.';
+  const aqiTone =
+    aqi == null ? '#BDB8AC' : aqi <= 50 ? '#9FCB98' : aqi <= 100 ? '#E3CF7E' : aqi <= 150 ? '#E3B98A' : '#E8907E';
+  const sameAsSearched =
+    currentLocation?.displayName && dataLocation &&
+    Math.abs(currentLocation.lat - dataLocation.lat) < 1e-4 &&
+    Math.abs(currentLocation.lon - dataLocation.lon) < 1e-4
+      ? currentLocation.displayName
+      : null;
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {user?.first_name || 'there'}!
-          </h1>
+    <div className="theme-evergreen min-h-screen">
+      <EvergreenHero
+        eyebrow={
           <LocationLabel
-            className="mt-2 flex items-start text-gray-700"
+            className="flex items-start text-sand"
             lat={dataLocation?.lat}
             lon={dataLocation?.lon}
-            knownName={
-              currentLocation?.displayName && dataLocation &&
-              Math.abs(currentLocation.lat - dataLocation.lat) < 1e-4 &&
-              Math.abs(currentLocation.lon - dataLocation.lon) < 1e-4
-                ? currentLocation.displayName
-                : null
-            }
+            knownName={sameAsSearched}
           />
+        }
+        title={headline}
+        lede={`Good ${partOfDay}, ${user?.first_name || 'there'}. ${advice}`}
+        aside={
+          <div className="flex flex-col items-end gap-2">
+            <p className="eg-label m-0 text-[#D9D4C7]">US AQI</p>
+            <p className="eg-serif m-0 text-[120px] sm:text-[180px] leading-[0.85] text-bone" style={{ fontWeight: 400 }}>
+              {aqi ?? '--'}
+            </p>
+            <p className="eg-label m-0" style={{ color: aqiTone, fontSize: 12 }}>
+              {aqi != null ? getAQIDescription(aqi) : 'Loading'}
+            </p>
+            {airQuality && (
+              <div className="mt-5 flex flex-wrap justify-end gap-x-7 gap-y-1 text-xs text-[#D9D4C7]">
+                <span>PM2.5 <b className="font-semibold text-bone">{airQuality.pm25?.toFixed(1)}</b> µg/m³</span>
+                {airQuality.ozone != null && (
+                  <span>Ozone <b className="font-semibold text-bone">{airQuality.ozone.toFixed(1)}</b> µg/m³</span>
+                )}
+              </div>
+            )}
+          </div>
+        }
+        footer={
+          <HazardIconRow
+            items={[
+              { icon: 'window', label: 'Windows', note: 'Open or keep shut?', to: '/air-quality#windows' },
+              { icon: 'smoke', label: 'Wildfire smoke', note: 'Plumes and fires', to: '/map' },
+              { icon: 'pollen', label: 'Pollen', note: 'Tree, grass, weed', to: '/air-quality#conditions' },
+              { icon: 'radon', label: 'Radon', note: 'Your county zone', to: '/air-quality#hazards' },
+              { icon: 'quake', label: 'Natural hazards', note: 'Quakes, floods, storms', to: '/air-quality#hazards' },
+              { icon: 'map', label: 'Map', note: 'Everything nearby', to: '/map' },
+            ]}
+          />
+        }
+      >
+        <div className="grid max-w-xl grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <div>
+            <label htmlFor="dashboard-city-search" className="eg-label mb-2.5 block text-bone">Location</label>
+            <CitySearchDropdown
+              inputId="dashboard-city-search"
+              currentCity={currentLocation?.displayName || ''}
+              onCitySelect={(city) => {
+                setCurrentLocation({
+                  lat: city.lat,
+                  lon: city.lon,
+                  city: city.name,
+                  displayName: city.displayName,
+                });
+              }}
+            />
+          </div>
+          <Link
+            to="/air-quality"
+            className="eg-label flex h-12 items-center justify-center bg-[#E9E4D8] px-8 text-evergreen-950 transition-colors hover:bg-sand"
+          >
+            See every pollutant
+          </Link>
         </div>
+      </EvergreenHero>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Location Banner - Persistent */}
         {usingDefaultLocation && (
           <div className="mb-6 bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
@@ -650,7 +716,7 @@ const Dashboard: React.FC = () => {
         )}
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           {/* Today's Risk */}
           <div className="card bg-gradient-to-br from-blue-50 to-white">
             <div className="flex items-center justify-between">
@@ -684,46 +750,11 @@ const Dashboard: React.FC = () => {
             </p>
           </div>
 
-          {/* Air Quality (AQI) */}
-          <div className="card bg-gradient-to-br from-green-50 to-white">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Air Quality (AQI)</p>
-                {airQuality ? (
-                  <>
-                    <p className="text-4xl font-bold text-gray-900 mb-2">
-                      {airQuality.aqi || 'N/A'}
-                    </p>
-                    <span className={clsx(
-                      'px-3 py-1 text-sm font-medium rounded-full',
-                      getAQIColor(airQuality.aqi)
-                    )}>
-                      {getAQIDescription(airQuality.aqi)}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-4xl font-bold text-gray-400 mb-2">--</p>
-                    <span className="px-3 py-1 text-sm font-medium rounded-full bg-gray-100 text-gray-500">
-                      Loading...
-                    </span>
-                  </>
-                )}
-              </div>
-              <CloudIcon className="h-16 w-16 text-green-200" />
-            </div>
-            <Link to="/air-quality" className="text-xs text-primary-600 hover:text-primary-500 mt-3 inline-block">
-              View Details →
-            </Link>
-          </div>
-
           {/* Good Day Challenge - moved next to Air Quality */}
           <CommunityGoodDayChallenge />
 
         </div>
 
-        {/* Location Search - moved from Air Quality page */}
-        <DashboardLocationSearch />
 
         {/* Free Tier Engagement Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
