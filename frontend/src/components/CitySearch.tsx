@@ -58,8 +58,8 @@ const CitySearch: React.FC<CitySearchProps> = ({ onSelectCity, placeholder = 'Se
         `q=${encodeURIComponent(searchQuery)}&` +
         `format=json&` +
         `addressdetails=1&` +
-        `limit=20&` + // Increased limit for better results
-        `countrycodes=us` // Limit to US for better results
+        `limit=20&` +
+        `accept-language=en` // English names; worldwide, not only the US
       );
 
       if (!response.ok) throw new Error('Search failed');
@@ -81,7 +81,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onSelectCity, placeholder = 'Se
                 item.address?.hamlet ||
                 item.name,
           state: item.address?.state,
-          country: item.address?.country || 'USA',
+          country: item.address?.country || '',
           lat: parseFloat(item.lat),
           lon: parseFloat(item.lon),
           display_name: item.display_name
