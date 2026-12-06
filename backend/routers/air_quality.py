@@ -167,6 +167,18 @@ from services.cache_service import cached, cache_service
 router = APIRouter()
 logger = setup_logger()
 
+
+def _within_last_24h(acq_date, acq_time, now=None) -> bool:
+    """FIRMS gives acq_date (YYYY-MM-DD) and acq_time (HHMM, UTC)."""
+    from datetime import datetime, timedelta, timezone
+    try:
+        t = str(acq_time or "0").zfill(4)
+        seen = datetime.strptime(f"{acq_date} {t}", "%Y-%m-%d %H%M").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return True  # keep rows we can't date rather than drop real fires
+    now = now or datetime.now(timezone.utc)
+    return now - seen <= timedelta(hours=24)
+
 class AirQualityService:
     def __init__(self):
         self.airnow_api_key = os.getenv("AIRNOW_API_KEY")
@@ -842,7 +854,9 @@ class AirQualityService:
                 bbox = f"{west:.3f},{south:.3f},{east:.3f},{north:.3f}"
                 rows = []
                 for sensor in ("VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT"):
-                    fire_url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{map_key}/{sensor}/{bbox}/1"
+                    # Day range counts whole UTC dates, so "1" is only today and is
+                    # empty just after midnight UTC. Ask for 2 days and keep the last 24 h.
+                    fire_url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{map_key}/{sensor}/{bbox}/2"
                     fire_response = await client.get(fire_url, timeout=15.0)
                     fire_response.raise_for_status()
                     text = fire_response.text
@@ -864,6 +878,8 @@ class AirQualityService:
                         fire_lat = float(row["latitude"])
                         fire_lon = float(row["longitude"])
                     except (KeyError, TypeError, ValueError):
+                        continue
+                    if not _within_last_24h(row.get("acq_date"), row.get("acq_time")):
                         continue
                     # Both satellites often see the same fire; count each ~1 km spot once.
                     spot = (round(fire_lat, 2), round(fire_lon, 2))
