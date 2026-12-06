@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import ThemeToggle from './ThemeToggle';
 
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-evergreen-950 text-bone border-t border-white/10 py-8 min-h-[400px]">
+    <footer className="eg-night bg-evergreen-950 text-bone border-t border-white/10 py-8 min-h-[400px]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
           {/* Legal Column */}
@@ -130,6 +131,7 @@ const Footer: React.FC = () => {
               &copy; 2025 AuthentiCare. All rights reserved.
             </p>
             <div className="flex items-center space-x-4 mt-4 md:mt-0">
+              <ThemeToggle className="h-10" />
               <a 
                 href="mailto:privacy@authenticai.ai" 
                 className="text-sm text-gray-400 hover:text-sand transition-colors"

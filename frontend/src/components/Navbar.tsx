@@ -4,6 +4,7 @@ import { Disclosure, Menu, Transition } from '@headlessui/react';
 import { Bars3Icon, XMarkIcon, UserCircleIcon, ChevronDownIcon, LockClosedIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../contexts/AuthContext';
 import clsx from 'clsx';
+import ThemeToggle from './ThemeToggle';
 
 const activeNavigation = [
   { name: 'Dashboard', href: '/dashboard' },
@@ -86,7 +87,7 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <Disclosure as="nav" key={userKey} className="theme-evergreen bg-evergreen-950 border-b border-white/10 fixed w-full top-0 z-50">
+    <Disclosure as="nav" key={userKey} className="theme-evergreen eg-night bg-evergreen-950 border-b border-white/10 fixed w-full top-0 z-50">
       {({ open }) => (
         <>
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -286,6 +287,7 @@ const Navbar: React.FC = () => {
                 </div>
               </div>
               <div className="hidden lg:ml-6 lg:flex lg:items-center">
+                <ThemeToggle className="h-10" />
                 <Menu as="div" className="ml-3 relative">
                   <div>
                     <Menu.Button className="bg-white flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-evergreen-950 focus:ring-sand">
@@ -371,7 +373,8 @@ const Navbar: React.FC = () => {
                   </Transition>
                 </Menu>
               </div>
-              <div className="-mr-2 flex items-center lg:hidden">
+              <div className="-mr-2 flex items-center gap-2 lg:hidden">
+                <ThemeToggle className="h-10" showLabel={false} />
                 <Disclosure.Button className="bg-white inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sand">
                   <span className="sr-only">Open main menu</span>
                   {open ? (

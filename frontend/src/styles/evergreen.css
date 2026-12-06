@@ -1,124 +1,163 @@
 /*
- * Evergreen theme. Wrap a page in .theme-evergreen to get dark forest
- * surfaces, bone text, sand accents, serif numbers and letter-spaced labels.
- * Overrides the light Tailwind utilities that child components already use,
- * so existing cards switch over without being rewritten one by one.
+ * Evergreen theme, applied to the whole app from <html class="theme-evergreen eg-night|eg-day">.
+ * Night is the dark forest look; day is the same layout on light paper.
+ * The navbar, footer and page heroes carry .eg-night so they stay dark in both modes.
+ * Rules override the light Tailwind utilities that existing components already use,
+ * so pages switch over without each one being rewritten.
  */
-.theme-evergreen {
+.eg-night {
   --eg-bg: #0B100D;
   --eg-surface: rgba(242, 239, 232, 0.04);
   --eg-surface-2: rgba(242, 239, 232, 0.08);
+  --eg-panel: #121B16;
   --eg-line: rgba(242, 239, 232, 0.16);
+  --eg-field-line: rgba(242, 239, 232, 0.7);
   --eg-text: #F2EFE8;
   --eg-text-2: #D9D4C7;
   --eg-muted: #BDB8AC;
   --eg-faint: #8F8B80;
-  --eg-sand: #C8B58A;
-  background-color: var(--eg-bg);
-  color: var(--eg-text);
-  font-family: 'Montserrat', system-ui, sans-serif;
+  --eg-accent: #C8B58A;
+  --eg-btn-bg: #E9E4D8;
+  --eg-btn-fg: #0B100D;
+  --eg-btn-hover: #C8B58A;
 }
+.eg-day {
+  --eg-bg: #F4F1EA;
+  --eg-surface: #FFFFFF;
+  --eg-surface-2: #ECE8DE;
+  --eg-panel: #FFFFFF;
+  --eg-line: rgba(11, 16, 13, 0.14);
+  --eg-field-line: rgba(11, 16, 13, 0.55);
+  --eg-text: #0B100D;
+  --eg-text-2: #24302A;
+  --eg-muted: #4E5953;
+  --eg-faint: #6B7570;
+  --eg-accent: #7A5F2C;
+  --eg-btn-bg: #16211B;
+  --eg-btn-fg: #F2EFE8;
+  --eg-btn-hover: #2A3A33;
+}
+html.theme-evergreen, html.theme-evergreen body { background-color: var(--eg-bg); color: var(--eg-text); }
+.theme-evergreen body, .theme-evergreen { font-family: 'Montserrat', system-ui, sans-serif; }
+.theme-evergreen .theme-evergreen { background-color: var(--eg-bg); color: var(--eg-text); }
 .eg-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
 .eg-label { font-family: 'Montserrat', system-ui, sans-serif; font-size: 11px; letter-spacing: 0.24em; font-weight: 600; text-transform: uppercase; }
 
 /* Surfaces */
-
 .theme-evergreen .card { background: var(--eg-surface); background-image: none; border: 1px solid var(--eg-line); border-radius: 2px; box-shadow: none; color: var(--eg-text); }
 .theme-evergreen .bg-white, .theme-evergreen .bg-gray-50, .theme-evergreen .bg-slate-50 { background-color: var(--eg-surface); }
 .theme-evergreen .bg-gray-100, .theme-evergreen .bg-slate-100, .theme-evergreen .bg-gray-200, .theme-evergreen .hover\:bg-gray-50:hover, .theme-evergreen .hover\:bg-gray-100:hover { background-color: var(--eg-surface-2); }
+.theme-evergreen .min-h-screen.bg-gray-50, .theme-evergreen .min-h-screen.bg-white { background-color: var(--eg-bg); }
 .theme-evergreen [class*='bg-gradient-to-'] { background-image: none; background-color: var(--eg-surface); }
-.theme-evergreen .shadow, .theme-evergreen .shadow-sm, .theme-evergreen .shadow-md, .theme-evergreen .shadow-lg, .theme-evergreen .shadow-xl { box-shadow: none; }
-.theme-evergreen .border, .theme-evergreen .border-t, .theme-evergreen .border-b, .theme-evergreen .border-l, .theme-evergreen .border-r, .theme-evergreen .border-gray-100, .theme-evergreen .border-gray-200, .theme-evergreen .border-gray-300, .theme-evergreen .divide-gray-200 > * + * { border-color: var(--eg-line); }
+.theme-evergreen .min-h-screen[class*='bg-gradient-to-'] { background-color: var(--eg-bg); }
+.theme-evergreen .shadow, .theme-evergreen .shadow-sm, .theme-evergreen .shadow-md, .theme-evergreen .shadow-lg, .theme-evergreen .shadow-xl, .theme-evergreen .shadow-2xl { box-shadow: none; }
+.theme-evergreen .border, .theme-evergreen .border-t, .theme-evergreen .border-b, .theme-evergreen .border-l, .theme-evergreen .border-r, .theme-evergreen .border-gray-100, .theme-evergreen .border-gray-200, .theme-evergreen .border-gray-300, .theme-evergreen .divide-gray-200 > * + *, .theme-evergreen .divide-gray-100 > * + * { border-color: var(--eg-line); }
+.theme-evergreen .rounded-lg, .theme-evergreen .rounded-xl, .theme-evergreen .rounded-2xl { border-radius: 2px; }
 
 /* Text */
-.theme-evergreen .text-gray-900, .theme-evergreen .text-gray-800, .theme-evergreen .text-black, .theme-evergreen .text-slate-900 { color: var(--eg-text); }
+.theme-evergreen .text-gray-900, .theme-evergreen .text-gray-800, .theme-evergreen .text-black, .theme-evergreen .text-slate-900, .theme-evergreen .text-slate-800 { color: var(--eg-text); }
 .theme-evergreen .text-gray-700, .theme-evergreen .text-slate-700 { color: var(--eg-text-2); }
 .theme-evergreen .text-gray-600, .theme-evergreen .text-gray-500, .theme-evergreen .text-slate-600, .theme-evergreen .text-slate-500 { color: var(--eg-muted); }
 .theme-evergreen .text-gray-400, .theme-evergreen .text-gray-300 { color: var(--eg-faint); }
 .theme-evergreen h3 { font-family: 'Montserrat', system-ui, sans-serif; }
 .theme-evergreen h1, .theme-evergreen h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; letter-spacing: 0.01em; }
+/* Page titles get the hotel-lobby treatment: serif, uppercase, generous size */
+.theme-evergreen main h1.text-3xl, .theme-evergreen main h1.text-4xl, .theme-evergreen main h1.text-2xl { text-transform: uppercase; font-size: 2.75rem; line-height: 1; letter-spacing: 0.02em; }
 .theme-evergreen .text-2xl.font-bold, .theme-evergreen .text-3xl.font-bold, .theme-evergreen .text-4xl.font-bold, .theme-evergreen .text-2xl.font-semibold, .theme-evergreen .text-3xl.font-semibold, .theme-evergreen .text-5xl { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
-.theme-evergreen a.text-primary-600, .theme-evergreen .text-primary-600 { color: var(--eg-sand); }
+.theme-evergreen .text-gradient { background: none; -webkit-text-fill-color: currentColor; color: var(--eg-text); }
+.theme-evergreen a.text-primary-600, .theme-evergreen .text-primary-600, .theme-evergreen .text-blue-600, .theme-evergreen .text-indigo-600 { color: var(--eg-accent); }
 
-/* Colored tints become quiet translucent washes; colored text lightens for contrast */
-.theme-evergreen .bg-green-50, .theme-evergreen .bg-green-100 { background-color: rgba(127,183,126, 0.12); }
-.theme-evergreen .border-green-100, .theme-evergreen .border-green-200, .theme-evergreen .border-green-300, .theme-evergreen .border-green-400 { border-color: rgba(127,183,126, 0.45); }
-.theme-evergreen .text-green-600, .theme-evergreen .text-green-700, .theme-evergreen .text-green-800, .theme-evergreen .text-green-900 { color: #86efac; }
-.theme-evergreen .bg-emerald-50, .theme-evergreen .bg-emerald-100 { background-color: rgba(127,183,126, 0.12); }
-.theme-evergreen .border-emerald-100, .theme-evergreen .border-emerald-200, .theme-evergreen .border-emerald-300, .theme-evergreen .border-emerald-400 { border-color: rgba(127,183,126, 0.45); }
-.theme-evergreen .text-emerald-600, .theme-evergreen .text-emerald-700, .theme-evergreen .text-emerald-800, .theme-evergreen .text-emerald-900 { color: #6ee7b7; }
-.theme-evergreen .bg-teal-50, .theme-evergreen .bg-teal-100 { background-color: rgba(110,180,170, 0.12); }
-.theme-evergreen .border-teal-100, .theme-evergreen .border-teal-200, .theme-evergreen .border-teal-300, .theme-evergreen .border-teal-400 { border-color: rgba(110,180,170, 0.45); }
-.theme-evergreen .text-teal-600, .theme-evergreen .text-teal-700, .theme-evergreen .text-teal-800, .theme-evergreen .text-teal-900 { color: #5eead4; }
-.theme-evergreen .bg-blue-50, .theme-evergreen .bg-blue-100 { background-color: rgba(120,160,210, 0.12); }
-.theme-evergreen .border-blue-100, .theme-evergreen .border-blue-200, .theme-evergreen .border-blue-300, .theme-evergreen .border-blue-400 { border-color: rgba(120,160,210, 0.45); }
-.theme-evergreen .text-blue-600, .theme-evergreen .text-blue-700, .theme-evergreen .text-blue-800, .theme-evergreen .text-blue-900 { color: #93c5fd; }
-.theme-evergreen .bg-sky-50, .theme-evergreen .bg-sky-100 { background-color: rgba(120,170,210, 0.12); }
-.theme-evergreen .border-sky-100, .theme-evergreen .border-sky-200, .theme-evergreen .border-sky-300, .theme-evergreen .border-sky-400 { border-color: rgba(120,170,210, 0.45); }
-.theme-evergreen .text-sky-600, .theme-evergreen .text-sky-700, .theme-evergreen .text-sky-800, .theme-evergreen .text-sky-900 { color: #7dd3fc; }
-.theme-evergreen .bg-indigo-50, .theme-evergreen .bg-indigo-100 { background-color: rgba(140,150,210, 0.12); }
-.theme-evergreen .border-indigo-100, .theme-evergreen .border-indigo-200, .theme-evergreen .border-indigo-300, .theme-evergreen .border-indigo-400 { border-color: rgba(140,150,210, 0.45); }
-.theme-evergreen .text-indigo-600, .theme-evergreen .text-indigo-700, .theme-evergreen .text-indigo-800, .theme-evergreen .text-indigo-900 { color: #a5b4fc; }
-.theme-evergreen .bg-purple-50, .theme-evergreen .bg-purple-100 { background-color: rgba(170,140,200, 0.12); }
-.theme-evergreen .border-purple-100, .theme-evergreen .border-purple-200, .theme-evergreen .border-purple-300, .theme-evergreen .border-purple-400 { border-color: rgba(170,140,200, 0.45); }
-.theme-evergreen .text-purple-600, .theme-evergreen .text-purple-700, .theme-evergreen .text-purple-800, .theme-evergreen .text-purple-900 { color: #d8b4fe; }
-.theme-evergreen .bg-pink-50, .theme-evergreen .bg-pink-100 { background-color: rgba(210,140,180, 0.12); }
-.theme-evergreen .border-pink-100, .theme-evergreen .border-pink-200, .theme-evergreen .border-pink-300, .theme-evergreen .border-pink-400 { border-color: rgba(210,140,180, 0.45); }
-.theme-evergreen .text-pink-600, .theme-evergreen .text-pink-700, .theme-evergreen .text-pink-800, .theme-evergreen .text-pink-900 { color: #f9a8d4; }
-.theme-evergreen .bg-red-50, .theme-evergreen .bg-red-100 { background-color: rgba(220,120,110, 0.12); }
-.theme-evergreen .border-red-100, .theme-evergreen .border-red-200, .theme-evergreen .border-red-300, .theme-evergreen .border-red-400 { border-color: rgba(220,120,110, 0.45); }
-.theme-evergreen .text-red-600, .theme-evergreen .text-red-700, .theme-evergreen .text-red-800, .theme-evergreen .text-red-900 { color: #fca5a5; }
-.theme-evergreen .bg-orange-50, .theme-evergreen .bg-orange-100 { background-color: rgba(220,150,100, 0.12); }
-.theme-evergreen .border-orange-100, .theme-evergreen .border-orange-200, .theme-evergreen .border-orange-300, .theme-evergreen .border-orange-400 { border-color: rgba(220,150,100, 0.45); }
-.theme-evergreen .text-orange-600, .theme-evergreen .text-orange-700, .theme-evergreen .text-orange-800, .theme-evergreen .text-orange-900 { color: #fdba74; }
-.theme-evergreen .bg-amber-50, .theme-evergreen .bg-amber-100 { background-color: rgba(227,185,138, 0.12); }
-.theme-evergreen .border-amber-100, .theme-evergreen .border-amber-200, .theme-evergreen .border-amber-300, .theme-evergreen .border-amber-400 { border-color: rgba(227,185,138, 0.45); }
-.theme-evergreen .text-amber-600, .theme-evergreen .text-amber-700, .theme-evergreen .text-amber-800, .theme-evergreen .text-amber-900 { color: #fcd34d; }
-.theme-evergreen .bg-yellow-50, .theme-evergreen .bg-yellow-100 { background-color: rgba(227,207,126, 0.12); }
-.theme-evergreen .border-yellow-100, .theme-evergreen .border-yellow-200, .theme-evergreen .border-yellow-300, .theme-evergreen .border-yellow-400 { border-color: rgba(227,207,126, 0.45); }
-.theme-evergreen .text-yellow-600, .theme-evergreen .text-yellow-700, .theme-evergreen .text-yellow-800, .theme-evergreen .text-yellow-900 { color: #fde047; }
-.theme-evergreen .bg-cyan-50, .theme-evergreen .bg-cyan-100 { background-color: rgba(110,180,200, 0.12); }
-.theme-evergreen .border-cyan-100, .theme-evergreen .border-cyan-200, .theme-evergreen .border-cyan-300, .theme-evergreen .border-cyan-400 { border-color: rgba(110,180,200, 0.45); }
-.theme-evergreen .text-cyan-600, .theme-evergreen .text-cyan-700, .theme-evergreen .text-cyan-800, .theme-evergreen .text-cyan-900 { color: #67e8f9; }
-.theme-evergreen .bg-primary-50, .theme-evergreen .bg-primary-100 { background-color: rgba(120,160,210, 0.12); }
-.theme-evergreen .border-primary-100, .theme-evergreen .border-primary-200, .theme-evergreen .border-primary-300, .theme-evergreen .border-primary-400 { border-color: rgba(120,160,210, 0.45); }
-.theme-evergreen .text-primary-600, .theme-evergreen .text-primary-700, .theme-evergreen .text-primary-800, .theme-evergreen .text-primary-900 { color: #93c5fd; }
-.theme-evergreen .bg-success-50, .theme-evergreen .bg-success-100 { background-color: rgba(127,183,126, 0.12); }
-.theme-evergreen .border-success-100, .theme-evergreen .border-success-200, .theme-evergreen .border-success-300, .theme-evergreen .border-success-400 { border-color: rgba(127,183,126, 0.45); }
-.theme-evergreen .text-success-600, .theme-evergreen .text-success-700, .theme-evergreen .text-success-800, .theme-evergreen .text-success-900 { color: #86efac; }
-.theme-evergreen .bg-warning-50, .theme-evergreen .bg-warning-100 { background-color: rgba(227,185,138, 0.12); }
-.theme-evergreen .border-warning-100, .theme-evergreen .border-warning-200, .theme-evergreen .border-warning-300, .theme-evergreen .border-warning-400 { border-color: rgba(227,185,138, 0.45); }
-.theme-evergreen .text-warning-600, .theme-evergreen .text-warning-700, .theme-evergreen .text-warning-800, .theme-evergreen .text-warning-900 { color: #fcd34d; }
-.theme-evergreen .bg-danger-50, .theme-evergreen .bg-danger-100 { background-color: rgba(220,120,110, 0.12); }
-.theme-evergreen .border-danger-100, .theme-evergreen .border-danger-200, .theme-evergreen .border-danger-300, .theme-evergreen .border-danger-400 { border-color: rgba(220,120,110, 0.45); }
-.theme-evergreen .text-danger-600, .theme-evergreen .text-danger-700, .theme-evergreen .text-danger-800, .theme-evergreen .text-danger-900 { color: #fca5a5; }
-.theme-evergreen .bg-lime-50, .theme-evergreen .bg-lime-100 { background-color: rgba(170,200,110, 0.12); }
-.theme-evergreen .border-lime-100, .theme-evergreen .border-lime-200, .theme-evergreen .border-lime-300, .theme-evergreen .border-lime-400 { border-color: rgba(170,200,110, 0.45); }
-.theme-evergreen .text-lime-600, .theme-evergreen .text-lime-700, .theme-evergreen .text-lime-800, .theme-evergreen .text-lime-900 { color: #bef264; }
-.theme-evergreen .bg-rose-50, .theme-evergreen .bg-rose-100 { background-color: rgba(220,130,150, 0.12); }
-.theme-evergreen .border-rose-100, .theme-evergreen .border-rose-200, .theme-evergreen .border-rose-300, .theme-evergreen .border-rose-400 { border-color: rgba(220,130,150, 0.45); }
-.theme-evergreen .text-rose-600, .theme-evergreen .text-rose-700, .theme-evergreen .text-rose-800, .theme-evergreen .text-rose-900 { color: #fda4af; }
-.theme-evergreen .bg-violet-50, .theme-evergreen .bg-violet-100 { background-color: rgba(160,140,210, 0.12); }
-.theme-evergreen .border-violet-100, .theme-evergreen .border-violet-200, .theme-evergreen .border-violet-300, .theme-evergreen .border-violet-400 { border-color: rgba(160,140,210, 0.45); }
-.theme-evergreen .text-violet-600, .theme-evergreen .text-violet-700, .theme-evergreen .text-violet-800, .theme-evergreen .text-violet-900 { color: #c4b5fd; }
+/* Night only: colored tints become quiet washes and colored text lightens for contrast. Day keeps Tailwind's own tints. */
+.eg-night .bg-green-50, .eg-night .bg-green-100 { background-color: rgba(127,183,126, 0.12); }
+.eg-night .border-green-100, .eg-night .border-green-200, .eg-night .border-green-300, .eg-night .border-green-400 { border-color: rgba(127,183,126, 0.45); }
+.eg-night .text-green-600, .eg-night .text-green-700, .eg-night .text-green-800, .eg-night .text-green-900 { color: #86efac; }
+.eg-night .bg-emerald-50, .eg-night .bg-emerald-100 { background-color: rgba(127,183,126, 0.12); }
+.eg-night .border-emerald-100, .eg-night .border-emerald-200, .eg-night .border-emerald-300, .eg-night .border-emerald-400 { border-color: rgba(127,183,126, 0.45); }
+.eg-night .text-emerald-600, .eg-night .text-emerald-700, .eg-night .text-emerald-800, .eg-night .text-emerald-900 { color: #6ee7b7; }
+.eg-night .bg-teal-50, .eg-night .bg-teal-100 { background-color: rgba(110,180,170, 0.12); }
+.eg-night .border-teal-100, .eg-night .border-teal-200, .eg-night .border-teal-300, .eg-night .border-teal-400 { border-color: rgba(110,180,170, 0.45); }
+.eg-night .text-teal-600, .eg-night .text-teal-700, .eg-night .text-teal-800, .eg-night .text-teal-900 { color: #5eead4; }
+.eg-night .bg-blue-50, .eg-night .bg-blue-100 { background-color: rgba(120,160,210, 0.12); }
+.eg-night .border-blue-100, .eg-night .border-blue-200, .eg-night .border-blue-300, .eg-night .border-blue-400 { border-color: rgba(120,160,210, 0.45); }
+.eg-night .text-blue-600, .eg-night .text-blue-700, .eg-night .text-blue-800, .eg-night .text-blue-900 { color: #93c5fd; }
+.eg-night .bg-sky-50, .eg-night .bg-sky-100 { background-color: rgba(120,170,210, 0.12); }
+.eg-night .border-sky-100, .eg-night .border-sky-200, .eg-night .border-sky-300, .eg-night .border-sky-400 { border-color: rgba(120,170,210, 0.45); }
+.eg-night .text-sky-600, .eg-night .text-sky-700, .eg-night .text-sky-800, .eg-night .text-sky-900 { color: #7dd3fc; }
+.eg-night .bg-indigo-50, .eg-night .bg-indigo-100 { background-color: rgba(140,150,210, 0.12); }
+.eg-night .border-indigo-100, .eg-night .border-indigo-200, .eg-night .border-indigo-300, .eg-night .border-indigo-400 { border-color: rgba(140,150,210, 0.45); }
+.eg-night .text-indigo-600, .eg-night .text-indigo-700, .eg-night .text-indigo-800, .eg-night .text-indigo-900 { color: #a5b4fc; }
+.eg-night .bg-purple-50, .eg-night .bg-purple-100 { background-color: rgba(170,140,200, 0.12); }
+.eg-night .border-purple-100, .eg-night .border-purple-200, .eg-night .border-purple-300, .eg-night .border-purple-400 { border-color: rgba(170,140,200, 0.45); }
+.eg-night .text-purple-600, .eg-night .text-purple-700, .eg-night .text-purple-800, .eg-night .text-purple-900 { color: #d8b4fe; }
+.eg-night .bg-pink-50, .eg-night .bg-pink-100 { background-color: rgba(210,140,180, 0.12); }
+.eg-night .border-pink-100, .eg-night .border-pink-200, .eg-night .border-pink-300, .eg-night .border-pink-400 { border-color: rgba(210,140,180, 0.45); }
+.eg-night .text-pink-600, .eg-night .text-pink-700, .eg-night .text-pink-800, .eg-night .text-pink-900 { color: #f9a8d4; }
+.eg-night .bg-red-50, .eg-night .bg-red-100 { background-color: rgba(220,120,110, 0.12); }
+.eg-night .border-red-100, .eg-night .border-red-200, .eg-night .border-red-300, .eg-night .border-red-400 { border-color: rgba(220,120,110, 0.45); }
+.eg-night .text-red-600, .eg-night .text-red-700, .eg-night .text-red-800, .eg-night .text-red-900 { color: #fca5a5; }
+.eg-night .bg-orange-50, .eg-night .bg-orange-100 { background-color: rgba(220,150,100, 0.12); }
+.eg-night .border-orange-100, .eg-night .border-orange-200, .eg-night .border-orange-300, .eg-night .border-orange-400 { border-color: rgba(220,150,100, 0.45); }
+.eg-night .text-orange-600, .eg-night .text-orange-700, .eg-night .text-orange-800, .eg-night .text-orange-900 { color: #fdba74; }
+.eg-night .bg-amber-50, .eg-night .bg-amber-100 { background-color: rgba(227,185,138, 0.12); }
+.eg-night .border-amber-100, .eg-night .border-amber-200, .eg-night .border-amber-300, .eg-night .border-amber-400 { border-color: rgba(227,185,138, 0.45); }
+.eg-night .text-amber-600, .eg-night .text-amber-700, .eg-night .text-amber-800, .eg-night .text-amber-900 { color: #fcd34d; }
+.eg-night .bg-yellow-50, .eg-night .bg-yellow-100 { background-color: rgba(227,207,126, 0.12); }
+.eg-night .border-yellow-100, .eg-night .border-yellow-200, .eg-night .border-yellow-300, .eg-night .border-yellow-400 { border-color: rgba(227,207,126, 0.45); }
+.eg-night .text-yellow-600, .eg-night .text-yellow-700, .eg-night .text-yellow-800, .eg-night .text-yellow-900 { color: #fde047; }
+.eg-night .bg-cyan-50, .eg-night .bg-cyan-100 { background-color: rgba(110,180,200, 0.12); }
+.eg-night .border-cyan-100, .eg-night .border-cyan-200, .eg-night .border-cyan-300, .eg-night .border-cyan-400 { border-color: rgba(110,180,200, 0.45); }
+.eg-night .text-cyan-600, .eg-night .text-cyan-700, .eg-night .text-cyan-800, .eg-night .text-cyan-900 { color: #67e8f9; }
+.eg-night .bg-primary-50, .eg-night .bg-primary-100 { background-color: rgba(120,160,210, 0.12); }
+.eg-night .border-primary-100, .eg-night .border-primary-200, .eg-night .border-primary-300, .eg-night .border-primary-400 { border-color: rgba(120,160,210, 0.45); }
+.eg-night .text-primary-600, .eg-night .text-primary-700, .eg-night .text-primary-800, .eg-night .text-primary-900 { color: #93c5fd; }
+.eg-night .bg-success-50, .eg-night .bg-success-100 { background-color: rgba(127,183,126, 0.12); }
+.eg-night .border-success-100, .eg-night .border-success-200, .eg-night .border-success-300, .eg-night .border-success-400 { border-color: rgba(127,183,126, 0.45); }
+.eg-night .text-success-600, .eg-night .text-success-700, .eg-night .text-success-800, .eg-night .text-success-900 { color: #86efac; }
+.eg-night .bg-warning-50, .eg-night .bg-warning-100 { background-color: rgba(227,185,138, 0.12); }
+.eg-night .border-warning-100, .eg-night .border-warning-200, .eg-night .border-warning-300, .eg-night .border-warning-400 { border-color: rgba(227,185,138, 0.45); }
+.eg-night .text-warning-600, .eg-night .text-warning-700, .eg-night .text-warning-800, .eg-night .text-warning-900 { color: #fcd34d; }
+.eg-night .bg-danger-50, .eg-night .bg-danger-100 { background-color: rgba(220,120,110, 0.12); }
+.eg-night .border-danger-100, .eg-night .border-danger-200, .eg-night .border-danger-300, .eg-night .border-danger-400 { border-color: rgba(220,120,110, 0.45); }
+.eg-night .text-danger-600, .eg-night .text-danger-700, .eg-night .text-danger-800, .eg-night .text-danger-900 { color: #fca5a5; }
+.eg-night .bg-lime-50, .eg-night .bg-lime-100 { background-color: rgba(170,200,110, 0.12); }
+.eg-night .border-lime-100, .eg-night .border-lime-200, .eg-night .border-lime-300, .eg-night .border-lime-400 { border-color: rgba(170,200,110, 0.45); }
+.eg-night .text-lime-600, .eg-night .text-lime-700, .eg-night .text-lime-800, .eg-night .text-lime-900 { color: #bef264; }
+.eg-night .bg-rose-50, .eg-night .bg-rose-100 { background-color: rgba(220,130,150, 0.12); }
+.eg-night .border-rose-100, .eg-night .border-rose-200, .eg-night .border-rose-300, .eg-night .border-rose-400 { border-color: rgba(220,130,150, 0.45); }
+.eg-night .text-rose-600, .eg-night .text-rose-700, .eg-night .text-rose-800, .eg-night .text-rose-900 { color: #fda4af; }
+.eg-night .bg-violet-50, .eg-night .bg-violet-100 { background-color: rgba(160,140,210, 0.12); }
+.eg-night .border-violet-100, .eg-night .border-violet-200, .eg-night .border-violet-300, .eg-night .border-violet-400 { border-color: rgba(160,140,210, 0.45); }
+.eg-night .text-violet-600, .eg-night .text-violet-700, .eg-night .text-violet-800, .eg-night .text-violet-900 { color: #c4b5fd; }
 
 /* Controls */
-.theme-evergreen input:not([type=checkbox]):not([type=radio]), .theme-evergreen select, .theme-evergreen textarea { background-color: transparent; color: var(--eg-text); border: 1px solid rgba(242, 239, 232, 0.7); border-radius: 0; }
+.theme-evergreen input:not([type=checkbox]):not([type=radio]):not([type=range]), .theme-evergreen select, .theme-evergreen textarea { background-color: transparent; color: var(--eg-text); border: 1px solid var(--eg-field-line); border-radius: 0; }
+.theme-evergreen select option { background-color: var(--eg-panel); color: var(--eg-text); }
 .theme-evergreen input::placeholder, .theme-evergreen textarea::placeholder { color: var(--eg-muted); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 18px; }
-.theme-evergreen input:focus, .theme-evergreen select:focus, .theme-evergreen textarea:focus { outline: 2px solid var(--eg-sand); outline-offset: 2px; border-color: var(--eg-text); box-shadow: none; }
-.theme-evergreen .btn-primary, .theme-evergreen .btn-success { background: #E9E4D8; color: #0B100D; border-radius: 0; text-transform: uppercase; letter-spacing: 0.24em; font-family: 'Montserrat', system-ui, sans-serif; font-size: 11px; font-weight: 600; box-shadow: none; }
-.theme-evergreen .btn-primary:hover, .theme-evergreen .btn-success:hover { background: var(--eg-sand); }
-.theme-evergreen .btn-outline, .theme-evergreen .btn-secondary { background: transparent; color: var(--eg-text); border: 1px solid rgba(242, 239, 232, 0.7); border-radius: 0; }
+.theme-evergreen input:focus, .theme-evergreen select:focus, .theme-evergreen textarea:focus { outline: 2px solid var(--eg-accent); outline-offset: 2px; border-color: var(--eg-text); box-shadow: none; }
+.theme-evergreen input[type=checkbox], .theme-evergreen input[type=radio], .theme-evergreen input[type=range] { accent-color: var(--eg-accent); }
+.theme-evergreen .btn-primary, .theme-evergreen .btn-success, .theme-evergreen .bg-primary-600, .theme-evergreen .bg-blue-600, .theme-evergreen .bg-indigo-600 { background: var(--eg-btn-bg); color: var(--eg-btn-fg); border-radius: 0; box-shadow: none; }
+.theme-evergreen .btn-primary, .theme-evergreen .btn-success { text-transform: uppercase; letter-spacing: 0.24em; font-family: 'Montserrat', system-ui, sans-serif; font-size: 11px; font-weight: 600; }
+.theme-evergreen .btn-primary:hover, .theme-evergreen .btn-success:hover, .theme-evergreen .hover\:bg-primary-700:hover, .theme-evergreen .hover\:bg-blue-700:hover, .theme-evergreen .hover\:bg-indigo-700:hover { background: var(--eg-btn-hover); }
+.theme-evergreen .btn-outline, .theme-evergreen .btn-secondary { background: transparent; color: var(--eg-text); border: 1px solid var(--eg-field-line); border-radius: 0; }
 
-/* Leaflet: darken OpenStreetMap tiles without touching the hazard overlays */
-.theme-evergreen .leaflet-container { background: #0F1A1F; font-family: 'Montserrat', system-ui, sans-serif; }
-.theme-evergreen .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.35); }
-.theme-evergreen .leaflet-control-layers, .theme-evergreen .leaflet-bar a, .theme-evergreen .leaflet-popup-content-wrapper, .theme-evergreen .leaflet-popup-tip { background: #121B16; color: var(--eg-text); border-color: var(--eg-line); }
-.theme-evergreen .leaflet-control-attribution { background: rgba(11, 16, 13, 0.75); color: var(--eg-muted); }
-.theme-evergreen .leaflet-control-attribution a { color: var(--eg-sand); }
+/* Floating panels (dropdowns, menus, modals) need an opaque surface */
+.theme-evergreen .absolute.bg-white, .theme-evergreen .fixed.bg-white, .theme-evergreen [role=dialog] .bg-white { background-color: var(--eg-panel); border: 1px solid var(--eg-line); }
+.theme-evergreen [class*='hover:bg-']:hover, .theme-evergreen [class*='focus:bg-']:focus { background-color: var(--eg-surface-2); }
+
+/* Leaflet: in night mode darken OpenStreetMap tiles without touching the hazard overlays */
+.eg-night .leaflet-container { background: #0F1A1F; }
+.eg-night .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.35); }
+.theme-evergreen .leaflet-container { font-family: 'Montserrat', system-ui, sans-serif; }
+.theme-evergreen .leaflet-control-layers, .theme-evergreen .leaflet-bar a, .theme-evergreen .leaflet-popup-content-wrapper, .theme-evergreen .leaflet-popup-tip { background: var(--eg-panel); color: var(--eg-text); border-color: var(--eg-line); }
+.theme-evergreen .leaflet-control-attribution { background: var(--eg-panel); color: var(--eg-muted); }
+.theme-evergreen .leaflet-control-attribution a { color: var(--eg-accent); }
 
 @media (prefers-reduced-motion: reduce) { .theme-evergreen * { transition: none !important; animation: none !important; } }
 
-/* Floating panels (dropdowns, menus) need an opaque surface */
-.theme-evergreen .absolute.bg-white, .theme-evergreen .fixed.bg-white { background-color: #121B16; border: 1px solid var(--eg-line); }
-.theme-evergreen [class*="hover:bg-"]:hover, .theme-evergreen [class*="focus:bg-"]:focus { background-color: var(--eg-surface-2); }
+/* Bold colored gradient banners and buttons (white text on purple/blue) become dark forest bands in both modes */
+.theme-evergreen [class*='bg-gradient-to-'][class*='text-white'] { background-image: none; background-color: #16211B; color: #F2EFE8; border: 1px solid rgba(242, 239, 232, 0.16); }
+.theme-evergreen button[class*='bg-gradient-to-'][class*='text-white'], .theme-evergreen a[class*='bg-gradient-to-'][class*='text-white'] { background-color: var(--eg-btn-bg); color: var(--eg-btn-fg); border-radius: 0; transform: none; }
+.theme-evergreen button[class*='bg-gradient-to-'][class*='text-white'] *, .theme-evergreen a[class*='bg-gradient-to-'][class*='text-white'] * { color: inherit; }
+.theme-evergreen [class*='bg-gradient-to-'][class*='text-white'] .text-gray-900, .theme-evergreen [class*='bg-gradient-to-'][class*='text-white'] .text-gray-700 { color: #F2EFE8; }
+/* Solid primary buttons follow the mode's button colors, text included */
+.theme-evergreen :is(.bg-primary-600, .bg-blue-600, .bg-indigo-600), .theme-evergreen :is(.bg-primary-600, .bg-blue-600, .bg-indigo-600) * { color: var(--eg-btn-fg); }
