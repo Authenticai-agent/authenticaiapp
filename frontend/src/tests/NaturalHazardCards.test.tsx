@@ -80,3 +80,48 @@ test('wind direction names where the wind comes from', () => {
   render(<WindDirection deg={270} />);
   expect(screen.getByText('from W')).toBeInTheDocument();
 });
+
+test('shows hurricanes, tornadoes, tsunamis, volcanoes and heat', () => {
+  const extra: NaturalHazards = {
+    ...base,
+    tropical_cyclones: {
+      available: true, level: 'high', radius_km: 1500, active_worldwide: 2, alerts: [], source: 'GDACS',
+      nearest: { name: 'Hurricane Example', distance_km: 420, severity: 'Category 3' },
+    },
+    tornado: {
+      available: true, level: 'severe', probability_pct: 10,
+      severe_storm_outlook: { code: 'ENH', label: 'Enhanced Risk' },
+      alerts: [{ event: 'Tornado Warning', category: 'tornado', level: 'severe' }],
+    },
+    tsunami: {
+      available: true, level: 'none', radius_km: 3000, alerts: [], coverage_note: 'Pacific and US coasts.',
+      latest: { region: 'Haines, Alaska', updated: new Date().toISOString(), category: 'Information', magnitude: 5.2, level: 'none', distance_km: 797 },
+    },
+    volcano: {
+      available: true, level: 'moderate', radius_km: 300, alerts: [],
+      nearest: { name: 'Kilauea', distance_km: 40, alert_level: 'Advisory' },
+    },
+    temperature: {
+      available: true, level: 'high', heat_level: 'high', cold_level: 'none',
+      feels_like_max_today_c: 41, feels_like_min_today_c: 27,
+    },
+  };
+  render(<NaturalHazardCards hazards={extra} loading={false} />);
+  expect(screen.getByText('420 km away')).toBeInTheDocument();
+  expect(screen.getByText('10%')).toBeInTheDocument();
+  expect(screen.getByText('Tornado Warning')).toBeInTheDocument();
+  expect(screen.getByText('Information')).toBeInTheDocument();
+  expect(screen.getByText('Kilauea')).toBeInTheDocument();
+  expect(screen.getByText('106°F')).toBeInTheDocument();
+});
+
+test('outside the US the tornado card explains instead of showing zero', () => {
+  render(
+    <NaturalHazardCards
+      hazards={{ ...base, in_us: false, tornado: { available: false, level: null, note: US_ONLY('tornado outlook') } }}
+      loading={false}
+    />,
+  );
+  expect(screen.getByText(US_ONLY('tornado outlook'))).toBeInTheDocument();
+  expect(screen.queryByText('Tornado chance nearby')).not.toBeInTheDocument();
+});

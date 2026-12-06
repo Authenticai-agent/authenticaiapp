@@ -172,7 +172,7 @@ def test_no_earthquakes_is_level_none_not_missing():
     ("Blizzard Warning", "winter", "high"),
     ("Wind Advisory", "wind", "low"),
     ("Extreme Wind Warning", "wind", "high"),
-    ("Tornado Emergency", "other", "severe"),
+    ("Tornado Emergency", "tornado", "severe"),
 ])
 def test_nws_alert_classification(event, category, level):
     assert nh.alert_category(event) == category
