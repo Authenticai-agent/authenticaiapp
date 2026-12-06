@@ -46,7 +46,7 @@ async def get_daily_briefing_test(
         return {
             "briefing": briefing,
             "risk_score": risk_score,
-            "risk_level": "high" if risk_score > 60 else "moderate" if risk_score > 30 else "low",
+            "risk_level": risk_analysis['risk_level'],
             "top_factors": top_factors,
             "timestamp": datetime.utcnow().isoformat(),
             "engine": "premium-lean-unified"
@@ -57,38 +57,4 @@ async def get_daily_briefing_test(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate briefing"
-        )
-
-@router.get("/recommendations", response_model=Dict[str, Any])
-async def get_todays_recommendations():
-    """Today's personalized recommendations"""
-    try:
-        environmental_data = {
-            'pm25': 31.8,
-            'ozone': 142.5,
-            'no2': 35.2,
-            'humidity': 58.0,
-            'temperature': 24.1,
-            'pollen_level': 38.0
-        }
-        
-        user_profile = {
-            'allergies': ['pollen'],
-            'asthma_severity': 'mild',
-            'triggers': ['pm25', 'ozone']
-        }
-        
-        recommendations = premium_lean_engine.generate_personalized_recommendations(environmental_data, user_profile)
-        
-        return {
-            "recommendations": recommendations,
-            "environmental_summary": environmental_data,
-            "timestamp": datetime.utcnow().isoformat()
-        }
-        
-    except Exception as e:
-        logger.error(f"Error getting recommendations: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to get recommendations"
         )

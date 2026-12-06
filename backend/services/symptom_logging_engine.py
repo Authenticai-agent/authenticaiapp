@@ -295,37 +295,35 @@ class SymptomLoggingEngine:
             weather = env_data.get('weather', {})
             pollen = env_data.get('pollen', {})
             
-            # Air quality features
-            features.extend([
-                air_quality.get('pm25', 0),
-                air_quality.get('pm10', 0),
-                air_quality.get('ozone', 0),
-                air_quality.get('no2', 0),
-                air_quality.get('so2', 0),
-                air_quality.get('co', 0),
-                air_quality.get('nh3', 0),
-                air_quality.get('aqi', 50)
-            ])
-            
-            # Weather features
-            features.extend([
-                weather.get('temperature', 20),
-                weather.get('humidity', 50),
-                weather.get('wind_speed', 5),
-                weather.get('uv_index', 5)
-            ])
-            
-            # Pollen features
-            features.extend([
-                pollen.get('tree', 0),
-                pollen.get('grass', 0),
-                pollen.get('weed', 0),
-                pollen.get('mold', 0)
-            ])
+            # Measured readings only: a log missing any of them is skipped
+            # rather than filled with assumed values.
+            readings = [
+                air_quality.get('pm25'),
+                air_quality.get('pm10'),
+                air_quality.get('ozone'),
+                air_quality.get('no2'),
+                air_quality.get('so2'),
+                air_quality.get('co'),
+                air_quality.get('nh3'),
+                air_quality.get('aqi'),
+                weather.get('temperature'),
+                weather.get('humidity'),
+                weather.get('wind_speed'),
+                weather.get('uv_index'),
+                pollen.get('tree'),
+                pollen.get('grass'),
+                pollen.get('weed'),
+                pollen.get('mold'),
+            ]
+            if any(value is None for value in readings):
+                return None
+            features.extend(readings)
             
             # User profile features
             user_profile = log.get('user_profile', {})
-            age = user_profile.get('age', 30)
+            age = user_profile.get('age')
+            if age is None:
+                return None
             asthma_severity = user_profile.get('asthma_severity', 'moderate')
             allergies = user_profile.get('allergies', [])
             triggers = user_profile.get('triggers', [])
@@ -520,7 +518,7 @@ class SymptomLoggingEngine:
                 return {
                     'personalized': False,
                     'reason': 'No personalized model available',
-                    'fallback_risk': 50.0
+                    'fallback_risk': None
                 }
             
             # Load user's personalized model
@@ -537,7 +535,7 @@ class SymptomLoggingEngine:
                 return {
                     'personalized': False,
                     'reason': 'Unable to extract features',
-                    'fallback_risk': 50.0
+                    'fallback_risk': None
                 }
             
             # Make prediction
@@ -559,7 +557,7 @@ class SymptomLoggingEngine:
             return {
                 'personalized': False,
                 'error': str(e),
-                'fallback_risk': 50.0
+                'fallback_risk': None
             }
     
     def _calculate_prediction_confidence(self, user_id: str) -> float:

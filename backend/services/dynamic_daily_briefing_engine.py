@@ -13,12 +13,23 @@ No two briefings are the same: they evolve daily with changing air quality and p
 from typing import Dict, List, Any
 from datetime import datetime
 import logging
+import math
 from services.health_knowledge_base import health_kb
 from services.wellness_variations import wellness_variations
 from services.action_variations import action_variations
 from services.gemini_service import gemini_service
 
 logger = logging.getLogger(__name__)
+
+
+def _measured(data: Dict, key: str) -> float:
+    """Return a reading from the sources, or NaN when it was not returned.
+
+    NaN fails every threshold comparison, so advice that needs a missing
+    reading is skipped instead of being computed from an assumed value.
+    """
+    value = data.get(key)
+    return float('nan') if value is None else value
 
 class DynamicDailyBriefingEngine:
     """
@@ -241,20 +252,20 @@ class DynamicDailyBriefingEngine:
         parts = []
         
         # Extract ALL environmental data
-        pm25 = data.get('pm25', 0)
-        pm10 = data.get('pm10', 0)
-        ozone = data.get('ozone', 0)
-        no2 = data.get('no2', 0)
-        so2 = data.get('so2', 0)
-        co = data.get('co', 0)
-        nh3 = data.get('nh3', 0)
-        pollen = data.get('pollen_level', 0)
-        humidity = data.get('humidity', 50)
-        temperature = data.get('temperature', 20)
-        wind_speed = data.get('wind_speed', 0)
-        pressure = data.get('pressure', 1013)
-        precipitation = data.get('precipitation', 0)
-        uv_index = data.get('uv_index', 0)
+        pm25 = _measured(data, 'pm25')
+        pm10 = _measured(data, 'pm10')
+        ozone = _measured(data, 'ozone')
+        no2 = _measured(data, 'no2')
+        so2 = _measured(data, 'so2')
+        co = _measured(data, 'co')
+        nh3 = _measured(data, 'nh3')
+        pollen = _measured(data, 'pollen_level')
+        humidity = _measured(data, 'humidity')
+        temperature = _measured(data, 'temperature')
+        wind_speed = _measured(data, 'wind_speed')
+        pressure = _measured(data, 'pressure')
+        precipitation = _measured(data, 'precipitation')
+        uv_index = _measured(data, 'uv_index')
         
         # PM2.5 insights with health effects - context-aware messaging
         if pm25 > self.thresholds['pm25']['epa_unhealthy']:
@@ -263,7 +274,7 @@ class DynamicDailyBriefingEngine:
             parts.append(f"Tiny particles (PM2.5) are {pm25:.1f} - MODERATE. Health effects: Irritates airways, causes coughing and chest tightness during exercise. Sensitive individuals may experience shortness of breath.")
         elif pm25 > self.thresholds['pm25']['who_safe']:
             parts.append(f"Tiny particles (PM2.5) are {pm25:.1f} - slightly elevated. Health effects: May cause mild throat irritation and increased mucus production in sensitive individuals.")
-        else:
+        elif not math.isnan(pm25):
             # Check if other pollutants are high - if so, clarify PM2.5 is good but not the whole picture
             if ozone > 80 or no2 > 80 or pollen > 60:
                 parts.append(f"Tiny particles (PM2.5) are {pm25:.1f} - EXCELLENT ✓. However, other pollutants are elevated (see below).")
@@ -372,7 +383,6 @@ class DynamicDailyBriefingEngine:
         # Weather + pollutant interactions with detailed health effects (LOWER THRESHOLDS)
         
         # PM2.5 + PM10 interaction
-        pm10 = data.get('pm10', 0)
         if pm25 > 15 and pm10 > 50:
             synergies.append(f"⚠️ PM2.5 ({pm25:.1f}) + PM10 ({pm10:.1f}) INTERACTION: Fine + coarse particles together. Health effects: PM2.5 penetrates deep into lungs while PM10 irritates upper airways. Combined effect causes coughing, wheezing, and increased mucus production. 40% worse than either alone.")
         
@@ -475,19 +485,23 @@ class DynamicDailyBriefingEngine:
         if synergies:
             parts.extend(synergies)
         
-        return " | ".join(parts) if parts else f"Air quality is excellent today (PM2.5: {pm25:.1f} µg/m³, Ozone: {ozone:.0f} ppb). Perfect conditions for outdoor activities."
+        if parts:
+            return " | ".join(parts)
+        if math.isnan(pm25) or math.isnan(ozone):
+            return "Air quality readings are not available right now."
+        return f"Air quality is excellent today (PM2.5: {pm25:.1f} µg/m³, Ozone: {ozone:.0f} ppb). Perfect conditions for outdoor activities."
     
     def _determine_primary_risk(self, data: Dict) -> str:
         """Determine the primary environmental risk driver with user-friendly name"""
-        pm25 = data.get('pm25', 0)
-        pm10 = data.get('pm10', 0)
-        ozone = data.get('ozone', 0)
-        pollen = data.get('pollen_level', 0)
-        no2 = data.get('no2', 0)
-        so2 = data.get('so2', 0)
-        co = data.get('co', 0)
-        temperature = data.get('temperature', 20)
-        humidity = data.get('humidity', 50)
+        pm25 = _measured(data, 'pm25')
+        pm10 = _measured(data, 'pm10')
+        ozone = _measured(data, 'ozone')
+        pollen = _measured(data, 'pollen_level')
+        no2 = _measured(data, 'no2')
+        so2 = _measured(data, 'so2')
+        co = _measured(data, 'co')
+        temperature = _measured(data, 'temperature')
+        humidity = _measured(data, 'humidity')
         
         # Map pollutants to user-friendly names
         risk_names = {
@@ -1034,8 +1048,8 @@ class DynamicDailyBriefingEngine:
         """Generate midday check-in (afternoon planning)"""
         user_name = profile.get('name', 'there')
         
-        ozone = data.get('ozone', 0)
-        pm25 = data.get('pm25', 0)
+        ozone = _measured(data, 'ozone')
+        pm25 = _measured(data, 'pm25')
         
         briefing = f"Midday Update, {user_name}! 🌤️\n\n"
         
@@ -1045,9 +1059,11 @@ class DynamicDailyBriefingEngine:
         elif pm25 > 35:
             briefing += f"⚠️ PM2.5 remains elevated ({pm25:.0f} μg/m³).\n"
             briefing += "Recommendation: Continue indoor activities. Use N95 mask if you must go out.\n\n"
-        else:
+        elif score is not None:
             briefing += f"✅ Conditions are manageable (Risk: {score:.0f}/100).\n"
             briefing += "Afternoon outdoor activity is okay with normal precautions.\n\n"
+        else:
+            briefing += "Air quality readings are not available right now, so there's no risk score for this afternoon.\n\n"
         
         briefing += "Evening forecast: Check back at 6 PM for tomorrow's outlook."
         
@@ -1058,7 +1074,10 @@ class DynamicDailyBriefingEngine:
         user_name = profile.get('name', 'there')
         
         briefing = f"Evening Reflection, {user_name}! 🌙\n\n"
-        briefing += f"Today's conditions: Risk was {score:.0f}/100.\n\n"
+        if score is not None:
+            briefing += f"Today's conditions: Risk was {score:.0f}/100.\n\n"
+        else:
+            briefing += "Today's risk score is not available because air quality readings were missing.\n\n"
         
         # Tomorrow preview (simplified forecast)
         briefing += "Tomorrow's Preview:\n"
