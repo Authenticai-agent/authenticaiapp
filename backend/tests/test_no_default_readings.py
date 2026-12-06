@@ -79,3 +79,24 @@ def test_action_plan_has_no_unsourced_percentages():
     assert plan["actions"]
     for action in plan["actions"]:
         assert not re.search(r"\d+%", action["benefit"])
+
+
+def test_wellness_tips_quote_no_unsourced_percentages():
+    import re
+    from services.wellness_variations import wellness_variations
+    allowed = re.compile(r"99\.97%|30-50%")
+    for tips in vars(wellness_variations).values():
+        if isinstance(tips, list):
+            for tip in tips:
+                assert not re.search(r"\d+%", allowed.sub("", tip)), tip
+
+
+def test_explanation_quotes_no_effect_sizes():
+    import re
+    text = dynamic_briefing_engine._build_explanation({
+        "pm25": 40.0, "pm10": 80.0, "ozone": 90.0, "no2": 60.0, "so2": 80.0,
+        "pollen_level": 70.0, "humidity": 80.0, "temperature": 33.0,
+        "wind_speed": 5.0, "precipitation": 6.0, "uv_index": 9.0, "pressure": 1025.0,
+    }, {})
+    # Readings themselves may be shown ("80%" humidity); no other percentages
+    assert not re.search(r"\d+%", text.replace("80%", "")), text

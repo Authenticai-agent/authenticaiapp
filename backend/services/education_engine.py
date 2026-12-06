@@ -169,19 +169,19 @@ class EducationEngine:
                     'effectiveness': 'high',
                     'pollutants_affected': ['pm25', 'pm10'],
                     'implementation': 'Run HEPA filter 2-4 hours daily',
-                    'benefits': 'Reduces indoor PM2.5 by 60-80%'
+                    'benefits': 'Lowers indoor PM2.5'
                 },
                 'close_windows': {
                     'effectiveness': 'medium',
                     'pollutants_affected': ['pm25', 'pm10', 'ozone', 'no2'],
                     'implementation': 'Keep windows closed during peak pollution hours',
-                    'benefits': 'Reduces indoor pollution by 40-60%'
+                    'benefits': 'Lowers indoor pollution'
                 },
                 'avoid_outdoor_exercise': {
                     'effectiveness': 'high',
                     'pollutants_affected': ['ozone', 'pm25', 'no2'],
                     'implementation': 'Avoid outdoor activities 3-6 PM on high pollution days',
-                    'benefits': 'Prevents 70-90% of outdoor pollution exposure'
+                    'benefits': 'Keeps outdoor pollution out'
                 }
             }
         }
@@ -193,21 +193,21 @@ class EducationEngine:
                 {
                     'topic': 'humidity_pollen_interaction',
                     'title': 'Why Humidity Makes Pollen Worse',
-                    'content': 'High humidity causes pollen grains to swell and release more allergens. When humidity is above 70%, pollen becomes 20% more reactive, making your symptoms worse even if pollen counts stay the same.',
+                    'content': 'High humidity causes pollen grains to swell and release more allergens. This can make symptoms worse even if pollen counts stay the same.',
                     'key_takeaway': 'Monitor humidity levels, not just pollen counts',
                     'action_tip': 'Use a dehumidifier when humidity exceeds 70%'
                 },
                 {
                     'topic': 'pm25_ozone_synergy',
                     'title': 'The PM2.5-Ozone Double Whammy',
-                    'content': 'PM2.5 and ozone work together to create 15-25% higher risk than either pollutant alone. PM2.5 particles can carry ozone deeper into your lungs, while ozone makes your airways more sensitive to PM2.5.',
+                    'content': 'PM2.5 and ozone both irritate the airways. PM2.5 particles can carry ozone deeper into your lungs, while ozone makes your airways more sensitive to PM2.5.',
                     'key_takeaway': 'Combined pollution is more dangerous than individual pollutants',
                     'action_tip': 'Be extra cautious when both PM2.5 and ozone are high'
                 },
                 {
                     'topic': 'temperature_airway_sensitivity',
                     'title': 'How Temperature Affects Your Airways',
-                    'content': 'Extreme temperatures (below 5°C or above 30°C) increase airway sensitivity by 10-15%. Cold air can trigger bronchospasm, while hot air increases inflammation and mucus production.',
+                    'content': 'Very cold or very hot air can make airways more sensitive. Cold air can trigger bronchospasm, while hot air increases inflammation and mucus production.',
                     'key_takeaway': 'Temperature extremes make you more sensitive to other triggers',
                     'action_tip': 'Wear a scarf in cold weather and stay cool in hot weather'
                 },

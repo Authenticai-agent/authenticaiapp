@@ -297,9 +297,9 @@ class DynamicDailyBriefingEngine:
         
         # Ozone insights (smog) - ALWAYS show with health effects (current conditions only)
         if ozone > self.thresholds['ozone']['epa_unhealthy']:
-            parts.append(f"Smog (Ozone) is {ozone:.0f} ppb - UNHEALTHY right now. Causes chest tightness, coughing, and reduces lung function by 15%. Avoid outdoor exercise.")
+            parts.append(f"Smog (Ozone) is {ozone:.0f} ppb - UNHEALTHY right now. Causes chest tightness and coughing, and reduces lung function. Avoid outdoor exercise.")
         elif ozone > self.thresholds['ozone']['epa_moderate']:
-            parts.append(f"Smog (Ozone) is {ozone:.0f} ppb - MODERATE right now. Reduces lung function 10-15% during exercise. Note: Ozone typically peaks 2-6 PM.")
+            parts.append(f"Smog (Ozone) is {ozone:.0f} ppb - MODERATE right now. Can reduce lung function during exercise. Note: Ozone typically peaks 2-6 PM.")
         elif ozone > self.thresholds['ozone']['who_safe']:
             parts.append(f"Smog (Ozone) is {ozone:.0f} ppb - slightly elevated right now. Can irritate airways during heavy exercise. Note: Levels may rise later in the day.")
         elif ozone > 0:
@@ -307,7 +307,7 @@ class DynamicDailyBriefingEngine:
         
         # NO₂ insights (car exhaust) - ALWAYS show with health effects
         if no2 > self.thresholds['no2']['epa_moderate']:
-            parts.append(f"Car exhaust (NO₂) is {no2:.0f} ppb - HIGH. Irritates lungs and increases respiratory infections by 30%. Avoid busy roads.")
+            parts.append(f"Car exhaust (NO₂) is {no2:.0f} ppb - HIGH. Irritates lungs and is linked to more respiratory infections. Avoid busy roads.")
         elif no2 > self.thresholds['no2']['who_safe']:
             parts.append(f"Car exhaust (NO₂) is {no2:.0f} ppb - elevated. Can worsen asthma symptoms. Exercise 2+ blocks from highways.")
         elif no2 > 0:
@@ -315,7 +315,7 @@ class DynamicDailyBriefingEngine:
         
         # SO₂ insights (factory smoke) - ALWAYS show with specific health effects
         if so2 > 75:
-            parts.append(f"Factory smoke (SO₂) is {so2:.0f} ppb - HIGH. Causes airway constriction within minutes. Can trigger severe asthma attacks. Hospital visits increase 15%.")
+            parts.append(f"Factory smoke (SO₂) is {so2:.0f} ppb - HIGH. Causes airway constriction within minutes. Can trigger severe asthma attacks.")
         elif so2 > 40:
             parts.append(f"Factory smoke (SO₂) is {so2:.0f} ppb - MODERATE. Irritates airways and worsens breathing difficulty in sensitive individuals.")
         elif so2 > 0:
@@ -338,14 +338,14 @@ class DynamicDailyBriefingEngine:
         # Pollen (allergy triggers) - ALWAYS show with specific health effects
         if pollen > self.thresholds['pollen']['high']:
             if humidity > self.thresholds['humidity']['high_threshold']:
-                parts.append(f"Pollen is HIGH ({pollen:.0f}/100) with {humidity:.0f}% humidity. Triggers sneezing, itchy eyes, runny nose, and can worsen breathing. Humid air makes pollen stay airborne 3x longer and swell, releasing more allergens.")
+                parts.append(f"Pollen is HIGH ({pollen:.0f}/100) with {humidity:.0f}% humidity. Triggers sneezing, itchy eyes, runny nose, and can worsen breathing. Humid air can make pollen grains swell and release more allergens.")
             else:
-                parts.append(f"Pollen is HIGH ({pollen:.0f}/100). Triggers sneezing, itchy eyes, runny nose, and worsens respiratory symptoms. Allergy medication use increases 50% at this level.")
+                parts.append(f"Pollen is HIGH ({pollen:.0f}/100). Triggers sneezing, itchy eyes, runny nose, and worsens respiratory symptoms.")
         elif pollen > self.thresholds['pollen']['moderate']:
             if humidity > self.thresholds['humidity']['high_threshold']:
                 parts.append(f"Pollen is MODERATE ({pollen:.0f}/100) with {humidity:.0f}% humidity. Can trigger mild allergy symptoms (sneezing, itchy eyes). Humid air makes pollen more reactive and harder to avoid.")
             else:
-                parts.append(f"Pollen is MODERATE ({pollen:.0f}/100). Can trigger mild allergy symptoms in sensitive individuals. Exercise early morning (6-8 AM) when pollen counts are 60% lower.")
+                parts.append(f"Pollen is MODERATE ({pollen:.0f}/100). Can trigger mild allergy symptoms in sensitive individuals. Pollen is often lower in the early morning (6-8 AM), so exercise then if you can.")
         elif pollen > 0:
             parts.append(f"Pollen is LOW ({pollen:.0f}/100). Minimal allergy impact today. Good conditions for outdoor activities.")
         
@@ -365,13 +365,13 @@ class DynamicDailyBriefingEngine:
         elif wind_speed > 15:
             parts.append(f"MODERATE WINDS ({wind_speed:.0f} km/h / {wind_mph:.0f} mph) - helps disperse pollutants naturally. Good for air quality.")
         elif wind_speed < 8 and (pm25 > 15 or ozone > 60):
-            parts.append(f"CALM CONDITIONS ({wind_speed:.0f} km/h / {wind_mph:.0f} mph) - very light wind can't disperse pollutants effectively. Health impact: Pollutants accumulate at ground level. With normal wind (15+ km/h), concentrations would be 40-60% lower. Stagnant air increases exposure.")
+            parts.append(f"CALM CONDITIONS ({wind_speed:.0f} km/h / {wind_mph:.0f} mph) - very light wind can't disperse pollutants effectively. Health impact: Pollutants accumulate at ground level. Stagnant air increases exposure.")
         elif wind_speed < 8:
             parts.append(f"CALM CONDITIONS ({wind_speed:.0f} km/h / {wind_mph:.0f} mph) - very light wind today. Pollutants may linger longer than usual.")
         
         # Rain effects (natural air cleaner)
         if precipitation > 5:
-            parts.append(f"RAIN ({precipitation:.0f} mm) - great news! Rain washes pollution out of the air. Air quality gets 40-60% better within 30 minutes.")
+            parts.append(f"RAIN ({precipitation:.0f} mm) - great news! Rain washes pollution out of the air. Air quality often improves during and after rain.")
         
         # UV/Sun warnings
         if uv_index > 8:
@@ -393,29 +393,29 @@ class DynamicDailyBriefingEngine:
         
         # PM2.5 + PM10 interaction
         if pm25 > 15 and pm10 > 50:
-            synergies.append(f"⚠️ PM2.5 ({pm25:.1f}) + PM10 ({pm10:.1f}) INTERACTION: Fine + coarse particles together. Health effects: PM2.5 penetrates deep into lungs while PM10 irritates upper airways. Combined effect causes coughing, wheezing, and increased mucus production. 40% worse than either alone.")
+            synergies.append(f"⚠️ PM2.5 ({pm25:.1f}) + PM10 ({pm10:.1f}) INTERACTION: Fine + coarse particles together. Health effects: PM2.5 penetrates deep into lungs while PM10 irritates upper airways. Combined effect causes coughing, wheezing, and increased mucus production.")
         
         # PM2.5 + Ozone interaction
         if pm25 > 15 and ozone > 40:
-            synergies.append(f"⚠️ PM2.5 ({pm25:.1f}) + Ozone ({ozone:.0f} ppb) INTERACTION: Particles + gas pollutants amplify each other. Health effects: Ozone damages lung tissue, making it more vulnerable to PM2.5 penetration. Combined effect reduces lung function by 25% (vs 15% from ozone alone). Risk of asthma attacks increases 3x.")
+            synergies.append(f"⚠️ PM2.5 ({pm25:.1f}) + Ozone ({ozone:.0f} ppb) INTERACTION: Particles + gas pollutants amplify each other. Health effects: Ozone damages lung tissue, making it more vulnerable to PM2.5 penetration. Together they can reduce lung function and raise the risk of asthma attacks.")
         
         # PM2.5 + NO₂ interaction
         if pm25 > 15 and no2 > 20:
-            synergies.append(f"⚠️ PM2.5 ({pm25:.1f}) + NO₂ ({no2:.0f} ppb) INTERACTION: Particles + traffic exhaust. Health effects: NO₂ inflames airways, allowing PM2.5 to penetrate deeper. Increases respiratory infections by 30%. Children and elderly most vulnerable.")
+            synergies.append(f"⚠️ PM2.5 ({pm25:.1f}) + NO₂ ({no2:.0f} ppb) INTERACTION: Particles + traffic exhaust. Health effects: NO₂ inflames airways, allowing PM2.5 to penetrate deeper. Linked to more respiratory infections. Children and elderly most vulnerable.")
         
         # Humid + pollen
         if humidity > 60 and pollen > 30:
-            synergies.append(f"⚠️ Humidity ({humidity:.0f}%) + Pollen INTERACTION: Moisture makes pollen grains swell and burst, releasing 3x more allergens. Health effects: Severe sneezing, runny nose, itchy eyes, potential asthma attacks. Symptoms 50% worse than dry conditions.")
+            synergies.append(f"⚠️ Humidity ({humidity:.0f}%) + Pollen INTERACTION: Moisture makes pollen grains swell and burst, releasing more allergens. Health effects: Severe sneezing, runny nose, itchy eyes, potential asthma attacks.")
         
         # Heat + ozone (with F conversion)
         temp_f = (temperature * 9/5) + 32
         if temperature > 25 and ozone > 40:
-            synergies.append(f"⚠️ Heat ({temperature:.0f}°C / {temp_f:.0f}°F) + Ozone ({ozone:.0f} ppb) INTERACTION: Sunlight + heat accelerates ozone formation from car exhaust. Health effects: Ozone levels will continue rising throughout the day, reaching peak concentrations between 2-6 PM. Causes chest tightness, coughing, 15-20% reduction in lung function. Avoid outdoor exercise during peak hours.")
+            synergies.append(f"⚠️ Heat ({temperature:.0f}°C / {temp_f:.0f}°F) + Ozone ({ozone:.0f} ppb) INTERACTION: Sunlight + heat accelerates ozone formation from car exhaust. Health effects: Ozone levels will continue rising throughout the day, reaching peak concentrations between 2-6 PM. Causes chest tightness and coughing, and reduces lung function. Avoid outdoor exercise during peak hours.")
         
         # Low wind + pollution (with mph conversion)
         wind_mph = wind_speed * 0.621371
         if wind_speed < 10 and pm25 > 15:
-            synergies.append(f"⚠️ Low wind ({wind_speed:.0f} km/h / {wind_mph:.0f} mph) + PM2.5 ({pm25:.1f}) INTERACTION: Weak wind can't disperse pollutants. Health effects: Pollutants accumulate at breathing level. With normal wind (15+ km/h), PM2.5 would be {pm25*0.6:.1f}. Prolonged exposure worsens asthma, causes chest tightness.")
+            synergies.append(f"⚠️ Low wind ({wind_speed:.0f} km/h / {wind_mph:.0f} mph) + PM2.5 ({pm25:.1f}) INTERACTION: Weak wind can't disperse pollutants. Health effects: Pollutants accumulate at breathing level. Prolonged exposure worsens asthma, causes chest tightness.")
         
         # Cold + humid (with F conversion)
         if temperature < 10 and humidity > 60:
@@ -431,11 +431,11 @@ class DynamicDailyBriefingEngine:
         
         # Rain + PM2.5 (positive interaction)
         if precipitation > 1 and pm25 > 12:
-            synergies.append(f"✅ Rain ({precipitation:.0f} mm) + PM2.5 ({pm25:.1f}) BENEFIT: Raindrops capture and remove particles from air (wet deposition). Health effects: PM2.5 will drop to ~{pm25*0.5:.1f} within 30 minutes. Breathing becomes easier, coughing reduces. Great time for outdoor activity after rain stops!")
+            synergies.append(f"✅ Rain ({precipitation:.0f} mm) + PM2.5 ({pm25:.1f}) BENEFIT: Raindrops capture and remove particles from air (wet deposition). Health effects: Breathing becomes easier, coughing reduces. Great time for outdoor activity after rain stops!")
         
         # Rain + Pollen (positive interaction)
         if precipitation > 0.5 and pollen > 30:
-            synergies.append(f"✅ Rain ({precipitation:.0f} mm) + Pollen BENEFIT: Rain washes pollen from air. Health effects: Pollen counts drop by 60-80% during rain. Allergy symptoms improve significantly. Best time for outdoor activity is during or right after rain.")
+            synergies.append(f"✅ Rain ({precipitation:.0f} mm) + Pollen BENEFIT: Rain washes pollen from air. Health effects: Pollen counts often drop during rain. Allergy symptoms improve significantly. Best time for outdoor activity is during or right after rain.")
         
         # Pollen + Humidity (already covered above, but add if not triggered)
         if pollen > 40 and humidity > 60 and not any('Pollen' in s for s in synergies):
@@ -465,11 +465,11 @@ class DynamicDailyBriefingEngine:
         
         # NO₂ + Ozone interaction
         if no2 > 40 and ozone > 50:
-            synergies.append(f"⚠️ NO₂ ({no2:.0f} ppb) + Ozone ({ozone:.0f} ppb) INTERACTION: Traffic exhaust + photochemical smog. Health effects: Both irritate airways independently, combined they reduce lung function by 30%. Causes wheezing, chest pain. Peak danger 12-4 PM near roads.")
+            synergies.append(f"⚠️ NO₂ ({no2:.0f} ppb) + Ozone ({ozone:.0f} ppb) INTERACTION: Traffic exhaust + photochemical smog. Health effects: Both irritate airways independently, together they can reduce lung function. Causes wheezing, chest pain. Peak danger 12-4 PM near roads.")
         
         # High humidity + PM2.5 interaction
         if humidity > 70 and pm25 > 20:
-            synergies.append(f"⚠️ High Humidity ({humidity:.0f}%) + PM2.5 ({pm25:.1f}) INTERACTION: Moisture makes particles stick to airways longer. Health effects: Particles absorb water, become heavier, settle deeper in lungs. Harder to clear. Increases infection risk by 25%.")
+            synergies.append(f"⚠️ High Humidity ({humidity:.0f}%) + PM2.5 ({pm25:.1f}) INTERACTION: Moisture makes particles stick to airways longer. Health effects: Particles absorb water, become heavier, settle deeper in lungs. Harder to clear.")
         
         # Temperature inversion + multiple pollutants
         if pressure > 1020 and (pm25 > 20 or no2 > 40 or ozone > 50):
@@ -477,11 +477,11 @@ class DynamicDailyBriefingEngine:
         
         # Pollen + Ozone interaction
         if pollen > 40 and ozone > 50:
-            synergies.append(f"⚠️ Pollen ({pollen:.0f}) + Ozone ({ozone:.0f} ppb) INTERACTION: Ozone damages pollen grains, making them release more allergens. Health effects: Allergy symptoms 40% worse than pollen alone. Causes severe sneezing, itchy eyes, asthma attacks. Worst 11 AM-3 PM.")
+            synergies.append(f"⚠️ Pollen ({pollen:.0f}) + Ozone ({ozone:.0f} ppb) INTERACTION: Ozone damages pollen grains, making them release more allergens. Health effects: Allergy symptoms can be worse than with pollen alone. Causes severe sneezing, itchy eyes, asthma attacks. Worst 11 AM-3 PM.")
         
         # Pollen + NO₂ interaction
         if pollen > 40 and no2 > 40:
-            synergies.append(f"⚠️ Pollen ({pollen:.0f}) + NO₂ ({no2:.0f} ppb) INTERACTION: Traffic exhaust makes pollen more allergenic. Health effects: NO₂ modifies pollen proteins, increasing allergic reactions by 50%. Living near busy roads worsens seasonal allergies significantly.")
+            synergies.append(f"⚠️ Pollen ({pollen:.0f}) + NO₂ ({no2:.0f} ppb) INTERACTION: Traffic exhaust makes pollen more allergenic. Health effects: NO₂ modifies pollen proteins, which can make allergic reactions stronger. Living near busy roads worsens seasonal allergies significantly.")
         
         # PM10 + Ozone interaction
         if pm10 > 50 and ozone > 50:
@@ -643,7 +643,7 @@ class DynamicDailyBriefingEngine:
                 actions.append("💊 Have rescue inhaler accessible at all times")
             elif ozone > self.thresholds['ozone']['epa_moderate']:
                 actions.append("⏰ Exercise 6-9 AM, before ozone builds up in the afternoon")
-                actions.append("🚫 Avoid outdoor activity 12-6 PM (ozone peak causes 3x more symptoms)")
+                actions.append("🚫 Avoid outdoor activity 12-6 PM, when ozone peaks")
                 actions.append("🌳 If you must go out in the afternoon, stay in the shade")
         
         elif primary_risk == 'pollen':
@@ -746,7 +746,7 @@ class DynamicDailyBriefingEngine:
             # For healthy users in poor air quality, add general protective measures
             if score > 75:
                 actions.append("😷 Consider N95 mask for essential outdoor activities — blocks 95% of harmful particles")
-                actions.append("🏠 Stay indoors when possible — indoor air is 5x cleaner with proper ventilation")
+                actions.append("🏠 Stay indoors when possible, with windows closed and an air purifier running")
             elif score > 60:
                 actions.append("😷 Wear a well-fitted N95 if exercising outdoors")
         
@@ -779,194 +779,6 @@ class DynamicDailyBriefingEngine:
         
         # Return as list of tips
         return wellness_text.split('\n') if wellness_text else []
-        
-        # Nutrition tip pools - FROM KNOWLEDGE BASE with quantified benefits
-        nutrition_high = [
-            f"🥗 {health_kb.nutrition_defense['antioxidants']['foods']} — {health_kb.nutrition_defense['antioxidants']['quantified']}",
-            "🫐 Blueberries + spinach smoothie — antioxidants neutralize free radicals from air pollution",
-            f"🥜 Walnuts/flaxseeds — {health_kb.nutrition_defense['omega3']['quantified']}",
-            f"🍊 {health_kb.nutrition_defense['vitamin_c']['foods']} — {health_kb.nutrition_defense['vitamin_c']['benefit']}. {health_kb.nutrition_defense['vitamin_c']['timing']}",
-            "🥕 Carrots + sweet potato — strengthens lung tissue against pollutants",
-            "🧄 Garlic (2 cloves) — reduces mucus production by 30% on high pollution days",
-            "🍇 Purple grapes + pomegranate — powerful antioxidants protect against oxidative stress",
-            "🥑 Avocado toast — vitamin E shields lung membranes from pollution",
-            "🫑 Bell peppers (red/yellow) — high vitamin C content boosts lung defense",
-            f"💧 {health_kb.nutrition_defense['hydration']['amount']} — {health_kb.nutrition_defense['hydration']['benefit']}"
-        ]
-        nutrition_moderate = [
-            f"🐟 {health_kb.nutrition_defense['omega3']['foods']} — {health_kb.nutrition_defense['omega3']['quantified']}",
-            "🥦 Broccoli for dinner — boosts your body's natural detox system by 50%",
-            f"🍵 {health_kb.nutrition_defense['antioxidants']['foods'].split(',')[3]} — neutralizes harmful pollution particles",
-            "🌰 Brazil nuts (2-3 daily) — reduces lung inflammation naturally",
-            "🍎 Apple a day — reduces allergic reactions by 40%",
-            "🥬 Kale smoothie — protects airways from long-term inflammation damage",
-            "🍠 Sweet potato — beta-carotene supports respiratory health",
-            "🥥 Coconut water — keeps airways hydrated and functioning well",
-            "🍋 Lemon water in morning — helps body eliminate toxins overnight",
-            f"💧 {health_kb.nutrition_defense['hydration']['quantified']}"
-        ]
-        
-        # Sleep tip pools - FROM KNOWLEDGE BASE with quantified benefits
-        sleep_high = [
-            f"😴 {health_kb.sleep_recovery['timing']['duration']} — {health_kb.sleep_recovery['importance']['immune']}",
-            f"🛏️ {health_kb.sleep_recovery['bedroom_air']['purifier']}. Also reduces indoor PM2.5 by 80%",
-            f"🌙 {health_kb.sleep_recovery['timing']['quality']} — deep sleep helps repair lung tissue",
-            f"🛌 {health_kb.sleep_recovery['timing']['duration']} — {health_kb.sleep_recovery['importance']['inflammation']}",
-            f"😴 {health_kb.sleep_recovery['timing']['consistency']}",
-            "🌜 Get to bed by 10 PM — peak repair hormones released 11 PM-2 AM",
-            f"💤 Quality sleep crucial today — {health_kb.sleep_recovery['importance']['medication']}",
-            f"🛏️ {health_kb.sleep_recovery['bedroom_air']['humidity']} + air purifier for optimal breathing"
-        ]
-        sleep_low = [
-            f"🛏️ {health_kb.sleep_recovery['bedroom_air']['purifier']}",
-            f"😴 {health_kb.sleep_recovery['timing']['consistency']}",
-            "🌿 Lavender essential oil — reduces stress that triggers asthma symptoms",
-            "🛌 Sleep on 2 pillows — elevating your head reduces nighttime asthma by 20%",
-            "🌙 Dark room (blackout curtains) — darkness helps your body produce anti-inflammatory hormones",
-            "📵 No screens 1h before bed — blue light disrupts sleep quality",
-            "🧘 Relaxation before bed — stress worsens asthma, calm mind = calm airways",
-            f"🧺 {health_kb.sleep_recovery['bedroom_air']['allergens']}"
-        ]
-        
-        # Hydration tip pool - plain language with benefits (EXPANDED)
-        hydration_tips = [
-            "💧 Stay hydrated (8-10 glasses) — helps your body clear out pollutants 50% faster",
-            "🥤 Warm water with lemon — helps thin mucus so you can clear pollutants easier",
-            "🫖 Herbal tea (ginger, turmeric) — reduces airway inflammation naturally",
-            "💦 Electrolyte water — keeps your airways moist and better at trapping pollutants",
-            "🍵 Peppermint tea — relaxes airways, makes breathing 15% easier",
-            "🥥 Coconut water — keeps lung tissue hydrated and healthy",
-            "🫖 Chamomile tea — soothes irritated airways from pollution",
-            "💧 Drink water every hour — constant hydration helps mucus stay thin",
-            "🍋 Hot water with honey — coats throat, reduces irritation from pollutants",
-            "🫖 Ginger tea — natural anti-inflammatory for airways"
-        ]
-        
-        # Exercise & Movement tips
-        exercise_tips = [
-            "🧘 Yoga or stretching — improves lung capacity by 15% and reduces stress",
-            "🚶 Walking 30 min daily — strengthens cardiovascular system and improves oxygen delivery",
-            "🏊 Swimming — excellent for respiratory health, builds lung capacity without pollution exposure",
-            "🚴 Cycling indoors — maintains fitness on high pollution days without outdoor exposure",
-            "💪 Strength training 2-3x/week — builds respiratory muscles, improves breathing efficiency",
-            "🤸 Deep breathing exercises — increases lung capacity by 20% over 8 weeks",
-            "🧘‍♀️ Tai chi — gentle movement improves lung function and reduces inflammation",
-            "🏃 Interval training — boosts cardiovascular health, but avoid on high pollution days"
-        ]
-        
-        # Stress Management tips
-        stress_tips = [
-            "🧘 Meditation 10 min daily — reduces stress hormones that worsen inflammation by 30%",
-            "🌳 Nature time — spending 20 min in green spaces lowers cortisol by 25%",
-            "📱 Digital detox — screen breaks reduce stress and improve sleep quality",
-            "🎵 Music therapy — listening to calming music reduces stress-induced inflammation",
-            "😊 Laughter — genuine laughter increases oxygen intake and reduces stress hormones",
-            "🤝 Social connection — strong relationships reduce inflammation markers by 40%",
-            "📝 Journaling — writing about stress reduces its physical impact on your body",
-            "🎨 Creative activities — art, music, crafts reduce cortisol and improve mood"
-        ]
-        
-        # Indoor Air Quality tips
-        indoor_air_tips = [
-            "🪴 Indoor plants (spider plant, peace lily) — filter air pollutants naturally",
-            "🪟 Ventilate smart — open windows when outdoor AQI <50, close when >100",
-            "🧹 Vacuum with HEPA filter 2x/week — removes 99% of indoor particles",
-            "🕯️ Avoid scented candles — release VOCs that irritate airways",
-            "🧴 Use natural cleaning products — chemical cleaners worsen indoor air quality",
-            "💨 Air purifier in bedroom — reduces indoor PM2.5 by 80%, improves sleep",
-            "👟 Shoes off indoors — prevents tracking outdoor pollutants inside",
-            "🌡️ Maintain humidity 40-50% — optimal for respiratory health and pollutant control"
-        ]
-        
-        # Immune Support tips
-        immune_tips = [
-            "☀️ Vitamin D (15 min sun or supplement) — strengthens immune response to pollutants",
-            "🦠 Probiotics — gut health linked to 70% of immune function",
-            "🧄 Garlic + onions — natural antimicrobials boost respiratory defense",
-            "🍄 Mushrooms (shiitake, maitake) — beta-glucans enhance immune function",
-            "🥣 Bone broth — collagen supports gut lining and immune health",
-            "🌶️ Spicy foods (cayenne, jalapeño) — clear sinuses and boost circulation",
-            "🍯 Raw honey — antimicrobial properties protect respiratory tract",
-            "🧊 Cold showers — brief cold exposure strengthens immune system"
-        ]
-        
-        # Breathing Techniques tips
-        breathing_tips = [
-            "🫁 Box breathing (4-4-4-4) — reduces stress and improves oxygen efficiency",
-            "🌬️ Diaphragmatic breathing — strengthens respiratory muscles, increases lung capacity",
-            "👃 Nasal breathing — filters air better than mouth breathing, reduces pollutant intake",
-            "🧘 Alternate nostril breathing — balances nervous system, improves lung function",
-            "💨 Pursed lip breathing — helps clear pollutants from lungs more effectively",
-            "🫁 Breath holds — increases CO2 tolerance, improves oxygen utilization",
-            "🌊 4-7-8 breathing — activates relaxation response, reduces inflammation",
-            "🎵 Singing or humming — exercises respiratory muscles, improves lung capacity"
-        ]
-        
-        # Check if user has asthma for appropriate messaging
-        condition = user_profile.get('condition', '').lower()
-        has_asthma = 'asthma' in condition
-        
-        # Select tips with variation
-        if preferences.get('nutrition', True):
-            if score > 50:
-                tip = random.choice(nutrition_high)
-                # Replace asthma-specific language for healthy users
-                if not has_asthma:
-                    tip = tip.replace('asthma symptoms', 'respiratory health')
-                    tip = tip.replace('airway inflammation', 'inflammation')
-                tips.append(tip)
-            elif score > 30:
-                tip = random.choice(nutrition_moderate)
-                if not has_asthma:
-                    tip = tip.replace('asthma symptoms', 'respiratory health')
-                tips.append(tip)
-        
-        if preferences.get('sleep', True):
-            if score > 40:
-                tip = random.choice(sleep_high)
-                # Replace asthma-specific language for healthy users
-                if not has_asthma:
-                    tip = tip.replace('asthma control', 'respiratory health')
-                    tip = tip.replace('asthma symptoms', 'health issues')
-                    tip = tip.replace('asthma', 'breathing')
-                tips.append(tip)
-            else:
-                tip = random.choice(sleep_low)
-                if not has_asthma:
-                    tip = tip.replace('asthma control', 'respiratory health')
-                    tip = tip.replace('asthma symptoms', 'breathing issues')
-                    tip = tip.replace('asthma', 'breathing')
-                tips.append(tip)
-        
-        # Always add hydration tip
-        tips.append(random.choice(hydration_tips))
-        
-        # Add diverse wellness tips based on score and variety
-        # Use day of year to rotate through different categories
-        day_of_year = datetime.now().timetuple().tm_yday
-        category_rotation = day_of_year % 5  # Rotate through 5 categories
-        
-        if category_rotation == 0:
-            # Exercise & Movement day
-            tips.append(random.choice(exercise_tips))
-        elif category_rotation == 1:
-            # Stress Management day
-            tips.append(random.choice(stress_tips))
-        elif category_rotation == 2:
-            # Indoor Air Quality day
-            tips.append(random.choice(indoor_air_tips))
-        elif category_rotation == 3:
-            # Immune Support day
-            tips.append(random.choice(immune_tips))
-        else:
-            # Breathing Techniques day
-            tips.append(random.choice(breathing_tips))
-        
-        # Add longevity fact for motivation on good air days
-        if score < 50:
-            tips.append(f"💚 {health_kb.get_longevity_fact()}")
-        
-        return tips if tips else ["✨ Keep up your healthy habits — consistency builds resilience!"]
     
     def _generate_fallback_briefing(self, user_profile: Dict) -> str:
         """Generate fallback briefing if data is unavailable"""
@@ -1098,7 +910,7 @@ class DynamicDailyBriefingEngine:
         # Evening wellness tip
         briefing += "\n💤 Tonight's Focus:\n"
         if score > 50:
-            briefing += "Run air purifier in bedroom — improves sleep quality by 25%.\n"
+            briefing += "Run air purifier in bedroom.\n"
             briefing += "Prioritize 7-8h sleep to help your body recover from today's exposure."
         else:
             briefing += "Great day for recovery! Maintain your sleep schedule for optimal respiratory health."
