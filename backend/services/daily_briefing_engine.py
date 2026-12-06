@@ -1,6 +1,6 @@
 """
 Daily Briefing Generator with Education and Coaching
-Implements causal models, SHAP explainability, and LLM-based natural language generation
+Implements rule-based pollutant interactions, SHAP explainability, and LLM-based natural language generation
 """
 import logging
 from typing import Dict, List, Any, Optional
@@ -20,17 +20,6 @@ except ImportError:
     logging.warning("SHAP not available, using fallback explanations")
 
 try:
-    from dowhy import CausalModel
-    from econml.dml import DML
-    from econml.metalearners import TLearner, SLearner
-    DOWHY_AVAILABLE = True
-    ECONML_AVAILABLE = True
-except ImportError:
-    DOWHY_AVAILABLE = False
-    ECONML_AVAILABLE = False
-    logging.warning("DoWhy/EconML not available, using fallback causal analysis")
-
-try:
     import xgboost as xgb
     from sklearn.ensemble import RandomForestRegressor
     from sklearn.preprocessing import StandardScaler
@@ -46,7 +35,7 @@ logger = logging.getLogger(__name__)
 class DailyBriefingEngine:
     """
     Daily Briefing Generator with Education and Coaching
-    - Causal Models for pollutant interactions
+    - Rule-based pollutant interactions from measured readings
     - SHAP Explainability for risk contributors
     - LLM-based natural language generation
     - Personalized action plans with quantified benefits
@@ -57,7 +46,6 @@ class DailyBriefingEngine:
         self.models_path.mkdir(parents=True, exist_ok=True)
         
         # Initialize models
-        self.causal_model = None
         self.explainer = None
         self.briefing_model = None
         self.scaler = None
@@ -72,26 +60,8 @@ class DailyBriefingEngine:
         self._initialize_models()
     
     def _initialize_models(self):
-        """Initialize causal models, explainers, and briefing models"""
+        """Initialize explainers and briefing models"""
         try:
-            # Initialize causal model for pollutant interactions
-            if DOWHY_AVAILABLE:
-                # Create dummy data for initialization
-                dummy_data = pd.DataFrame({
-                    'humidity': [50, 60, 70, 80],
-                    'risk_score': [30, 40, 50, 60],
-                    'pm25': [20, 25, 30, 35],
-                    'ozone': [40, 45, 50, 55],
-                    'temperature': [20, 22, 24, 26],
-                    'pollen_tree': [1, 2, 3, 4]
-                })
-                self.causal_model = CausalModel(
-                    data=dummy_data,
-                    treatment='humidity',
-                    outcome='risk_score',
-                    common_causes=['pm25', 'ozone', 'temperature', 'pollen_tree']
-                )
-            
             # Initialize SHAP explainer
             if SHAP_AVAILABLE and XGBOOST_AVAILABLE:
                 # Create a real model for SHAP initialization
@@ -181,11 +151,11 @@ class DailyBriefingEngine:
             features = self._extract_features(environmental_data)
             
             # Analyze humidity-pollen interaction
-            humidity = features.get('humidity', 50)
+            humidity = features.get('humidity')
             pollen_tree = features.get('pollen_tree', 0)
             pollen_grass = features.get('pollen_grass', 0)
             
-            if humidity > 70 and (pollen_tree > 2 or pollen_grass > 2):
+            if humidity is not None and humidity > 70 and (pollen_tree > 2 or pollen_grass > 2):
                 amplification = min(25, (humidity - 70) * 0.5 + (pollen_tree + pollen_grass) * 2)
                 interactions['humidity_pollen'] = {
                     'amplification': f"{amplification:.1f}%",
@@ -206,9 +176,9 @@ class DailyBriefingEngine:
                 }
             
             # Analyze temperature-humidity interaction
-            temperature = features.get('temperature', 20)
+            temperature = features.get('temperature')
             
-            if temperature > 30 and humidity > 60:
+            if temperature is not None and humidity is not None and temperature > 30 and humidity > 60:
                 discomfort = min(20, (temperature - 30) * 0.5 + (humidity - 60) * 0.3)
                 interactions['temperature_humidity'] = {
                     'discomfort': f"{discomfort:.1f}%",
@@ -298,8 +268,8 @@ class DailyBriefingEngine:
             })
         
         # Humidity contribution
-        humidity = features.get('humidity', 50)
-        if humidity > 70:
+        humidity = features.get('humidity')
+        if humidity is not None and humidity > 70:
             contributors.append({
                 'feature': 'humidity',
                 'contribution': f"{(humidity - 70) * 0.3:.2f}",
@@ -307,8 +277,8 @@ class DailyBriefingEngine:
             })
         
         # Temperature contribution
-        temperature = features.get('temperature', 20)
-        if temperature > 30 or temperature < 5:
+        temperature = features.get('temperature')
+        if temperature is not None and (temperature > 30 or temperature < 5):
             contributors.append({
                 'feature': 'temperature',
                 'contribution': f"{abs(temperature - 20) * 0.2:.2f}",
@@ -420,8 +390,8 @@ class DailyBriefingEngine:
                 })
             
             # Humidity actions
-            humidity = features.get('humidity', 50)
-            if humidity > 70:
+            humidity = features.get('humidity')
+            if humidity is not None and humidity > 70:
                 actions.append({
                     'action': "Run bathroom fan 20-30 minutes after showering",
                     'timing': "After showering",
@@ -517,7 +487,7 @@ class DailyBriefingEngine:
                 key_factors.append(f"PM2.5 at {features['pm25']:.1f} μg/m³")
             if features.get('ozone', 0) > 70:
                 key_factors.append(f"ozone at {features['ozone']:.1f} ppb")
-            if features.get('humidity', 50) > 70:
+            if features.get('humidity') is not None and features['humidity'] > 70:
                 key_factors.append(f"humidity at {features['humidity']:.1f}%")
             
             if key_factors:
@@ -554,41 +524,45 @@ class DailyBriefingEngine:
             return "Daily briefing unavailable. Please monitor your symptoms and environmental conditions."
     
     def _extract_features(self, environmental_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Extract features from environmental data"""
+        """Extract measured features from environmental data.
+
+        Readings the sources did not return are left out instead of being
+        filled with assumed values, so every rule only fires on real data.
+        """
         features = {}
         
         # Air quality features
         air_quality = environmental_data.get('air_quality', {})
         features.update({
-            'pm25': air_quality.get('pm25', 0),
-            'pm10': air_quality.get('pm10', 0),
-            'ozone': air_quality.get('ozone', 0),
-            'no2': air_quality.get('no2', 0),
-            'so2': air_quality.get('so2', 0),
-            'co': air_quality.get('co', 0),
-            'nh3': air_quality.get('nh3', 0),
-            'aqi': air_quality.get('aqi', 50)
+            'pm25': air_quality.get('pm25'),
+            'pm10': air_quality.get('pm10'),
+            'ozone': air_quality.get('ozone'),
+            'no2': air_quality.get('no2'),
+            'so2': air_quality.get('so2'),
+            'co': air_quality.get('co'),
+            'nh3': air_quality.get('nh3'),
+            'aqi': air_quality.get('aqi')
         })
         
         # Weather features
         weather = environmental_data.get('weather', {})
         features.update({
-            'temperature': weather.get('temperature', 20),
-            'humidity': weather.get('humidity', 50),
-            'wind_speed': weather.get('wind_speed', 5),
-            'uv_index': weather.get('uv_index', 5)
+            'temperature': weather.get('temperature'),
+            'humidity': weather.get('humidity'),
+            'wind_speed': weather.get('wind_speed'),
+            'uv_index': weather.get('uv_index')
         })
         
         # Pollen features
         pollen = environmental_data.get('pollen', {})
         features.update({
-            'pollen_tree': pollen.get('tree', 0),
-            'pollen_grass': pollen.get('grass', 0),
-            'pollen_weed': pollen.get('weed', 0),
-            'pollen_mold': pollen.get('mold', 0)
+            'pollen_tree': pollen.get('tree'),
+            'pollen_grass': pollen.get('grass'),
+            'pollen_weed': pollen.get('weed'),
+            'pollen_mold': pollen.get('mold')
         })
         
-        return features
+        return {key: value for key, value in features.items() if value is not None}
     
     def _get_risk_level(self, risk_score: float) -> str:
         """Get risk level from score"""

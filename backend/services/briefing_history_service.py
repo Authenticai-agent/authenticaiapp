@@ -139,7 +139,11 @@ class BriefingHistoryService:
     def get_weekly_trend(self, user_id: str) -> Dict[str, Any]:
         """Get weekly trend analysis"""
         try:
-            history = self.get_briefing_history(user_id, days=7)
+            # Only days with a measured risk score count; missing days are not filled in
+            history = [
+                h for h in self.get_briefing_history(user_id, days=7)
+                if h['metadata'].get('risk_score') is not None
+            ]
             
             if len(history) < 3:
                 return {
@@ -148,11 +152,16 @@ class BriefingHistoryService:
                 }
             
             # Calculate averages
-            risk_scores = [h['metadata'].get('risk_score', 0) for h in history]
+            risk_scores = [h['metadata']['risk_score'] for h in history]
             avg_risk = sum(risk_scores) / len(risk_scores)
             
-            pm25_values = [h['metadata'].get('environmental_summary', {}).get('pm25', 0) for h in history]
-            avg_pm25 = sum(pm25_values) / len(pm25_values)
+            pm25_values = [
+                pm25 for pm25 in (
+                    (h['metadata'].get('environmental_summary') or {}).get('pm25') for h in history
+                )
+                if pm25 is not None
+            ]
+            avg_pm25 = sum(pm25_values) / len(pm25_values) if pm25_values else None
             
             # Determine trend
             recent_avg = sum(risk_scores[:3]) / 3 if len(risk_scores) >= 3 else risk_scores[0]
@@ -164,10 +173,10 @@ class BriefingHistoryService:
                 'trend_available': True,
                 'days_analyzed': len(history),
                 'average_risk': round(avg_risk, 1),
-                'average_pm25': round(avg_pm25, 1),
+                'average_pm25': round(avg_pm25, 1) if avg_pm25 is not None else None,
                 'trend': trend,
-                'best_day': min(history, key=lambda x: x['metadata'].get('risk_score', 100)),
-                'worst_day': max(history, key=lambda x: x['metadata'].get('risk_score', 0))
+                'best_day': min(history, key=lambda x: x['metadata']['risk_score']),
+                'worst_day': max(history, key=lambda x: x['metadata']['risk_score'])
             }
             
         except Exception as e:

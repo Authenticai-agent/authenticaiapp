@@ -247,29 +247,27 @@ class PersonalizedActionEngine:
             # Pollen context
             pollen = environmental_data.get('pollen', {})
             
-            return {
-                'pm25': air_quality.get('pm25', 0),
-                'pm10': air_quality.get('pm10', 0),
-                'ozone': air_quality.get('ozone', 0),
-                'no2': air_quality.get('no2', 0),
-                'temperature': weather.get('temperature', 20),
-                'humidity': weather.get('humidity', 50),
-                'wind_speed': weather.get('wind_speed', 5),
-                'pollen_tree': pollen.get('tree', 0),
-                'pollen_grass': pollen.get('grass', 0),
-                'pollen_weed': pollen.get('weed', 0),
-                'pollen_mold': pollen.get('mold', 0),
-                'aqi': air_quality.get('aqi', 50)
+            context = {
+                'pm25': air_quality.get('pm25'),
+                'pm10': air_quality.get('pm10'),
+                'ozone': air_quality.get('ozone'),
+                'no2': air_quality.get('no2'),
+                'temperature': weather.get('temperature'),
+                'humidity': weather.get('humidity'),
+                'wind_speed': weather.get('wind_speed'),
+                'pollen_tree': pollen.get('tree'),
+                'pollen_grass': pollen.get('grass'),
+                'pollen_weed': pollen.get('weed'),
+                'pollen_mold': pollen.get('mold'),
+                'aqi': air_quality.get('aqi')
             }
+            # Leave out readings the sources did not return; actions that
+            # depend on them are skipped instead of using assumed values.
+            return {key: value for key, value in context.items() if value is not None}
             
         except Exception as e:
             logger.error(f"Error extracting environmental context: {e}")
-            return {
-                'pm25': 0, 'pm10': 0, 'ozone': 0, 'no2': 0,
-                'temperature': 20, 'humidity': 50, 'wind_speed': 5,
-                'pollen_tree': 0, 'pollen_grass': 0, 'pollen_weed': 0, 'pollen_mold': 0,
-                'aqi': 50
-            }
+            return {}
     
     def _get_user_cluster(self, user_context: Dict[str, Any]) -> str:
         """Get user cluster for collaborative filtering"""
@@ -353,7 +351,7 @@ class PersonalizedActionEngine:
                     actions.append(action)
             
             # Humidity actions
-            if env_context.get('humidity', 50) > 70:
+            if env_context.get('humidity') is not None and env_context['humidity'] > 70:
                 humidity_actions = self.action_templates['humidity']
                 for action_template in humidity_actions:
                     action = action_template.copy()

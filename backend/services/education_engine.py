@@ -322,7 +322,6 @@ class EducationEngine:
             air_quality = environmental_data.get('air_quality', {})
             pm25 = air_quality.get('pm25', 0)
             ozone = air_quality.get('ozone', 0)
-            aqi = air_quality.get('aqi', 50)
             
             if pm25 > 35:
                 factors.append({
@@ -344,10 +343,10 @@ class EducationEngine:
             
             # Weather factors
             weather = environmental_data.get('weather', {})
-            humidity = weather.get('humidity', 50)
-            temperature = weather.get('temperature', 20)
+            humidity = weather.get('humidity')
+            temperature = weather.get('temperature')
             
-            if humidity > 70:
+            if humidity is not None and humidity > 70:
                 factors.append({
                     'type': 'weather',
                     'name': 'Humidity',
@@ -356,7 +355,7 @@ class EducationEngine:
                     'educational_content': 'High humidity amplifies pollen and mold reactions'
                 })
             
-            if temperature > 30 or temperature < 5:
+            if temperature is not None and (temperature > 30 or temperature < 5):
                 factors.append({
                     'type': 'weather',
                     'name': 'Temperature',

@@ -450,15 +450,15 @@ class EngagementEngine:
             
             # Adjust based on environmental conditions
             air_quality = environmental_data.get('air_quality', {})
-            aqi = air_quality.get('aqi', 50)
+            aqi = air_quality.get('aqi')
             
-            if aqi > 150:
+            if aqi is not None and aqi > 150:
                 return {
                     'activity': 'indoor_air_management',
                     'reason': f'AQI is {aqi}, focus on indoor air quality',
                     'optimal_time': 'immediate'
                 }
-            elif aqi < 50:
+            elif aqi is not None and aqi < 50:
                 return {
                     'activity': 'outdoor_activity_planning',
                     'reason': f'AQI is {aqi}, good time for outdoor activities',
@@ -653,12 +653,12 @@ class EngagementEngine:
             
             # Check air quality
             air_quality = environmental_data.get('air_quality', {})
-            aqi = air_quality.get('aqi', 50)
+            aqi = air_quality.get('aqi')
             pm25 = air_quality.get('pm25', 0)
             ozone = air_quality.get('ozone', 0)
             
             # High pollution alert
-            if aqi > 150:
+            if aqi is not None and aqi > 150:
                 alerts.append({
                     'type': 'safety',
                     'title': 'High Pollution Alert',
@@ -704,10 +704,10 @@ class EngagementEngine:
             
             # Check air quality
             air_quality = environmental_data.get('air_quality', {})
-            aqi = air_quality.get('aqi', 50)
+            aqi = air_quality.get('aqi')
             
             # Good air quality window
-            if aqi < 50:
+            if aqi is not None and aqi < 50:
                 alerts.append({
                     'type': 'opportunity',
                     'title': 'Good Air Quality Window',

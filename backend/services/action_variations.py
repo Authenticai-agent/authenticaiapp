@@ -371,9 +371,10 @@ class ActionPlanVariations:
         pm25 = environmental_data.get('pm25', 0)
         ozone = environmental_data.get('ozone', 0)
         pollen = environmental_data.get('pollen_index', 0)
-        humidity = environmental_data.get('humidity', 50)
-        temp_c = environmental_data.get('temperature', 20)  # Celsius
-        temp_f = (temp_c * 9/5) + 32  # Convert to Fahrenheit
+        # Missing readings stay None: advice that depends on them is left out
+        humidity = environmental_data.get('humidity')
+        temp_c = environmental_data.get('temperature')  # Celsius
+        temp_f = (temp_c * 9/5) + 32 if temp_c is not None else None  # Fahrenheit
         
         # Select actions based on primary risk
         if primary_risk == 'pm25':
@@ -393,7 +394,9 @@ class ActionPlanVariations:
         
         else:
             # Weather-based actions - USE FAHRENHEIT for temperature checks
-            if temp_f < 40 or temp_f > 85 or humidity > 65:
+            too_cold_or_hot = temp_f is not None and (temp_f < 40 or temp_f > 85)
+            too_humid = humidity is not None and humidity > 65
+            if too_cold_or_hot or too_humid:
                 actions = random.sample(self.weather_actions, 3)
             else:
                 actions = random.sample(self.excellent_actions, 3)
@@ -401,6 +404,16 @@ class ActionPlanVariations:
         # CRITICAL: Filter out contradictory advice based on ACTUAL conditions
         filtered_actions = []
         for action in actions:
+            is_humidity_advice = 'humidity' in action.lower()
+            is_cold_advice = '🥶' in action or 'cold' in action.lower()
+            is_heat_advice = '🥵' in action or 'heat' in action.lower()
+            
+            # Without a reading, advice about it can't be checked: leave it out
+            if is_humidity_advice and humidity is None:
+                continue
+            if (is_cold_advice or is_heat_advice) and temp_f is None:
+                continue
+            
             # Skip humidity advice that contradicts current conditions
             if 'Humidity <30%' in action and humidity > 50:
                 continue  # Don't tell them to add moisture when it's already humid
@@ -412,24 +425,23 @@ class ActionPlanVariations:
                 continue
             
             # Skip COLD weather advice when it's NOT cold (>50°F / 10°C)
-            if ('🥶' in action or 'cold' in action.lower() or 'Cold' in action) and temp_f > 50:
+            if is_cold_advice and temp_f > 50:
                 continue  # Don't give cold weather advice when it's warm
             
             # Skip HOT weather advice when it's NOT hot (<75°F / 24°C)
-            if ('🥵' in action or 'heat' in action.lower() or 'Heat' in action) and temp_f < 75:
+            if is_heat_advice and temp_f < 75:
                 continue  # Don't give hot weather advice when it's cool
             
             filtered_actions.append(action)
         
         # If we filtered too many, add context-appropriate ones
-        while len(filtered_actions) < 3:
+        if len(filtered_actions) < 3 and humidity is not None:
             if humidity > 65:
                 filtered_actions.append(f"💧 Current humidity {humidity}% is high - use dehumidifier indoors (optimal 30-50%)")
             elif humidity < 30:
                 filtered_actions.append(f"💧 Current humidity {humidity}% is low - use humidifier to prevent airway dryness")
             else:
                 filtered_actions.append("💧 Humidity levels are optimal for breathing comfort")
-            break
         
         return filtered_actions[:3]
 
