@@ -11,6 +11,7 @@ import { createBrowserHistory } from 'history';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LocationProvider } from './contexts/LocationContext';
+import { ThemeModeProvider } from './contexts/ThemeModeContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import LoadingSpinner from './components/LoadingSpinner';
@@ -291,7 +292,7 @@ function AppContent() {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen flex flex-col">
       {user && <Navbar />}
       <main className={`flex-grow ${user ? 'pt-16' : ''}`}>
         <Routes location={location} key={location.pathname}>
@@ -344,6 +345,7 @@ const history = createBrowserHistory() as unknown as HistoryRouterProps['history
 function App() {
   return (
     <React.StrictMode>
+      <ThemeModeProvider>
       <AuthProvider>
         <LocationProvider>
           <HistoryRouter
@@ -369,6 +371,7 @@ function App() {
           </HistoryRouter>
         </LocationProvider>
       </AuthProvider>
+      </ThemeModeProvider>
     </React.StrictMode>
   );
 }

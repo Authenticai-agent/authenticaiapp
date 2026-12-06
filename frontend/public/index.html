@@ -17,6 +17,14 @@
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <title>Authenticai - AI Prevention Coach for Asthma & Allergies</title>
+    <script>
+      // Apply the saved day/night mode before first paint so the page doesn't flash.
+      (function () {
+        var mode = 'night';
+        try { if (localStorage.getItem('authenticai-theme-mode') === 'day') mode = 'day'; } catch (e) {}
+        document.documentElement.className += ' theme-evergreen eg-' + mode;
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

@@ -57,7 +57,7 @@ interface EvergreenHeroProps {
 const EvergreenHero: React.FC<EvergreenHeroProps> = ({ eyebrow, title, lede, aside, children, footer, compact }) => {
   const height = compact ? 420 : 860;
   return (
-    <section className="relative overflow-hidden" style={{ minHeight: compact ? 360 : 640 }}>
+    <section className="eg-night relative overflow-hidden" style={{ minHeight: compact ? 360 : 640 }}>
       <ForestBackdrop height={height} />
       <div className={`relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${compact ? 'pt-16 pb-10' : 'pt-20 pb-10'}`}>
         <div className="flex flex-wrap items-end justify-between gap-10">
