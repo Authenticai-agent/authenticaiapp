@@ -145,3 +145,26 @@ test('location label uses a known name and never claims a default location', () 
   expect(screen.getByText('New York, New York, United States')).toBeInTheDocument();
   expect(screen.queryByText(/Default location/)).not.toBeInTheDocument();
 });
+
+// --- US pollen lookup ---------------------------------------------------------
+
+jest.mock('../services/api', () => ({
+  airQualityAPI: {
+    // Plain functions: CRA resets jest.fn mocks before each test.
+    getPollen: () => Promise.resolve({
+      data: {
+        available: true, tree: 3, grass: 1, weed: 0, overall_risk: 'high',
+        source: 'Includes pollen data from Google',
+        species: [{ name: 'Oak', group: 'tree', grains_per_m3: null, level: 'high', category: 'High' }],
+        advice: ['Keep windows closed.'],
+      },
+    }),
+  },
+}));
+
+test('outside Europe the pollen card looks up Google pollen and credits Google', async () => {
+  render(<PollenCard pollen={{ available: false, note: 'Only Europe.' }} lat={39.74} lon={-104.99} />);
+  await waitFor(() => expect(screen.getByText('Source: Includes pollen data from Google')).toBeInTheDocument());
+  expect(screen.getByText('Oak high')).toBeInTheDocument();
+  expect(screen.getByText('Keep windows closed.')).toBeInTheDocument();
+});

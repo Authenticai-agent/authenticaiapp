@@ -462,7 +462,7 @@ const AirQuality: React.FC = () => {
         {/* Secondary Grid */}
         <div id="conditions" className="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
           {/* Pollen Card */}
-          <PollenCard pollen={pollen} />
+          <PollenCard pollen={pollen} lat={environmentalData.location?.lat} lon={environmentalData.location?.lon} />
 
           {/* PurpleAir VOC Card */}
           <Card className="p-6">

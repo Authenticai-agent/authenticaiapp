@@ -310,3 +310,84 @@ def test_smoke_map_endpoint_returns_plumes(client):
     body = resp.json()
     assert body["available"] is True and body["map_date"] == "2026-12-06"
     assert body["plumes"][0]["density"] == "Heavy"
+
+
+# --- US pollen (Google) ----------------------------------------------------
+
+from services import us_pollen  # noqa: E402
+
+GOOGLE_SAMPLE = {
+    "regionCode": "US",
+    "dailyInfo": [{
+        "date": {"year": 2026, "month": 4, "day": 10},
+        "pollenTypeInfo": [
+            {"code": "TREE", "indexInfo": {"code": "UPI", "value": 4, "category": "High"},
+             "healthRecommendations": ["Keep windows closed.", "Shower after being outside."]},
+            {"code": "GRASS", "indexInfo": {"code": "UPI", "value": 2, "category": "Low"}},
+            {"code": "WEED", "inSeason": False},
+        ],
+        "plantInfo": [
+            {"code": "OAK", "displayName": "Oak", "indexInfo": {"code": "UPI", "value": 4, "category": "High"}},
+            {"code": "GRAMINALES", "displayName": "Grasses", "indexInfo": {"code": "UPI", "value": 2, "category": "Low"}},
+            {"code": "RAGWEED", "displayName": "Ragweed"},
+        ],
+    }],
+}
+
+
+def test_google_pollen_maps_upi_to_app_scale():
+    out = us_pollen.parse_google_pollen(GOOGLE_SAMPLE)
+    assert out["available"] is True
+    assert out["tree"] == 3 and out["grass"] == 1 and out["weed"] == 0
+    assert out["overall_risk"] == "high"
+    assert out["forecast_date"] == "2026-04-10"
+    assert [s["name"] for s in out["species"]] == ["Oak", "Grasses"]  # ragweed has no index
+    assert out["species"][1]["group"] == "grass"
+    assert out["advice"] == ["Keep windows closed.", "Shower after being outside."]
+    assert out["source"] == "Includes pollen data from Google"
+
+
+def _google(handler, monkeypatch, key="test-key"):
+    if key:
+        monkeypatch.setenv("GOOGLE_POLLEN_API_KEY", key)
+    else:
+        monkeypatch.delenv("GOOGLE_POLLEN_API_KEY", raising=False)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await us_pollen.get_google_pollen(client, 39.74, -104.99)
+    return asyncio.run(go())
+
+
+def test_google_pollen_request_and_no_key(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen.update(request.url.params)
+        return httpx.Response(200, json=GOOGLE_SAMPLE)
+
+    assert _google(handler, monkeypatch)["available"] is True
+    assert seen["key"] == "test-key" and seen["days"] == "1" and seen["location.latitude"] == "39.74"
+    out = _google(handler, monkeypatch, key=None)
+    assert out["available"] is False and "key is not set" in out["note"]
+
+
+def test_google_pollen_quota_used_up_and_errors(monkeypatch):
+    out = _google(lambda r: httpx.Response(429), monkeypatch)
+    assert out["available"] is False and out["quota_exhausted"] is True and "used up" in out["note"]
+    assert "not published" in _google(lambda r: httpx.Response(400), monkeypatch)["note"]
+    assert "did not respond" in _google(lambda r: httpx.Response(500), monkeypatch)["note"]
+
+
+def test_pollen_endpoint_prefers_europe_then_google(client):
+    europe = {"available": True, "source": "Open-Meteo (CAMS European pollen forecast)"}
+    google = {"available": True, "source": "Includes pollen data from Google"}
+    with patch("services.air_outlook.get_pollen", new=AsyncMock(return_value=europe)), \
+         patch("services.us_pollen.get_google_pollen", new=AsyncMock(return_value=google)) as g:
+        body = client.get("/api/v1/air-quality/pollen", params={"lat": 48.85, "lon": 2.35}).json()
+    assert body["source"].startswith("Open-Meteo") and g.await_count == 0
+
+    with patch("services.air_outlook.get_pollen", new=AsyncMock(return_value={"available": False})), \
+         patch("services.us_pollen.get_google_pollen", new=AsyncMock(return_value=google)) as g:
+        body = client.get("/api/v1/air-quality/pollen", params={"lat": 39.74, "lon": -104.99}).json()
+    assert body["source"] == "Includes pollen data from Google" and g.await_count == 1

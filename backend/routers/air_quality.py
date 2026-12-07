@@ -1483,6 +1483,32 @@ async def get_window_advice_endpoint(
         return await get_window_advice(client, lat, lon)
 
 
+@router.get("/pollen", response_model=Dict[str, Any])
+async def get_pollen_endpoint(
+    lat: float = Query(..., ge=-90, le=90, description="Latitude"),
+    lon: float = Query(..., ge=-180, le=180, description="Longitude"),
+    current_user: User = Depends(get_current_user),
+):
+    """Pollen for the pollen card. Europe comes from Open-Meteo (CAMS);
+    everywhere else from the Google Pollen API, when a key is set.
+
+    Only the card calls this, so Google's free monthly calls go to people
+    looking at pollen, not to background jobs.
+    """
+    from services.air_outlook import get_pollen
+    from services.natural_hazards import USER_AGENT
+    from services.us_pollen import get_google_pollen
+    async with retrying_client(headers={"User-Agent": USER_AGENT}) as client:
+        try:
+            europe = await get_pollen(client, lat, lon)
+        except Exception as e:
+            logger.warning(f"Open-Meteo pollen failed: {type(e).__name__}")
+            europe = None
+        if europe and europe.get("available"):
+            return europe
+        return await get_google_pollen(client, lat, lon)
+
+
 @router.get("/smoke-map", response_model=Dict[str, Any])
 async def get_smoke_map_endpoint(
     lat: float = Query(..., ge=-90, le=90, description="Latitude"),

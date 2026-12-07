@@ -110,6 +110,10 @@ export const airQualityAPI = {
   getHazards: (lat: number, lon: number) =>
     api.get('/air-quality/hazards', { params: { lat, lon }, headers: { 'X-Suppress-Api-Error': 'true' } as any }),
 
+  // Pollen for the pollen card: Open-Meteo in Europe, Google's Pollen API elsewhere.
+  getPollen: (lat: number, lon: number) =>
+    api.get('/air-quality/pollen', { params: { lat, lon }, headers: { 'X-Suppress-Api-Error': 'true' } as any }),
+
   // "Open the windows now, or wait until 7pm": hourly air, pollen, temperature and rain.
   getWindowAdvice: (lat: number, lon: number) =>
     api.get('/air-quality/window-advice', { params: { lat, lon }, headers: { 'X-Suppress-Api-Error': 'true' } as any }),
