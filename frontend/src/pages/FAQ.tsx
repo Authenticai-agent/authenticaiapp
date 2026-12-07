@@ -8,6 +8,7 @@ import {
   ShieldCheckIcon,
   HeartIcon
 } from '@heroicons/react/24/outline';
+import { Button, buttonVariants } from '../components/ui';
 
 interface FAQItem {
   question: string;
@@ -185,18 +186,13 @@ const FAQ: React.FC = () => {
             {categories.map((category) => {
               const Icon = category.icon;
               return (
-                <button
+                <Button variant="outline" size="sm" aria-pressed={selectedCategory === category.id}
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
-                    selectedCategory === category.id
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
                 >
                   <Icon className="w-4 h-4" />
                   <span className="text-sm font-medium">{category.name}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -243,7 +239,7 @@ const FAQ: React.FC = () => {
           </p>
           <a
             href="mailto:jura@authenticai.ai"
-            className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className={buttonVariants({})}
           >
             Contact Support
           </a>

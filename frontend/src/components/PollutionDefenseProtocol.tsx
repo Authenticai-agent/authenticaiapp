@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Shield, CheckCircle, AlertTriangle, Wind, Droplets, Home, Coffee, Play, Pause, Check } from 'lucide-react';
 import { trackPollutionDefense } from '../utils/analyticsCollector';
 import './PollutionDefenseProtocol.css';
+import { Button } from './ui';
 
 interface PollutionDefenseProtocolProps {
   airQuality?: {
@@ -170,12 +171,12 @@ const PollutionDefenseProtocol: React.FC<PollutionDefenseProtocolProps> = ({
           <p className="text-gray-600 text-sm">
             No pollution defense needed today. Enjoy your outdoor activities!
           </p>
-          <button
+          <Button variant="link"
             onClick={() => setIsActive(true)}
-            className="mt-4 text-sm text-blue-600 hover:text-blue-700 underline"
+            className="mt-4"
           >
             Activate protocol anyway
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -276,14 +277,15 @@ const PollutionDefenseProtocol: React.FC<PollutionDefenseProtocolProps> = ({
             </p>
           </div>
 
-          <button
+          <Button
             onClick={startWalkMode}
             disabled={!canProceedFromPre()}
-            className="primary-button"
+            size="lg"
+            className="w-full"
           >
             <Play className="w-5 h-5" />
             Start Walk Mode
-          </button>
+          </Button>
         </div>
       )}
 
@@ -343,20 +345,20 @@ const PollutionDefenseProtocol: React.FC<PollutionDefenseProtocolProps> = ({
 
           <div className="button-group">
             {isWalking ? (
-              <button onClick={() => setIsWalking(false)} className="secondary-button">
+              <Button variant="outline" className="flex-1" onClick={() => setIsWalking(false)}>
                 <Pause className="w-5 h-5" />
                 Pause Timer
-              </button>
+              </Button>
             ) : (
-              <button onClick={() => setIsWalking(true)} className="secondary-button">
+              <Button variant="outline" className="flex-1" onClick={() => setIsWalking(true)}>
                 <Play className="w-5 h-5" />
                 Resume Timer
-              </button>
+              </Button>
             )}
-            <button onClick={endWalkMode} className="primary-button">
+            <Button className="flex-1" onClick={endWalkMode}>
               <Check className="w-5 h-5" />
               I'm Done
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -494,10 +496,10 @@ const PollutionDefenseProtocol: React.FC<PollutionDefenseProtocolProps> = ({
             )}
           </div>
 
-          <button onClick={completeProtocol} className="primary-button">
+          <Button size="lg" className="w-full" onClick={completeProtocol}>
             <CheckCircle className="w-5 h-5" />
             Save Recovery
-          </button>
+          </Button>
         </div>
       )}
 
@@ -523,16 +525,16 @@ const PollutionDefenseProtocol: React.FC<PollutionDefenseProtocolProps> = ({
                 <p className="text-sm text-gray-600">Feeling Score</p>
               </div>
             </div>
-            <button
+            <Button variant="outline"
               onClick={() => {
                 setIsActive(false);
                 setCurrentPhase('pre');
                 setWalkTimer(0);
               }}
-              className="secondary-button mt-4"
+              className="mt-4"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       )}

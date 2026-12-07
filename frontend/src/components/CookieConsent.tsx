@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
+import { Button } from './ui';
 
 const CookieConsent: React.FC = () => {
   const [showBanner, setShowBanner] = useState(false);
@@ -98,25 +99,19 @@ const CookieConsent: React.FC = () => {
             </div>
             
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <button
-                onClick={() => setShowPreferences(!showPreferences)}
-                className="flex items-center justify-center px-4 py-2 border-2 border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-              >
+              <Button variant="outline"
+                onClick={() => setShowPreferences(!showPreferences)}>
                 <Cog6ToothIcon className="w-4 h-4 mr-2" />
                 Customize
-              </button>
-              <button
-                onClick={acceptNecessary}
-                className="px-4 py-2 border-2 border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-              >
+              </Button>
+              <Button variant="outline"
+                onClick={acceptNecessary}>
                 Necessary Only
-              </button>
-              <button
-                onClick={acceptAll}
-                className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-colors font-medium shadow-sm"
-              >
+              </Button>
+              <Button
+                onClick={acceptAll}>
                 Accept All
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -180,18 +175,14 @@ const CookieConsent: React.FC = () => {
               </div>
 
               <div className="flex gap-3 mt-6">
-                <button
-                  onClick={savePreferences}
-                  className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-colors font-medium shadow-sm"
-                >
+                <Button
+                  onClick={savePreferences}>
                   Save Preferences
-                </button>
-                <button
-                  onClick={() => setShowPreferences(false)}
-                  className="px-6 py-2 border-2 border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-                >
+                </Button>
+                <Button variant="outline"
+                  onClick={() => setShowPreferences(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           )}

@@ -5,6 +5,7 @@ import { smartHomeAPI } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { Button, Card, Input, Label, NativeSelect, Dialog, DialogContent, DialogTitle } from '../components/ui';
 
 interface SmartDevice {
   id: string;
@@ -142,57 +143,47 @@ const SmartHome: React.FC = () => {
             </p>
           </div>
           {devices.length > 0 && (
-            <button
-              onClick={() => setShowAddDevice(true)}
-              className="btn-primary"
-            >
+            <Button
+              onClick={() => setShowAddDevice(true)}>
               <PlusIcon className="h-4 w-4 mr-2" />
               Add Device
-            </button>
+            </Button>
           )}
         </div>
 
         {/* Automation Quick Actions (only meaningful with connected devices) */}
         {devices.length > 0 && (
-        <div className="card mb-8">
+        <Card className="p-6 mb-8">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Automation</h3>
           <p className="text-sm text-gray-600 mb-4">
             Trigger automated responses based on risk levels
           </p>
           <div className="flex flex-wrap gap-3">
-            <button
-              onClick={() => triggerAutomation('low')}
-              className="btn-success text-sm"
-            >
+            <Button size="sm"
+              onClick={() => triggerAutomation('low')}>
               Low Risk Mode
-            </button>
-            <button
-              onClick={() => triggerAutomation('moderate')}
-              className="btn-warning text-sm"
-            >
+            </Button>
+            <Button variant="secondary" size="sm"
+              onClick={() => triggerAutomation('moderate')}>
               Moderate Risk Mode
-            </button>
-            <button
-              onClick={() => triggerAutomation('high')}
-              className="btn-danger text-sm"
-            >
+            </Button>
+            <Button variant="destructive" size="sm"
+              onClick={() => triggerAutomation('high')}>
               High Risk Mode
-            </button>
-            <button
-              onClick={() => triggerAutomation('very_high')}
-              className="btn-danger text-sm"
-            >
+            </Button>
+            <Button variant="destructive" size="sm"
+              onClick={() => triggerAutomation('very_high')}>
               Emergency Mode
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
         )}
 
         {/* Devices Grid */}
         {devices.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {devices.map((device) => (
-              <div key={device.id} className="card">
+              <Card key={device.id} className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-3">
                     {getDeviceIcon(device.device_type)}
@@ -211,49 +202,40 @@ const SmartHome: React.FC = () => {
 
                 <div className="space-y-2">
                   {getDeviceActions(device.device_type).map((actionConfig) => (
-                    <button
+                    <Button size="sm" variant={actionConfig.variant === 'success' || actionConfig.variant === 'primary' ? 'default' : actionConfig.variant === 'secondary' ? 'secondary' : 'outline'} className="w-full"
                       key={actionConfig.action}
                       onClick={() => controlDevice(device.id, actionConfig.action, 'value' in actionConfig ? actionConfig.value : undefined)}
                       disabled={controlLoading === device.id}
-                      className={clsx(
-                        'w-full text-sm',
-                        actionConfig.variant === 'success' ? 'btn-success' :
-                        actionConfig.variant === 'primary' ? 'btn-primary' :
-                        actionConfig.variant === 'secondary' ? 'btn-secondary' :
-                        'btn-outline'
-                      )}
                     >
                       {controlLoading === device.id ? (
                         <LoadingSpinner size="sm" />
                       ) : (
                         actionConfig.label
                       )}
-                    </button>
+                    </Button>
                   ))}
                 </div>
 
                 <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between">
-                  <button
-                    onClick={() => removeDevice(device.id)}
-                    className="text-sm text-danger-600 hover:text-danger-800"
-                  >
+                  <Button variant="link" className="text-destructive"
+                    onClick={() => removeDevice(device.id)}>
                     Remove
-                  </button>
+                  </Button>
                   <span className="text-xs text-gray-500">
                     Added {new Date(device.created_at).toLocaleDateString()}
                   </span>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         ) : (
-          <div className="card text-center">
+          <Card className="p-6 text-center">
             <HomeIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">No smart devices connected</h3>
             <p className="text-gray-500 mb-4">
               Connecting indoor air monitors and purifiers is not built yet, so there are no indoor readings to show.
             </p>
-          </div>
+          </Card>
         )}
 
         {/* Add Device Modal */}
@@ -277,9 +259,9 @@ const SmartHome: React.FC = () => {
                   Free plan allows 1 device. Upgrade to Premium for up to 10 devices.
                 </p>
               </div>
-              <button className="btn-primary text-sm">
+              <Button size="sm">
                 Upgrade Now
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -343,21 +325,21 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose, onDeviceAdded 
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DialogContent hideClose className="max-w-sm">
         <div className="mt-3">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Add Smart Device</h3>
+          <DialogTitle className="mb-4">Add Smart Device</DialogTitle>
           
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="device_type" className="label">
+              <Label htmlFor="device_type">
                 Device Type
-              </label>
-              <select
+              </Label>
+              <NativeSelect
                 name="device_type"
                 id="device_type"
                 required
-                className="input"
+                
                 value={formData.device_type}
                 onChange={handleChange}
               >
@@ -367,19 +349,19 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose, onDeviceAdded 
                     {type.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
 
             <div>
-              <label htmlFor="device_name" className="label">
+              <Label htmlFor="device_name">
                 Device Name
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 name="device_name"
                 id="device_name"
                 required
-                className="input"
+                
                 placeholder="e.g., Living Room Air Purifier"
                 value={formData.device_name}
                 onChange={handleChange}
@@ -387,15 +369,15 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose, onDeviceAdded 
             </div>
 
             <div>
-              <label htmlFor="device_id" className="label">
+              <Label htmlFor="device_id">
                 Device ID
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 name="device_id"
                 id="device_id"
                 required
-                className="input"
+                
                 placeholder="Device's unique identifier"
                 value={formData.device_id}
                 onChange={handleChange}
@@ -403,14 +385,14 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose, onDeviceAdded 
             </div>
 
             <div>
-              <label htmlFor="platform" className="label">
+              <Label htmlFor="platform">
                 Platform
-              </label>
-              <select
+              </Label>
+              <NativeSelect
                 name="platform"
                 id="platform"
                 required
-                className="input"
+                
                 value={formData.platform}
                 onChange={handleChange}
               >
@@ -420,29 +402,25 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose, onDeviceAdded 
                     {platform.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
 
             <div className="flex justify-end space-x-3 pt-4">
-              <button
+              <Button variant="outline"
                 type="button"
-                onClick={onClose}
-                className="btn-outline"
-              >
+                onClick={onClose}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                disabled={loading}
-                className="btn-primary"
-              >
+                disabled={loading}>
                 {loading ? <LoadingSpinner size="sm" /> : 'Add Device'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

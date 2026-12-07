@@ -8,6 +8,8 @@ import {
   ShieldCheckIcon,
   BeakerIcon
 } from '@heroicons/react/24/outline';
+import { Button, buttonVariants } from '../components/ui';
+import { cn } from '../lib/utils';
 
 const Pricing: React.FC = () => {
   const [contributionAmount, setContributionAmount] = useState(5);
@@ -69,26 +71,16 @@ const Pricing: React.FC = () => {
             {/* Free vs Premium Toggle */}
             <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-white">
               <div className="flex items-center justify-center space-x-4 mb-6">
-                <button
+                <Button variant="outline" size="sm" aria-pressed={!isAnnual}
                   onClick={() => setIsAnnual(false)}
-                  className={`px-6 py-2 rounded-full font-medium transition-all ${
-                    !isAnnual 
-                      ? 'bg-white text-blue-600 shadow-lg' 
-                      : 'bg-blue-500/30 text-white hover:bg-blue-500/50'
-                  }`}
                 >
                   Monthly
-                </button>
-                <button
+                </Button>
+                <Button variant="outline" size="sm" aria-pressed={isAnnual}
                   onClick={() => setIsAnnual(true)}
-                  className={`px-6 py-2 rounded-full font-medium transition-all ${
-                    isAnnual 
-                      ? 'bg-white text-purple-600 shadow-lg' 
-                      : 'bg-purple-500/30 text-white hover:bg-purple-500/50'
-                  }`}
                 >
                   Annual <span className="text-xs ml-1">(Save 15%)</span>
-                </button>
+                </Button>
               </div>
 
               <div className="text-center">
@@ -117,9 +109,9 @@ const Pricing: React.FC = () => {
                   max="30"
                   value={contributionAmount}
                   onChange={handleSliderChange}
-                  className="w-full h-3 bg-gradient-to-r from-blue-200 to-purple-200 rounded-lg appearance-none cursor-pointer slider"
+                  className="w-full h-2 appearance-none cursor-pointer slider"
                   style={{
-                    background: `linear-gradient(to right, #3b82f6 0%, #8b5cf6 ${(contributionAmount / 30) * 100}%, #e5e7eb ${(contributionAmount / 30) * 100}%, #e5e7eb 100%)`
+                    background: `linear-gradient(to right, hsl(var(--gold)) 0%, hsl(var(--gold)) ${(contributionAmount / 30) * 100}%, hsl(var(--secondary)) ${(contributionAmount / 30) * 100}%, hsl(var(--secondary)) 100%)`
                   }}
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-2">
@@ -165,12 +157,7 @@ const Pricing: React.FC = () => {
               </div>
 
               {/* CTA Button */}
-              <button
-                className={`w-full py-4 rounded-xl font-semibold text-white transition-all transform hover:scale-105 ${
-                  contributionAmount > 0
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg'
-                    : 'bg-gray-400 cursor-not-allowed'
-                }`}
+              <Button size="lg" className="w-full"
                 disabled={contributionAmount === 0}
               >
                 {contributionAmount > 0 ? (
@@ -181,12 +168,12 @@ const Pricing: React.FC = () => {
                 ) : (
                   'Continue with Free Plan'
                 )}
-              </button>
+              </Button>
 
               {contributionAmount === 0 && (
                 <Link
                   to="/dashboard"
-                  className="block w-full py-4 mt-3 text-center rounded-xl font-semibold text-blue-600 border-2 border-blue-600 hover:bg-blue-50 transition-all"
+                  className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-3 w-full')}
                 >
                   Continue with Free Plan
                 </Link>
@@ -304,7 +291,7 @@ const Pricing: React.FC = () => {
             <Link
               to="#pricing"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="inline-block px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105"
+              className={buttonVariants({ size: 'lg' })}
             >
               Choose Your Contribution
             </Link>
@@ -318,7 +305,7 @@ const Pricing: React.FC = () => {
           width: 24px;
           height: 24px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+          background: hsl(var(--gold));
           cursor: pointer;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
           transition: transform 0.2s;
@@ -332,7 +319,7 @@ const Pricing: React.FC = () => {
           width: 24px;
           height: 24px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+          background: hsl(var(--gold));
           cursor: pointer;
           border: none;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);

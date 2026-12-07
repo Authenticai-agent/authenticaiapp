@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MagnifyingGlassIcon, MapPinIcon } from '@heroicons/react/24/outline';
 import LoadingSpinner from './LoadingSpinner';
+import { Input } from './ui';
 
 interface CityResult {
   name: string;
@@ -119,13 +120,13 @@ const CitySearch: React.FC<CitySearchProps> = ({ onSelectCity, placeholder = 'Se
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
           <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
         </div>
-        <input
+        <Input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length > 0 && setShowResults(true)}
           placeholder={placeholder}
-          className="block w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+          className="w-full pl-10 pr-10"
         />
         {loading && (
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
@@ -141,7 +142,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onSelectCity, placeholder = 'Se
             <button
               key={index}
               onClick={() => handleSelectCity(city)}
-              className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-start border-b border-gray-100 last:border-b-0 transition"
+              className="w-full px-4 py-3 text-left hover:bg-accent focus:bg-accent focus:outline-none flex items-start border-b border-border last:border-b-0 transition"
             >
               <MapPinIcon className="w-5 h-5 text-blue-500 mr-3 mt-0.5 flex-shrink-0" />
               <div className="flex-1 min-w-0">

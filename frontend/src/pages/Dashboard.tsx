@@ -26,6 +26,7 @@ import AppointmentReminder from '../components/AppointmentReminder';
 import GoogleCalendarConnect from '../components/GoogleCalendarConnect';
 import EvergreenHero, { HazardIconRow } from '../components/EvergreenHero';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
+import { Button, Card, buttonVariants, Badge } from '../components/ui';
 
 // API Base URL
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
@@ -524,7 +525,7 @@ const Dashboard: React.FC = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="card">
+              <Card key={i} className="p-6">
                 <div className="flex items-center">
                   <div className="w-8 h-8 bg-gray-200 rounded animate-pulse"></div>
                   <div className="ml-4 flex-1">
@@ -532,20 +533,20 @@ const Dashboard: React.FC = () => {
                     <div className="h-6 bg-gray-200 rounded w-1/3 animate-pulse"></div>
                   </div>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {[1, 2].map((i) => (
-              <div key={i} className="card">
+              <Card key={i} className="p-6">
                 <div className="h-6 bg-gray-200 rounded w-1/3 mb-4 animate-pulse"></div>
                 <div className="space-y-3">
                   <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
                   <div className="h-4 bg-gray-200 rounded w-3/4 animate-pulse"></div>
                   <div className="h-4 bg-gray-200 rounded w-1/2 animate-pulse"></div>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
@@ -635,7 +636,7 @@ const Dashboard: React.FC = () => {
           </div>
           <Link
             to="/air-quality"
-            className="eg-label flex h-12 items-center justify-center bg-[#E9E4D8] px-8 text-evergreen-950 transition-colors hover:bg-sand"
+            className={buttonVariants({ size: 'lg' })}
           >
             See every pollutant
           </Link>
@@ -665,7 +666,7 @@ const Dashboard: React.FC = () => {
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           {/* Today's Risk */}
-          <div className="card bg-gradient-to-br from-blue-50 to-white">
+          <Card className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 mb-1">Today's Risk</p>
@@ -674,19 +675,18 @@ const Dashboard: React.FC = () => {
                     <p className="text-4xl font-bold text-gray-900 mb-2">
                       {Math.round(riskPrediction.risk_score)}
                     </p>
-                    <span className={clsx(
-                      'px-3 py-1 text-sm font-medium rounded-full capitalize',
-                      getRiskColor(riskPrediction.risk_level)
-                    )}>
+                    <Badge variant="outline" className={clsx('capitalize',
+ getRiskColor(riskPrediction.risk_level)
+ )}>
                       {riskPrediction.risk_level.replace('_', ' ').toLowerCase()}
-                    </span>
+                    </Badge>
                   </>
                 ) : (
                   <>
                     <p className="text-4xl font-bold text-gray-400 mb-2">--</p>
-                    <span className="px-3 py-1 text-sm font-medium rounded-full bg-gray-100 text-gray-500">
+                    <Badge variant="secondary">
                       {loading ? 'Loading...' : 'Not available'}
-                    </span>
+                    </Badge>
                   </>
                 )}
               </div>
@@ -712,7 +712,7 @@ const Dashboard: React.FC = () => {
             <p className="text-xs text-gray-500 mt-3">
               {locationName}
             </p>
-          </div>
+          </Card>
 
           {/* Good Day Challenge - moved next to Air Quality */}
           <CommunityGoodDayChallenge />
@@ -743,7 +743,7 @@ const Dashboard: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Daily Briefing - Main Summary */}
-          <div className="card">
+          <Card className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-lg font-medium text-gray-900">Daily Briefing</h3>
@@ -751,13 +751,11 @@ const Dashboard: React.FC = () => {
                   {getRemainingBriefings()}/5 remaining today
                 </p>
               </div>
-              <button
+              <Button size="sm"
                 onClick={generateDailyBriefing}
-                disabled={briefingLoading || !canGenerateBriefing()}
-                className="btn-primary text-sm"
-              >
+                disabled={briefingLoading || !canGenerateBriefing()}>
                 {briefingLoading ? <LoadingSpinner size="sm" /> : 'Generate'}
-              </button>
+              </Button>
             </div>
             {dailyBriefing ? (
               <div className="prose prose-sm max-w-none">
@@ -783,7 +781,7 @@ const Dashboard: React.FC = () => {
             ) : (
               <p className="text-gray-500 text-sm">Click "Generate" to get your personalized daily briefing</p>
             )}
-          </div>
+          </Card>
 
           {/* Action Plan and Wellness Boost are now included in the main briefing above */}
           {/* No need for separate sections - everything renders with markdown */}

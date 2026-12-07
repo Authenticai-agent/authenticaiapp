@@ -275,55 +275,10 @@
 }
 
 /* Buttons */
-.primary-button {
-  width: 100%;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-  color: white;
-  padding: 14px 24px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-}
 
-.primary-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
-}
 
-.primary-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
-.secondary-button {
-  background: white;
-  color: #4b5563;
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 2px solid #e5e7eb;
-  cursor: pointer;
-  transition: all 0.2s;
-}
 
-.secondary-button:hover {
-  border-color: #6366f1;
-  color: #6366f1;
-  transform: translateY(-1px);
-}
 
 .button-group {
   display: flex;
@@ -331,10 +286,6 @@
   margin-top: 20px;
 }
 
-.button-group .secondary-button,
-.button-group .primary-button {
-  flex: 1;
-}
 
 /* Completion Card */
 .completion-card {

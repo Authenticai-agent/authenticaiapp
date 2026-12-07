@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Target, RefreshCw, CheckCircle } from 'lucide-react';
 import axios from 'axios';
 import { getTodayDate, isDailyActionCompleted, setDailyActionCompleted } from '../utils/dailyReset';
+import { Button, Badge } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -111,13 +112,12 @@ const DailyChallenge: React.FC = () => {
             <Target className="w-5 h-5 text-white" />
             <h3 className="text-white font-semibold">Today's Challenge</h3>
           </div>
-          <button
+          <Button variant="ghost" size="icon"
             onClick={fetchChallenge}
-            className="text-white hover:bg-white/20 p-2 rounded-full transition-colors"
-            title="Get new challenge"
-          >
+            
+            title="Get new challenge">
             <RefreshCw className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -134,25 +134,25 @@ const DailyChallenge: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-center gap-2 mb-4">
-          <span className={`px-3 py-1 rounded-full text-xs font-medium ${getDifficultyColor(challenge.difficulty)}`}>
+          <Badge variant="outline" className={`${getDifficultyColor(challenge.difficulty)}`}>
             {challenge.difficulty}
-          </span>
-          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">
+          </Badge>
+          <Badge variant="secondary">
             ⏱️ {challenge.duration}
-          </span>
-          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+          </Badge>
+          <Badge variant="secondary">
             {challenge.category}
-          </span>
+          </Badge>
         </div>
 
         {!completed ? (
-          <button
+          <Button size="lg"
             onClick={handleComplete}
-            className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white py-3 rounded-lg font-semibold hover:from-blue-600 hover:to-cyan-600 transition-all shadow-md flex items-center justify-center space-x-2"
+            className="w-full"
           >
             <CheckCircle className="w-5 h-5" />
             <span>Mark as Complete</span>
-          </button>
+          </Button>
         ) : (
           <div className="bg-green-100 border-2 border-green-400 rounded-lg p-3 text-center">
             <p className="text-green-800 font-semibold flex items-center justify-center space-x-2">

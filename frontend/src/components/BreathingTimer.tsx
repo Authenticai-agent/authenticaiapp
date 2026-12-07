@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { BreathingExercise } from '../data/breathingExercises';
+import { Button } from './ui';
 
 interface BreathingTimerProps {
   exercise: BreathingExercise;
@@ -69,23 +70,23 @@ const BreathingTimer: React.FC<BreathingTimerProps> = ({
 
       {/* Controls */}
       <div className="flex items-center justify-center gap-4">
-        <button
+        <Button size="icon"
           onClick={onTogglePlay}
-          className="w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors shadow-lg"
+          className="w-16 h-16"
         >
           {isPlaying ? (
             <Pause className="w-8 h-8" />
           ) : (
             <Play className="w-8 h-8 ml-1" />
           )}
-        </button>
+        </Button>
 
-        <button
+        <Button variant="secondary" size="icon"
           onClick={handleReset}
-          className="w-12 h-12 bg-gray-200 text-gray-700 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors"
+          className="w-12 h-12"
         >
           <RotateCcw className="w-5 h-5" />
-        </button>
+        </Button>
       </div>
 
       {/* Completion Message */}

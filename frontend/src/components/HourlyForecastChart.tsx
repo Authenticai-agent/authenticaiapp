@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import LoadingSpinner from './LoadingSpinner';
+import { Button } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -141,12 +142,12 @@ const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
           <ClockIcon className="w-16 h-16 mx-auto text-gray-300 mb-4" />
           <p className="text-gray-600 mb-2">Hourly forecast unavailable</p>
           <p className="text-sm text-gray-500">{error || 'No data available'}</p>
-          <button
+          <Button
             onClick={fetchForecast}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+            className="mt-4"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -287,12 +288,10 @@ const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                 {new Date(selectedHour.timestamp).toLocaleDateString()}
               </p>
             </div>
-            <button
-              onClick={() => setSelectedHour(null)}
-              className="text-blue-600 hover:text-blue-800"
-            >
+            <Button variant="link"
+              onClick={() => setSelectedHour(null)}>
               ✕
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

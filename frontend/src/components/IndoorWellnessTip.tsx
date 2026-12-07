@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { HomeIcon } from '@heroicons/react/24/outline';
+import { Card } from './ui';
 
 const indoorWellnessTips = [
   { icon: '🌬️', tip: 'Open windows for 10 minutes in early morning when outdoor air is cleanest.' },
@@ -124,7 +125,7 @@ const IndoorWellnessTip: React.FC = () => {
   }, []);
 
   return (
-    <div className="card bg-gradient-to-br from-green-50 to-blue-50">
+    <Card className="p-6">
       <div className="flex items-center mb-3">
         <HomeIcon className="w-5 h-5 text-green-600 mr-2" />
         <h3 className="text-sm font-semibold text-gray-900">Indoor Wellness Tip</h3>
@@ -142,7 +143,7 @@ const IndoorWellnessTip: React.FC = () => {
           💡 New tip daily
         </p>
       </div>
-    </div>
+    </Card>
   );
 };
 

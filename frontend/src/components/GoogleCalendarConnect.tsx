@@ -3,6 +3,7 @@ import { Calendar, CheckCircle, AlertCircle, X, ExternalLink } from 'lucide-reac
 import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import { Button, Dialog, DialogContent, DialogTitle } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -138,14 +139,13 @@ const GoogleCalendarConnect: React.FC<GoogleCalendarConnectProps> = ({ onConnect
               <p className="text-sm text-gray-600">Your appointments will appear with health recommendations</p>
             </div>
           </div>
-          <button
+          <Button variant="ghost" size="icon"
             onClick={handleDisconnect}
             disabled={isLoading}
-            className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
-            title="Disconnect calendar"
-          >
+            
+            title="Disconnect calendar">
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -162,26 +162,22 @@ const GoogleCalendarConnect: React.FC<GoogleCalendarConnectProps> = ({ onConnect
               <p className="text-sm text-gray-600">Get health-aware reminders for your appointments</p>
             </div>
           </div>
-          <button
-            onClick={() => setShowModal(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-          >
+          <Button size="sm"
+            onClick={() => setShowModal(true)}>
             Connect
-          </button>
+          </Button>
         </div>
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6">
+        <Dialog open onOpenChange={(open) => { if (!open) setShowModal(false); }}>
+        <DialogContent hideClose className="max-w-md">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold text-gray-900">Connect Google Calendar</h3>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
+              <DialogTitle>Connect Google Calendar</DialogTitle>
+              <Button variant="ghost" size="icon"
+                onClick={() => setShowModal(false)}>
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-4">
@@ -211,10 +207,10 @@ const GoogleCalendarConnect: React.FC<GoogleCalendarConnectProps> = ({ onConnect
               </div>
 
               <div className="flex gap-3">
-                <button
+                <Button size="lg"
                   onClick={handleGoogleAuth}
                   disabled={isLoading}
-                  className="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 flex items-center justify-center"
+                  className="flex-1"
                 >
                   {isLoading ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
@@ -224,17 +220,15 @@ const GoogleCalendarConnect: React.FC<GoogleCalendarConnectProps> = ({ onConnect
                       Connect Google Calendar
                     </>
                   )}
-                </button>
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
-                >
+                </Button>
+                <Button variant="outline" size="lg"
+                  onClick={() => setShowModal(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
     </>
   );

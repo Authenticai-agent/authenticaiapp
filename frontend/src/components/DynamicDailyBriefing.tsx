@@ -11,6 +11,7 @@ import { useGlobalLocation } from '../contexts/LocationContext';
 import LoadingSpinner from './LoadingSpinner';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { Button } from './ui';
 
 interface BriefingMetadata {
   risk_score: number;
@@ -189,12 +190,10 @@ const DynamicDailyBriefing: React.FC = () => {
       <div className="bg-white rounded-xl shadow-lg p-8">
         <div className="text-center">
           <p className="text-red-600 mb-4">{error || 'No briefing available'}</p>
-          <button
-            onClick={fetchDynamicBriefing}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
+          <Button
+            onClick={fetchDynamicBriefing}>
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -375,12 +374,10 @@ const DynamicDailyBriefing: React.FC = () => {
               hour12: true 
             })} (local time)</p>
           </div>
-          <button
-            onClick={fetchDynamicBriefing}
-            className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm"
-          >
+          <Button size="sm"
+            onClick={fetchDynamicBriefing}>
             Refresh
-          </button>
+          </Button>
         </div>
       </div>
     </div>

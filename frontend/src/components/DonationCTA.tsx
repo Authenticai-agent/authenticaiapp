@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { HeartIcon, CheckIcon, ShieldCheckIcon, BeakerIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
+import { Button, Card } from './ui';
 
 const DonationCTA: React.FC = () => {
   const { user } = useAuth();
@@ -45,7 +46,7 @@ const DonationCTA: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Main CTA Card */}
-      <div className="card bg-gradient-to-br from-pink-50 to-purple-50 border-2 border-pink-200">
+      <Card className="p-6">
         <div className="text-center mb-6">
           <div className="inline-block p-3 bg-pink-100 rounded-full mb-3">
             <HeartIcon className="w-8 h-8 text-pink-600" />
@@ -97,14 +98,9 @@ const DonationCTA: React.FC = () => {
       {/* Donation Tiers */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         {tiers.map((tier) => (
-          <button
+          <Button variant="tile" aria-pressed={selectedTier === tier.amount} className="relative flex-col gap-0 p-4 text-center"
             key={tier.amount}
             onClick={() => setSelectedTier(tier.amount)}
-            className={`relative p-4 rounded-xl border-2 transition-all transform hover:scale-105 ${
-              selectedTier === tier.amount
-                ? 'border-pink-500 bg-white shadow-lg'
-                : 'border-gray-200 bg-white hover:border-pink-300'
-            }`}
           >
             {selectedTier === tier.amount && (
               <div className="absolute -top-2 -right-2 w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center">
@@ -115,22 +111,17 @@ const DonationCTA: React.FC = () => {
             <p className="text-2xl font-bold text-gray-900">${tier.amount}</p>
             <p className="text-xs text-gray-500 mt-1">{tier.label}</p>
             <p className="text-xs text-gray-400 mt-1">per year</p>
-          </button>
+          </Button>
         ))}
       </div>
 
       {/* CTA Button */}
-      <button
+      <Button size="lg" className="w-full"
         onClick={handleDonate}
         disabled={!selectedTier || loading}
-        className={`block w-full py-3 px-4 rounded-lg font-semibold text-white text-center transition-all transform hover:scale-105 ${
-          selectedTier && !loading
-            ? 'bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700'
-            : 'bg-gray-400 cursor-not-allowed'
-        }`}
       >
         {loading ? 'Processing...' : selectedTier ? `Donate $${selectedTier}/year` : 'Select an amount'}
-      </button>
+      </Button>
 
       {/* Donation Policy */}
       <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -161,7 +152,7 @@ const DonationCTA: React.FC = () => {
           Manage existing donations →
         </a>
       </div>
-      </div>
+      </Card>
     </div>
   );
 };

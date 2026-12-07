@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { format } from 'date-fns';
+import { Badge } from './ui';
 
 interface PredictionData {
   date: string;
@@ -97,14 +98,14 @@ const InteractivePredictionChart: React.FC<InteractivePredictionChartProps> = ({
           <div className="mb-3">
             <p className="font-semibold text-gray-900 text-sm">{data.fullDate}</p>
             <div className="flex items-center space-x-4 mt-1">
-              <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                data.risk_level === 'very_high' ? 'bg-red-100 text-red-800' :
-                data.risk_level === 'high' ? 'bg-orange-100 text-orange-800' :
-                data.risk_level === 'moderate' ? 'bg-yellow-100 text-yellow-800' :
-                'bg-green-100 text-green-800'
-              }`}>
+              <Badge variant="outline" className={`${
+ data.risk_level === 'very_high' ? 'bg-red-100 text-red-800' :
+ data.risk_level === 'high' ? 'bg-orange-100 text-orange-800' :
+ data.risk_level === 'moderate' ? 'bg-yellow-100 text-yellow-800' :
+ 'bg-green-100 text-green-800'
+ }`}>
                 Risk {data.risk_score.toFixed(0)}
-              </span>
+              </Badge>
               {data.aqi != null && (
                 <span className="text-xs text-gray-500">Peak AQI {data.aqi}</span>
               )}

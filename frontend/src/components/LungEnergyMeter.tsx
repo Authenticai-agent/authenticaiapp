@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FireIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { getTodayDate } from '../utils/dailyReset';
+import { Button, Card } from './ui';
 
 interface CheckInData {
   date: string;
@@ -77,7 +78,7 @@ const LungEnergyMeter: React.FC = () => {
   const level = getLevel(totalPoints);
 
   return (
-    <div className="card">
+    <Card className="p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-gray-900">💨 Lung Energy Meter</h3>
         <div className="flex items-center space-x-2">
@@ -115,13 +116,8 @@ const LungEnergyMeter: React.FC = () => {
           {checkedInToday ? 'Change your selection?' : 'How are your lungs feeling today?'}
         </p>
         <div className="grid grid-cols-2 gap-3">
-          <button
+          <Button variant="tile" aria-pressed={todaySelection === true} className="flex-col gap-0 px-4 py-3 text-center"
             onClick={() => handleCheckIn(true)}
-            className={`py-3 px-4 border-2 rounded-lg transition-all hover:scale-105 ${
-              todaySelection === true
-                ? 'bg-green-50 border-green-500 ring-2 ring-green-400'
-                : 'bg-green-50 border-green-300 opacity-60'
-            }`}
           >
             <CheckCircleIcon className="w-6 h-6 text-green-600 mx-auto mb-1" />
             <p className="text-sm font-semibold text-green-700">No Flare-ups</p>
@@ -129,14 +125,9 @@ const LungEnergyMeter: React.FC = () => {
             {todaySelection === true && (
               <div className="text-xs text-green-600 mt-1 font-bold">✓ Selected</div>
             )}
-          </button>
-          <button
+          </Button>
+          <Button variant="tile" aria-pressed={todaySelection === false} className="flex-col gap-0 px-4 py-3 text-center"
             onClick={() => handleCheckIn(false)}
-            className={`py-3 px-4 border-2 rounded-lg transition-all hover:scale-105 ${
-              todaySelection === false
-                ? 'bg-gray-50 border-gray-500 ring-2 ring-gray-400'
-                : 'bg-gray-50 border-gray-300 opacity-60'
-            }`}
           >
             <div className="text-2xl mb-1">😔</div>
             <p className="text-sm font-semibold text-gray-700">Had Issues</p>
@@ -144,7 +135,7 @@ const LungEnergyMeter: React.FC = () => {
             {todaySelection === false && (
               <div className="text-xs text-gray-600 mt-1 font-bold">✓ Selected</div>
             )}
-          </button>
+          </Button>
         </div>
         {checkedInToday && (
           <p className="text-xs text-gray-500 text-center mt-2">
@@ -177,7 +168,7 @@ const LungEnergyMeter: React.FC = () => {
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 

@@ -6,6 +6,7 @@ import {
   Clock, MapPin, Sparkles, Activity, Home
 } from 'lucide-react';
 import axios from 'axios';
+import { Button, Label, buttonVariants } from '../components/ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -299,7 +300,7 @@ const PollutionDefense: React.FC = () => {
             </p>
             <a
               href="/air-quality"
-              className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+              className={buttonVariants({ size: 'lg' })}
             >
               <MapPin className="w-5 h-5 mr-2" />
               Go to Air Quality to Set Location
@@ -392,13 +393,13 @@ const PollutionDefense: React.FC = () => {
                 </div>
               </div>
 
-              <button
+              <Button size="lg"
                 onClick={startSession}
-                className="w-full mt-6 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
+                className="w-full mt-6"
               >
                 <Shield className="w-5 h-5 mr-2" />
                 Start Protocol Session
-              </button>
+              </Button>
             </div>
 
             {/* Phase 2: During Exposure */}
@@ -512,18 +513,16 @@ const PollutionDefense: React.FC = () => {
         {phase === 'pre' && (
           <div className="space-y-6">
             {/* Back Button */}
-            <button
+            <Button variant="link"
               onClick={() => {
                 if (completedProtocol) {
                   setPhase('post');
                 } else {
                   setPhase('check');
                 }
-              }}
-              className="flex items-center text-blue-600 hover:text-blue-800 font-medium"
-            >
+              }}>
               ← Back to Protocol Overview
-            </button>
+            </Button>
 
             <div className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
@@ -621,14 +620,14 @@ const PollutionDefense: React.FC = () => {
                 </p>
               </div>
 
-              <button
+              <Button size="lg"
                 onClick={startWalk}
                 disabled={!checklist.mask}
-                className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center"
+                className="w-full"
               >
                 <MapPin className="w-5 h-5 mr-2" />
                 Start Walk Mode
-              </button>
+              </Button>
               {!checklist.mask && (
                 <p className="text-red-600 text-sm mt-2 text-center">* Mask is required to proceed</p>
               )}
@@ -640,18 +639,16 @@ const PollutionDefense: React.FC = () => {
         {phase === 'during' && (
           <div className="space-y-6">
             {/* Back Button */}
-            <button
+            <Button variant="link"
               onClick={() => {
                 if (completedProtocol) {
                   setPhase('post');
                 } else {
                   setPhase('check');
                 }
-              }}
-              className="flex items-center text-blue-600 hover:text-blue-800 font-medium"
-            >
+              }}>
               ← Back to Protocol Overview
-            </button>
+            </Button>
 
             <div className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
@@ -692,13 +689,13 @@ const PollutionDefense: React.FC = () => {
                 </div>
               </div>
 
-              <button
+              <Button size="lg"
                 onClick={completeWalk}
-                className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center"
+                className="w-full"
               >
                 <CheckCircle className="w-5 h-5 mr-2" />
                 I'm Done - Start Recovery
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -708,12 +705,10 @@ const PollutionDefense: React.FC = () => {
           <div className="space-y-6">
             {/* Back Button - only show if protocol not completed yet */}
             {!completedProtocol && (
-              <button
-                onClick={() => setPhase('check')}
-                className="flex items-center text-blue-600 hover:text-blue-800 font-medium"
-              >
+              <Button variant="link"
+                onClick={() => setPhase('check')}>
                 ← Back to Protocol Overview
-              </button>
+              </Button>
             )}
 
             <div className="bg-white rounded-xl shadow-lg p-6">
@@ -825,9 +820,9 @@ const PollutionDefense: React.FC = () => {
                 <h3 className="font-semibold text-gray-900 mb-3">🩺 How do you feel now?</h3>
                 
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <Label>
                     Overall Feeling (1 = Great, 5 = Not good)
-                  </label>
+                  </Label>
                   <input
                     type="range"
                     min="1"
@@ -916,7 +911,7 @@ const PollutionDefense: React.FC = () => {
                     <p className="text-amber-900 text-sm mb-3">
                       You've already completed the protocol today. You can retake it if needed, or come back tomorrow for a fresh protocol.
                     </p>
-                    <button
+                    <Button size="lg"
                       onClick={() => {
                         // Remove today's protocol from storage
                         const protocols = JSON.parse(localStorage.getItem('pollution_defense_protocols') || '[]');
@@ -957,21 +952,21 @@ const PollutionDefense: React.FC = () => {
                           overall_feeling: 3
                         });
                       }}
-                      className="w-full bg-amber-600 text-white py-3 rounded-lg font-semibold hover:bg-amber-700 transition-colors flex items-center justify-center"
+                      className="w-full"
                     >
                       <Shield className="w-5 h-5 mr-2" />
                       Retake Protocol?
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : (
-                <button
+                <Button size="lg"
                   onClick={submitSymptomCheck}
-                  className="w-full mt-6 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
+                  className="w-full mt-6"
                 >
                   <Sparkles className="w-5 h-5 mr-2" />
                   Complete Protocol
-                </button>
+                </Button>
               )}
             </div>
           </div>

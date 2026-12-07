@@ -7,6 +7,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import InteractivePredictionChart from '../components/InteractivePredictionChart';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { Button, Card, NativeSelect, Badge } from '../components/ui';
 
 interface Prediction {
   id: string;
@@ -197,45 +198,33 @@ const Predictions: React.FC = () => {
         {/* View Toggle */}
         <div className="mb-6">
           <div className="sm:hidden">
-            <select
+            <NativeSelect
               value={selectedView}
               onChange={(e) => setSelectedView(e.target.value as 'forecast' | 'history')}
-              className="input"
+              
             >
               <option value="forecast">Forecast</option>
               <option value="history">30-Day History</option>
-            </select>
+            </NativeSelect>
           </div>
           <div className="hidden sm:block">
             <nav className="flex space-x-8">
-              <button
+              <Button variant="tab" aria-pressed={selectedView === 'forecast'} className="px-1"
                 onClick={() => setSelectedView('forecast')}
-                className={clsx(
-                  'py-2 px-1 border-b-2 font-medium text-sm',
-                  selectedView === 'forecast'
-                    ? 'border-primary-500 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                )}
               >
                 Forecast
-              </button>
-              <button
+              </Button>
+              <Button variant="tab" aria-pressed={selectedView === 'history'} className="px-1"
                 onClick={() => setSelectedView('history')}
-                className={clsx(
-                  'py-2 px-1 border-b-2 font-medium text-sm',
-                  selectedView === 'history'
-                    ? 'border-primary-500 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                )}
               >
                 30-Day History
-              </button>
+              </Button>
             </nav>
           </div>
         </div>
 
         {/* Mobile-Optimized Chart */}
-        <div className="card">
+        <Card className="p-6">
           {selectedView === 'forecast' && mlPredictions.length > 0 ? (
             <InteractivePredictionChart
               predictions={mlPredictions}
@@ -277,12 +266,12 @@ const Predictions: React.FC = () => {
               )}
             </>
           )}
-        </div>
+        </Card>
 
         {/* Current Risk Factors - Mobile Optimized */}
         {riskFactors && (
           <div className="mt-6">
-            <div className="card">
+            <Card className="p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Risk Factors</h3>
               {riskFactors.explanation && (
                 <p className="text-sm text-gray-600 mb-3">{riskFactors.explanation}</p>
@@ -302,14 +291,14 @@ const Predictions: React.FC = () => {
               {riskFactors.not_measured && riskFactors.not_measured.length > 0 && (
                 <p className="text-xs text-gray-500 mt-3">Not available here: {riskFactors.not_measured.join(', ')}.</p>
               )}
-            </div>
+            </Card>
           </div>
         )}
 
         {/* Selected Day Details - Mobile Optimized */}
         {selectedPrediction && (
           <div className="mt-6">
-            <div className="card">
+            <Card className="p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 {selectedPrediction.time_horizon} Prediction - {new Date(selectedPrediction.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
               </h3>
@@ -327,12 +316,11 @@ const Predictions: React.FC = () => {
                       <div className="text-3xl font-bold text-gray-900">
                         {Math.round(selectedPrediction.risk_score)}
                       </div>
-                      <div className={clsx(
-                        'px-3 py-1 text-sm font-medium rounded-full',
-                        getRiskColor(selectedPrediction.risk_level).replace('border-', '')
-                      )}>
+                      <Badge variant="outline" className={clsx(
+ getRiskColor(selectedPrediction.risk_level).replace('border-','')
+ )}>
                         {selectedPrediction.risk_level.replace('_', ' ')}
-                      </div>
+                      </Badge>
                     </div>
                   </div>
                   
@@ -379,14 +367,11 @@ const Predictions: React.FC = () => {
                         <div key={index} className="border rounded-lg p-4">
                           <div className="flex items-start justify-between mb-2">
                             <h5 className="font-medium text-gray-900">{rec.action}</h5>
-                            <span className={clsx(
-                              'px-2 py-1 text-xs font-medium rounded-full',
-                              rec.urgency === 'high' ? 'bg-red-100 text-red-800' :
-                              rec.urgency === 'medium' ? 'bg-yellow-100 text-yellow-800' :
-                              'bg-green-100 text-green-800'
-                            )}>
+                            <Badge variant="outline" className={clsx(
+ rec.urgency ==='high'?'bg-red-100 text-red-800':
+ rec.urgency ==='medium'?'bg-yellow-100 text-yellow-800':'bg-green-100 text-green-800')}>
                               {rec.urgency}
-                            </span>
+                            </Badge>
                           </div>
                           <p className="text-sm text-gray-600 mb-2">{rec.reasoning}</p>
                           <p className="text-sm text-green-600 font-medium">{rec.expected_benefit}</p>
@@ -411,7 +396,7 @@ const Predictions: React.FC = () => {
                   </div>
                 )}
               </div>
-            </div>
+            </Card>
           </div>
         )}
       </div>

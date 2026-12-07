@@ -12,6 +12,7 @@ import MorningMovementProgram from '../components/MorningMovementProgram';
 import LungEnergyMeter from '../components/LungEnergyMeter';
 import { updateStreak } from '../utils/streaks';
 import { saveCheckIn } from '../utils/wellnessDataCollector';
+import { Button, Label, Textarea, Badge } from '../components/ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -248,50 +249,30 @@ const Wellness: React.FC = () => {
 
         {/* Tabs */}
         <div className="flex gap-2 mb-6 bg-white rounded-lg p-1 shadow-sm overflow-x-auto">
-          <button
+          <Button variant="tab" aria-pressed={activeTab === 'checkin'} className="flex-1"
             onClick={() => setActiveTab('checkin')}
-            className={`flex-1 py-3 px-4 rounded-md font-medium transition-all whitespace-nowrap ${
-              activeTab === 'checkin'
-                ? 'bg-purple-600 text-white shadow-md'
-                : 'text-gray-600 hover:bg-gray-100'
-            }`}
           >
             <Heart className="inline-block w-5 h-5 mr-2" />
             Check-in
-          </button>
-          <button
+          </Button>
+          <Button variant="tab" aria-pressed={activeTab === 'selfcare'} className="flex-1"
             onClick={() => setActiveTab('selfcare')}
-            className={`flex-1 py-3 px-4 rounded-md font-medium transition-all whitespace-nowrap ${
-              activeTab === 'selfcare'
-                ? 'bg-purple-600 text-white shadow-md'
-                : 'text-gray-600 hover:bg-gray-100'
-            }`}
           >
             <Sparkles className="inline-block w-5 h-5 mr-2" />
             Self-Care
-          </button>
-          <button
+          </Button>
+          <Button variant="tab" aria-pressed={activeTab === 'workouts'} className="flex-1"
             onClick={() => setActiveTab('workouts')}
-            className={`flex-1 py-3 px-4 rounded-md font-medium transition-all whitespace-nowrap ${
-              activeTab === 'workouts'
-                ? 'bg-purple-600 text-white shadow-md'
-                : 'text-gray-600 hover:bg-gray-100'
-            }`}
           >
             <Dumbbell className="inline-block w-5 h-5 mr-2" />
             Workouts
-          </button>
-          <button
+          </Button>
+          <Button variant="tab" aria-pressed={activeTab === 'insights'} className="flex-1"
             onClick={() => setActiveTab('insights')}
-            className={`flex-1 py-3 px-4 rounded-md font-medium transition-all whitespace-nowrap ${
-              activeTab === 'insights'
-                ? 'bg-purple-600 text-white shadow-md'
-                : 'text-gray-600 hover:bg-gray-100'
-            }`}
           >
             <TrendingUp className="inline-block w-5 h-5 mr-2" />
             Insights
-          </button>
+          </Button>
         </div>
 
         {/* Daily Check-in Tab */}
@@ -324,18 +305,13 @@ const Wellness: React.FC = () => {
               </label>
               <div className="grid grid-cols-4 gap-3">
                 {moods.map((mood) => (
-                  <button
+                  <Button variant="tile" aria-pressed={checkIn.mood === mood.value} className="flex-col gap-0 p-4 text-center"
                     key={mood.value}
                     onClick={() => setCheckIn({ ...checkIn, mood: mood.value })}
-                    className={`p-4 rounded-lg border-2 transition-all ${
-                      checkIn.mood === mood.value
-                        ? 'border-purple-600 bg-purple-50 shadow-md'
-                        : 'border-gray-200 hover:border-purple-300'
-                    }`}
                   >
                     <div className="text-3xl mb-1">{mood.emoji}</div>
                     <div className="text-sm font-medium text-gray-700">{mood.label}</div>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -343,83 +319,83 @@ const Wellness: React.FC = () => {
             {/* Sliders */}
             <div className="space-y-6 mb-8">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Mood Intensity: {checkIn.mood_intensity}/10
-                </label>
+                </Label>
                 <input
                   type="range"
                   min="1"
                   max="10"
                   value={checkIn.mood_intensity}
                   onChange={(e) => setCheckIn({ ...checkIn, mood_intensity: parseInt(e.target.value) })}
-                  className="w-full h-2 bg-purple-200 rounded-lg appearance-none cursor-pointer"
+                  className="w-full cursor-pointer"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Energy Level: {checkIn.energy_level}/10
-                </label>
+                </Label>
                 <input
                   type="range"
                   min="1"
                   max="10"
                   value={checkIn.energy_level}
                   onChange={(e) => setCheckIn({ ...checkIn, energy_level: parseInt(e.target.value) })}
-                  className="w-full h-2 bg-green-200 rounded-lg appearance-none cursor-pointer"
+                  className="w-full cursor-pointer"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Stress Level: {checkIn.stress_level}/10
-                </label>
+                </Label>
                 <input
                   type="range"
                   min="1"
                   max="10"
                   value={checkIn.stress_level}
                   onChange={(e) => setCheckIn({ ...checkIn, stress_level: parseInt(e.target.value) })}
-                  className="w-full h-2 bg-red-200 rounded-lg appearance-none cursor-pointer"
+                  className="w-full cursor-pointer"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Sleep Quality (last night): {checkIn.sleep_quality}/10
-                </label>
+                </Label>
                 <input
                   type="range"
                   min="1"
                   max="10"
                   value={checkIn.sleep_quality}
                   onChange={(e) => setCheckIn({ ...checkIn, sleep_quality: parseInt(e.target.value) })}
-                  className="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
+                  className="w-full cursor-pointer"
                 />
               </div>
             </div>
 
             {/* Notes */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label>
                 Notes (optional)
-              </label>
-              <textarea
+              </Label>
+              <Textarea
                 value={checkIn.notes}
                 onChange={(e) => setCheckIn({ ...checkIn, notes: e.target.value })}
                 placeholder="What's on your mind today?"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                className="w-full"
                 rows={3}
               />
             </div>
 
             {/* Submit Button */}
-            <button
+            <Button size="lg"
               onClick={handleSubmitCheckIn}
-              className="w-full bg-purple-600 text-white py-4 rounded-lg font-semibold hover:bg-purple-700 transition-colors shadow-md"
+              className="w-full"
             >
               Save Check-in & Get Self-Care Tips
-            </button>
+            </Button>
             </div>
           </div>
         )}
@@ -439,21 +415,16 @@ const Wellness: React.FC = () => {
             {/* Category Tabs */}
             <div className="flex gap-2 mb-6 border-b border-gray-200">
               {['all', 'breathing', 'mindfulness', 'meditation'].map((cat) => (
-                <button
+                <Button variant="tab" size="sm" aria-pressed={selectedCategory === cat}
                   key={cat}
                   onClick={() => {
                     const category = cat as 'all' | 'breathing' | 'mindfulness' | 'meditation';
                     setSelectedCategory(category);
                     filterAndDisplayExercises(allRecommendations, category);
                   }}
-                  className={`px-4 py-2 font-medium transition-all border-b-2 ${
-                    selectedCategory === cat
-                      ? 'border-purple-600 text-purple-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
                 >
                   {cat === 'all' ? '🌟 All' : cat === 'breathing' ? '🫁 Breathing' : cat === 'mindfulness' ? '🧘 Mindfulness' : '🧘‍♀️ Meditation'}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -476,7 +447,7 @@ const Wellness: React.FC = () => {
                     filterAndDisplayExercises(allRecommendations, selectedCategory);
                   }
                 }}
-                className="w-full h-2 bg-purple-200 rounded-lg appearance-none cursor-pointer"
+                className="w-full cursor-pointer"
               />
               <div className="flex justify-between text-xs text-gray-500 mt-1">
                 <span>5 min</span>
@@ -487,10 +458,10 @@ const Wellness: React.FC = () => {
 
             {/* Get Recommendations Button */}
             {recommendations.length === 0 && (
-              <button
+              <Button size="lg"
                 onClick={handleGetRecommendations}
                 disabled={loadingRecommendations}
-                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all shadow-md disabled:opacity-50"
+                className="w-full"
               >
                 {loadingRecommendations ? (
                   <span className="flex items-center justify-center">
@@ -506,7 +477,7 @@ const Wellness: React.FC = () => {
                     Get AI-Powered Recommendations
                   </>
                 )}
-              </button>
+              </Button>
             )}
 
             {/* Recommendations List */}
@@ -521,9 +492,9 @@ const Wellness: React.FC = () => {
                   >
                     <div className="flex items-start justify-between mb-3">
                       <h3 className="text-lg font-bold text-gray-900">{rec.title}</h3>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(rec.category)}`}>
+                      <Badge variant="outline" className={`${getCategoryColor(rec.category)}`}>
                         {rec.category}
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-gray-700 mb-3">{rec.description}</p>
                     <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
@@ -548,12 +519,12 @@ const Wellness: React.FC = () => {
                   </div>
                 ))}
 
-                <button
+                <Button variant="secondary" size="lg"
                   onClick={() => filterAndDisplayExercises(allRecommendations, selectedCategory)}
-                  className="w-full bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                  className="w-full"
                 >
                   Get New Recommendations
-                </button>
+                </Button>
               </div>
             )}
           </div>

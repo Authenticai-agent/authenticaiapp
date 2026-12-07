@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { MagnifyingGlassIcon, MapPinIcon } from '@heroicons/react/24/outline';
+import { Input } from './ui';
 
 interface City {
   name: string;
@@ -153,7 +154,7 @@ export const CitySearchDropdown: React.FC<CitySearchDropdownProps> = ({
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
           <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
         </div>
-        <input
+        <Input
           id={inputId}
           type="text"
           aria-label={inputId ? undefined : 'Search for a city'}
@@ -164,7 +165,7 @@ export const CitySearchDropdown: React.FC<CitySearchDropdownProps> = ({
           }}
           onFocus={() => setIsOpen(true)}
           placeholder={currentCity || "Search for a city..."}
-          className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+          className="w-full pl-10 pr-3"
         />
       </div>
 
@@ -174,7 +175,7 @@ export const CitySearchDropdown: React.FC<CitySearchDropdownProps> = ({
             <button
               key={`${city.name}-${city.country}-${index}`}
               onClick={() => handleCitySelect(city)}
-              className="w-full text-left px-4 py-2 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors flex items-center space-x-2"
+              className="w-full text-left px-4 py-2 hover:bg-accent focus:bg-accent focus:outline-none transition-colors flex items-center space-x-2"
             >
               <MapPinIcon className="h-4 w-4 text-gray-400 flex-shrink-0" />
               <span className="text-gray-900">{city.displayName}</span>

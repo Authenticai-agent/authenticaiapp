@@ -4,6 +4,8 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import AvatarSelector from '../components/AvatarSelector';
 import toast from 'react-hot-toast';
 import { HeartIcon } from '@heroicons/react/24/outline';
+import { Button, Input, Label, NativeSelect, buttonVariants, Badge } from '../components/ui';
+import { cn } from '../lib/utils';
 
 interface Donation {
   id: string;
@@ -288,39 +290,39 @@ const ProfileWellness: React.FC = () => {
               <h3 className="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="first_name" className="label">
+                  <Label htmlFor="first_name">
                     First Name
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="text"
                     name="first_name"
                     id="first_name"
-                    className="input"
+                    
                     value={formData.first_name}
                     onChange={handleChange}
                   />
                 </div>
                 <div>
-                  <label htmlFor="last_name" className="label">
+                  <Label htmlFor="last_name">
                     Last Name
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="text"
                     name="last_name"
                     id="last_name"
-                    className="input"
+                    
                     value={formData.last_name}
                     onChange={handleChange}
                   />
                 </div>
                 <div>
-                  <label htmlFor="age_range" className="label">
+                  <Label htmlFor="age_range">
                     Age Range
-                  </label>
-                  <select
+                  </Label>
+                  <NativeSelect
                     name="age_range"
                     id="age_range"
-                    className="input"
+                    
                     value={formData.age_range}
                     onChange={handleChange}
                   >
@@ -330,7 +332,7 @@ const ProfileWellness: React.FC = () => {
                     <option value="36-50">36-50</option>
                     <option value="51-65">51-65</option>
                     <option value="65+">65+</option>
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
             </div>
@@ -340,14 +342,14 @@ const ProfileWellness: React.FC = () => {
               <h3 className="text-lg font-medium text-gray-900 mb-4">Location</h3>
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="location.address" className="label">
+                  <Label htmlFor="location.address">
                     Address
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="text"
                     name="location.address"
                     id="location.address"
-                    className="input"
+                    
                     placeholder="Enter your address"
                     value={formData.location.address}
                     onChange={handleChange}
@@ -355,41 +357,39 @@ const ProfileWellness: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="location.lat" className="label">
+                    <Label htmlFor="location.lat">
                       Latitude
-                    </label>
-                    <input
+                    </Label>
+                    <Input
                       type="number"
                       name="location.lat"
                       id="location.lat"
                       step="any"
-                      className="input"
+                      
                       value={formData.location.lat}
                       onChange={handleChange}
                     />
                   </div>
                   <div>
-                    <label htmlFor="location.lon" className="label">
+                    <Label htmlFor="location.lon">
                       Longitude
-                    </label>
-                    <input
+                    </Label>
+                    <Input
                       type="number"
                       name="location.lon"
                       id="location.lon"
                       step="any"
-                      className="input"
+                      
                       value={formData.location.lon}
                       onChange={handleChange}
                     />
                   </div>
                 </div>
-                <button
+                <Button variant="outline" size="sm"
                   type="button"
-                  onClick={getCurrentLocation}
-                  className="btn-outline text-sm"
-                >
+                  onClick={getCurrentLocation}>
                   Use Current Location
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -403,14 +403,14 @@ const ProfileWellness: React.FC = () => {
               <div className="space-y-4">
                 {/* Respiratory Sensitivity */}
                 <div>
-                  <label htmlFor="respiratory_sensitivity" className="label">
+                  <Label htmlFor="respiratory_sensitivity">
                     Respiratory Sensitivity
                     <span className="text-xs text-gray-500 ml-2">(How sensitive are you to air quality?)</span>
-                  </label>
-                  <select
+                  </Label>
+                  <NativeSelect
                     name="respiratory_sensitivity"
                     id="respiratory_sensitivity"
-                    className="input"
+                    
                     value={formData.respiratory_sensitivity}
                     onChange={handleChange}
                   >
@@ -419,41 +419,41 @@ const ProfileWellness: React.FC = () => {
                     <option value="low">Low - Mild discomfort in poor air</option>
                     <option value="moderate">Moderate - Noticeable impact from air quality</option>
                     <option value="high">High - Very sensitive to air quality changes</option>
-                  </select>
+                  </NativeSelect>
                 </div>
 
                 {/* Environmental Sensitivities */}
                 <div>
-                  <label className="label">
+                  <Label>
                     Environmental Sensitivities
                     <span className="text-xs text-gray-500 ml-2">(What environmental factors bother you?)</span>
-                  </label>
+                  </Label>
                   <div className="flex space-x-2 mb-2">
-                    <input
+                    <Input
                       type="text"
-                      className="input flex-1"
+                      className="flex-1"
                       placeholder="e.g., pollen, dust, smoke, pollution"
                       value={newSensitivity}
                       onChange={(e) => setNewSensitivity(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSensitivity())}
                     />
-                    <button type="button" onClick={addSensitivity} className="btn-primary">Add</button>
+                    <Button type="button" onClick={addSensitivity}>Add</Button>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {formData.environmental_sensitivities.map((sensitivity) => (
-                      <span
+                      <Badge variant="secondary"
                         key={sensitivity}
-                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800"
                       >
                         {sensitivity}
-                        <button
+                        <Button variant="link"
                           type="button"
                           onClick={() => removeSensitivity(sensitivity)}
-                          className="ml-1 text-emerald-600 hover:text-emerald-800"
+                          className="ml-1 min-h-0 text-current"
+                          aria-label={`Remove ${sensitivity}`}
                         >
                           ×
-                        </button>
-                      </span>
+                        </Button>
+                      </Badge>
                     ))}
                   </div>
                   <p className="text-xs text-gray-500 mt-1">
@@ -463,49 +463,49 @@ const ProfileWellness: React.FC = () => {
 
                 {/* Known Triggers */}
                 <div>
-                  <label className="label">
+                  <Label>
                     Environmental Triggers
                     <span className="text-xs text-gray-500 ml-2">(What environmental factors affect you?)</span>
-                  </label>
+                  </Label>
                   <div className="flex space-x-2 mb-2">
-                    <input
+                    <Input
                       type="text"
-                      className="input flex-1"
+                      className="flex-1"
                       placeholder="e.g., high PM2.5, ozone, humidity"
                       value={newTrigger}
                       onChange={(e) => setNewTrigger(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTrigger())}
                     />
-                    <button type="button" onClick={addTrigger} className="btn-primary">Add</button>
+                    <Button type="button" onClick={addTrigger}>Add</Button>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {formData.known_triggers.map((trigger) => (
-                      <span
+                      <Badge variant="secondary"
                         key={trigger}
-                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
                       >
                         {trigger}
-                        <button
+                        <Button variant="link"
                           type="button"
                           onClick={() => removeTrigger(trigger)}
-                          className="ml-1 text-blue-600 hover:text-blue-800"
+                          className="ml-1 min-h-0 text-current"
+                          aria-label={`Remove ${trigger}`}
                         >
                           ×
-                        </button>
-                      </span>
+                        </Button>
+                      </Badge>
                     ))}
                   </div>
                 </div>
 
                 {/* Activity Level */}
                 <div>
-                  <label htmlFor="outdoor_activity_level" className="label">
+                  <Label htmlFor="outdoor_activity_level">
                     Outdoor Activity Level
-                  </label>
-                  <select
+                  </Label>
+                  <NativeSelect
                     name="outdoor_activity_level"
                     id="outdoor_activity_level"
-                    className="input"
+                    
                     value={formData.outdoor_activity_level}
                     onChange={handleChange}
                   >
@@ -514,7 +514,7 @@ const ProfileWellness: React.FC = () => {
                     <option value="moderate">Moderate - Some outdoor activity</option>
                     <option value="active">Active - Regular outdoor exercise</option>
                     <option value="very_active">Very Active - Daily outdoor training</option>
-                  </select>
+                  </NativeSelect>
                 </div>
 
                 {/* Wellness Indicators */}
@@ -595,13 +595,13 @@ const ProfileWellness: React.FC = () => {
                   </label>
                 </div>
                 <div>
-                  <label htmlFor="hvac_system" className="label">
+                  <Label htmlFor="hvac_system">
                     HVAC System Type
-                  </label>
-                  <select
+                  </Label>
+                  <NativeSelect
                     name="household_info.hvac_system"
                     id="hvac_system"
-                    className="input"
+                    
                     value={formData.household_info.hvac_system}
                     onChange={handleChange}
                   >
@@ -610,7 +610,7 @@ const ProfileWellness: React.FC = () => {
                     <option value="heat_pump">Heat Pump</option>
                     <option value="window_units">Window Units</option>
                     <option value="none">No HVAC</option>
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
             </div>
@@ -664,17 +664,17 @@ const ProfileWellness: React.FC = () => {
                               <p className="text-sm font-medium text-gray-900">
                                 Donation #{donations.length - index}
                               </p>
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                                donation.status === 'active' && !donation.cancel_at_period_end
-                                  ? 'bg-green-100 text-green-800' 
-                                  : donation.status === 'active' && donation.cancel_at_period_end
-                                  ? 'bg-orange-100 text-orange-800'
-                                  : donation.status === 'cancelled'
-                                  ? 'bg-gray-100 text-gray-800'
-                                  : 'bg-yellow-100 text-yellow-800'
-                              }`}>
+                              <Badge variant="outline" className={`${
+ donation.status === 'active' && !donation.cancel_at_period_end
+ ? 'bg-green-100 text-green-800' 
+ : donation.status === 'active' && donation.cancel_at_period_end
+ ? 'bg-orange-100 text-orange-800'
+ : donation.status === 'cancelled'
+ ? 'bg-gray-100 text-gray-800'
+ : 'bg-yellow-100 text-yellow-800'
+ }`}>
                                 {donation.status === 'active' && donation.cancel_at_period_end ? 'ending' : donation.status}
-                              </span>
+                              </Badge>
                             </div>
                             <p className="text-xl font-bold text-emerald-600 mt-1">
                               ${donation.amount.toFixed(2)}
@@ -704,7 +704,7 @@ const ProfileWellness: React.FC = () => {
 
                   <a
                     href="/manage-donation"
-                    className="block w-full text-center px-4 py-2 border-2 border-emerald-300 text-sm font-medium rounded-md text-emerald-700 bg-white hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+                    className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}
                   >
                     <HeartIcon className="h-4 w-4 inline mr-2" />
                     Add Another Donation
@@ -718,7 +718,7 @@ const ProfileWellness: React.FC = () => {
                   </p>
                   <a
                     href="/manage-donation"
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+                    className={buttonVariants({})}
                   >
                     <HeartIcon className="h-4 w-4 mr-2" />
                     Support Our Mission
@@ -728,13 +728,13 @@ const ProfileWellness: React.FC = () => {
             </div>
 
             <div className="pt-4 border-t border-gray-200">
-              <button
+              <Button
                 type="submit"
                 disabled={saving}
-                className="btn-primary w-full sm:w-auto"
+                className="w-full sm:w-auto"
               >
                 {saving ? <LoadingSpinner size="sm" /> : 'Save Profile'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

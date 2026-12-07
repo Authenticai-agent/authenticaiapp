@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import { Button, Input, Label } from '../components/ui';
 
 const Register: React.FC = () => {
   const { register } = useAuth();
@@ -106,28 +107,28 @@ const Register: React.FC = () => {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="first_name" className="label">
+                <Label htmlFor="first_name">
                   First Name
-                </label>
-                <input
+                </Label>
+                <Input
                   id="first_name"
                   name="first_name"
                   type="text"
-                  className="input"
+                  
                   placeholder="First name"
                   value={formData.first_name}
                   onChange={handleChange}
                 />
               </div>
               <div>
-                <label htmlFor="last_name" className="label">
+                <Label htmlFor="last_name">
                   Last Name
-                </label>
-                <input
+                </Label>
+                <Input
                   id="last_name"
                   name="last_name"
                   type="text"
-                  className="input"
+                  
                   placeholder="Last name"
                   value={formData.last_name}
                   onChange={handleChange}
@@ -136,16 +137,16 @@ const Register: React.FC = () => {
             </div>
             
             <div>
-              <label htmlFor="email" className="label">
+              <Label htmlFor="email">
                 Email Address
-              </label>
-              <input
+              </Label>
+              <Input
                 id="email"
                 name="email"
                 type="email"
                 autoComplete="email"
                 required
-                className="input"
+                
                 placeholder="Email address"
                 value={formData.email}
                 onChange={handleChange}
@@ -153,16 +154,16 @@ const Register: React.FC = () => {
             </div>
             
             <div>
-              <label htmlFor="password" className="label">
+              <Label htmlFor="password">
                 Password
-              </label>
-              <input
+              </Label>
+              <Input
                 id="password"
                 name="password"
                 type="password"
                 autoComplete="new-password"
                 required
-                className="input"
+                
                 placeholder="Password (min. 6 characters)"
                 value={formData.password}
                 onChange={handleChange}
@@ -170,16 +171,16 @@ const Register: React.FC = () => {
             </div>
             
             <div>
-              <label htmlFor="confirmPassword" className="label">
+              <Label htmlFor="confirmPassword">
                 Confirm Password
-              </label>
-              <input
+              </Label>
+              <Input
                 id="confirmPassword"
                 name="confirmPassword"
                 type="password"
                 autoComplete="new-password"
                 required
-                className="input"
+                
                 placeholder="Confirm password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
@@ -188,13 +189,13 @@ const Register: React.FC = () => {
           </div>
 
           <div>
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="relative w-full"
             >
               {loading ? <LoadingSpinner size="sm" /> : 'Create Account'}
-            </button>
+            </Button>
           </div>
 
           <div className="text-center">

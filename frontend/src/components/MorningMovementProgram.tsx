@@ -22,6 +22,7 @@ import {
 import FlowAnimations from './FlowAnimations';
 import ExerciseDetail from './ExerciseDetail';
 import toast from 'react-hot-toast';
+import { Button, Dialog, DialogContent, DialogTitle, Badge } from './ui';
 
 interface MorningMovementProgramProps {
   currentAQI?: number;
@@ -149,14 +150,14 @@ const MorningMovementProgram: React.FC<MorningMovementProgramProps> = ({
           <div>
             <div className="flex items-center gap-3 mb-2">
               <span className="text-2xl font-bold text-purple-600">Day {currentFlow.day}</span>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium border-2 ${getCategoryColor(currentFlow.category)} flex items-center gap-2`}>
+              <Badge variant="outline" className={`${getCategoryColor(currentFlow.category)} gap-2`}>
                 {getCategoryIcon(currentFlow.category)}
                 {currentFlow.category}
-              </span>
+              </Badge>
               {isFlowLocked(currentFlow.day) && (
-                <span className="px-3 py-1 rounded-full text-sm font-medium bg-gray-200 text-gray-700 border-2 border-gray-300">
+                <Badge variant="secondary">
                   🔒 Premium (Coming Soon)
-                </span>
+                </Badge>
               )}
             </div>
             <h3 className="text-2xl font-bold text-gray-900 mb-2">{currentFlow.title}</h3>
@@ -234,14 +235,9 @@ const MorningMovementProgram: React.FC<MorningMovementProgramProps> = ({
 
         {/* Complete Button */}
         {!isCompleted && (
-          <button
+          <Button size="lg" className="w-full"
             onClick={handleCompleteFlow}
             disabled={isFlowLocked(currentFlow.day)}
-            className={`w-full py-4 rounded-lg font-semibold transition-all shadow-md flex items-center justify-center gap-2 ${
-              isFlowLocked(currentFlow.day)
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700'
-            }`}
           >
             {isFlowLocked(currentFlow.day) ? (
               <>
@@ -253,18 +249,18 @@ const MorningMovementProgram: React.FC<MorningMovementProgramProps> = ({
                 Mark as Completed
               </>
             )}
-          </button>
+          </Button>
         )}
       </div>
 
       {/* View All Flows Button */}
-      <button
+      <Button variant="outline" size="lg"
         onClick={() => setShowAllFlows(!showAllFlows)}
-        className="w-full bg-white border-2 border-purple-200 text-purple-600 py-3 rounded-lg font-medium hover:bg-purple-50 transition-all flex items-center justify-center gap-2"
+        className="w-full"
       >
         <Calendar className="w-5 h-5" />
         {showAllFlows ? 'Hide' : 'View'} All 30 Days
-      </button>
+      </Button>
 
       {/* All Flows Grid */}
       {showAllFlows && (
@@ -279,17 +275,10 @@ const MorningMovementProgram: React.FC<MorningMovementProgramProps> = ({
             {morningMovementProgram.map((flow) => {
               const locked = isFlowLocked(flow.day);
               return (
-                <button
+                <Button variant="tile" aria-pressed={!locked && flow.day === currentFlow.day} className="flex-col items-stretch justify-start gap-0 p-4"
                   key={flow.day}
                   onClick={() => !locked && setSelectedFlow(flow)}
                   disabled={locked}
-                  className={`text-left p-4 rounded-lg border-2 transition-all ${
-                    locked
-                      ? 'border-gray-300 bg-gray-100 opacity-60 cursor-not-allowed'
-                      : flow.day === currentFlow.day
-                      ? 'border-purple-500 bg-purple-50 hover:shadow-md'
-                      : 'border-gray-200 hover:border-purple-300 hover:shadow-md'
-                  }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
@@ -314,7 +303,7 @@ const MorningMovementProgram: React.FC<MorningMovementProgramProps> = ({
                   <p className={`text-xs line-clamp-2 ${locked ? 'text-gray-500' : 'text-gray-600'}`}>
                     {flow.goal}
                   </p>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -323,30 +312,28 @@ const MorningMovementProgram: React.FC<MorningMovementProgramProps> = ({
 
       {/* Selected Flow Modal */}
       {selectedFlow && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={() => setSelectedFlow(null)}>
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8" onClick={(e) => e.stopPropagation()}>
+        <Dialog open onOpenChange={(open) => { if (!open) setSelectedFlow(null); }}>
+        <DialogContent hideClose className="max-w-2xl p-8">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <div className="flex items-center gap-3 mb-2">
                   <span className="text-xl font-bold text-purple-600">Day {selectedFlow.day}</span>
-                  <span className={`px-3 py-1 rounded-full text-sm font-medium border-2 ${getCategoryColor(selectedFlow.category)}`}>
+                  <Badge variant="outline" className={`${getCategoryColor(selectedFlow.category)}`}>
                     {selectedFlow.category}
-                  </span>
+                  </Badge>
                   {isFlowLocked(selectedFlow.day) && (
-                    <span className="px-3 py-1 rounded-full text-sm font-medium bg-gray-200 text-gray-700 border-2 border-gray-300">
+                    <Badge variant="secondary">
                       🔒 Premium (Coming Soon)
-                    </span>
+                    </Badge>
                   )}
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">{selectedFlow.title}</h3>
+                <DialogTitle className="mb-2">{selectedFlow.title}</DialogTitle>
                 <p className="text-gray-600 italic">"{selectedFlow.goal}"</p>
               </div>
-              <button
-                onClick={() => setSelectedFlow(null)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
-              >
+              <Button variant="ghost" size="icon"
+                onClick={() => setSelectedFlow(null)}>
                 ×
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-4">
@@ -391,8 +378,8 @@ const MorningMovementProgram: React.FC<MorningMovementProgramProps> = ({
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Program Info */}

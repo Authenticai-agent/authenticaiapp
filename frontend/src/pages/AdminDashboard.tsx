@@ -4,6 +4,7 @@ import {
   Calendar, BarChart3, AlertCircle, CheckCircle 
 } from 'lucide-react';
 import axios from 'axios';
+import { Button } from '../components/ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -138,27 +139,20 @@ const AdminDashboard: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex gap-2">
           {(['7d', '30d', '90d'] as const).map((range) => (
-            <button
+            <Button variant="outline" size="sm" aria-pressed={timeRange === range}
               key={range}
               onClick={() => setTimeRange(range)}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                timeRange === range
-                  ? 'bg-purple-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
             >
               {range === '7d' ? 'Last 7 Days' : range === '30d' ? 'Last 30 Days' : 'Last 90 Days'}
-            </button>
+            </Button>
           ))}
         </div>
 
-        <button
-          onClick={() => exportData('all')}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-        >
+        <Button
+          onClick={() => exportData('all')}>
           <Download className="w-4 h-4" />
           Export All Data
-        </button>
+        </Button>
       </div>
 
       {/* Metric Cards */}
@@ -190,12 +184,10 @@ const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-gray-900">Daily Ritual Analytics</h2>
-            <button
-              onClick={() => exportData('daily_ritual')}
-              className="text-sm text-purple-600 hover:text-purple-700"
-            >
+            <Button variant="link"
+              onClick={() => exportData('daily_ritual')}>
               Export
-            </button>
+            </Button>
           </div>
           
           <div className="space-y-4">
@@ -222,12 +214,10 @@ const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-gray-900">Pollution Defense</h2>
-            <button
-              onClick={() => exportData('pollution_defense')}
-              className="text-sm text-purple-600 hover:text-purple-700"
-            >
+            <Button variant="link"
+              onClick={() => exportData('pollution_defense')}>
               Export
-            </button>
+            </Button>
           </div>
           
           <div className="space-y-4">
@@ -290,12 +280,10 @@ const AdminDashboard: React.FC = () => {
       <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200 mb-8">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-gray-900">User Engagement Patterns</h2>
-          <button
-            onClick={() => exportData('engagement')}
-            className="text-sm text-purple-600 hover:text-purple-700"
-          >
+          <Button variant="link"
+            onClick={() => exportData('engagement')}>
             Export
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -332,14 +320,14 @@ const AdminDashboard: React.FC = () => {
             { name: 'Environmental Data', type: 'environmental' },
             { name: 'User Behavior', type: 'user_behavior' }
           ].map((item) => (
-            <button
+            <Button variant="tile"
               key={item.type}
               onClick={() => exportData(item.type)}
-              className="flex items-center justify-between p-4 border-2 border-gray-200 rounded-lg hover:border-purple-400 hover:bg-purple-50 transition-colors"
+              className="justify-between"
             >
               <span className="font-medium text-gray-900">{item.name}</span>
               <Download className="w-5 h-5 text-gray-400" />
-            </button>
+            </Button>
           ))}
         </div>
       </div>

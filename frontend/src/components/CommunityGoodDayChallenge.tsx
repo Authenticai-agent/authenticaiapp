@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaceSmileIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 import { getTodayDate } from '../utils/dailyReset';
+import { Button, Card } from './ui';
 
 interface DayFeeling {
   date: string;
@@ -76,7 +77,7 @@ const CommunityGoodDayChallenge: React.FC = () => {
   const totalResponses = communityStats.great + communityStats.good + communityStats.okay;
 
   return (
-    <div className="card">
+    <Card className="p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-gray-900 flex items-center">
           <FaceSmileIcon className="w-5 h-5 mr-2 text-purple-600" />
@@ -91,21 +92,16 @@ const CommunityGoodDayChallenge: React.FC = () => {
         </p>
         <div className="grid grid-cols-3 gap-3">
           {feelings.map((feeling) => (
-            <button
+            <Button variant="tile" aria-pressed={selectedFeeling === feeling.label} className="flex-col gap-0 px-2 py-4 text-center"
               key={feeling.value}
               onClick={() => handleSubmit(feeling.emoji, feeling.label)}
-              className={`py-4 px-2 border-2 rounded-lg transition-all hover:scale-105 ${
-                selectedFeeling === feeling.label 
-                  ? feeling.color + ' ring-2 ring-purple-500' 
-                  : feeling.color + ' opacity-60'
-              }`}
             >
               <div className="text-3xl mb-2">{feeling.emoji}</div>
               <p className="text-xs font-semibold">{feeling.label}</p>
               {selectedFeeling === feeling.label && (
                 <div className="text-xs text-purple-600 mt-1">✓ Selected</div>
               )}
-            </button>
+            </Button>
           ))}
         </div>
         {submittedToday && (
@@ -176,7 +172,7 @@ const CommunityGoodDayChallenge: React.FC = () => {
           )}
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Button } from './ui';
 
 interface OnboardingStep {
   id: string;
@@ -164,28 +165,26 @@ const OnboardingOverlay: React.FC<OnboardingOverlayProps> = ({
 
           {/* Navigation buttons */}
           <div className="flex space-x-3">
-            <button
+            <Button variant="secondary"
               onClick={onSkip}
-              className="flex-1 px-4 py-2 text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+              className="flex-1"
             >
               Skip Tour
-            </button>
+            </Button>
             
             {!isFirstStep && (
-              <button
-                onClick={handlePrevious}
-                className="px-4 py-2 text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
-              >
+              <Button variant="secondary"
+                onClick={handlePrevious}>
                 ← Back
-              </button>
+              </Button>
             )}
             
-            <button
+            <Button
               onClick={handleNext}
-              className="flex-1 px-4 py-2 text-white bg-blue-500 rounded-md hover:bg-blue-600 transition-colors"
+              className="flex-1"
             >
               {isLastStep ? 'Get Started!' : 'Next →'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

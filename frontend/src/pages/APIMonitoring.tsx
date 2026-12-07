@@ -8,6 +8,7 @@ import {
   ArrowPathIcon,
   ClockIcon
 } from '@heroicons/react/24/outline';
+import { Button, Badge } from '../components/ui';
 
 interface APIStats {
   total_calls: number;
@@ -141,13 +142,11 @@ const APIMonitoring: React.FC = () => {
                 Real-time monitoring of external API health and usage
               </p>
             </div>
-            <button
-              onClick={fetchMonitoringData}
-              className="flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
-            >
+            <Button
+              onClick={fetchMonitoringData}>
               <ArrowPathIcon className="w-5 h-5 mr-2" />
               Refresh
-            </button>
+            </Button>
           </div>
           <p className="mt-2 text-sm text-gray-500">
             Last updated: {lastUpdate.toLocaleTimeString()}
@@ -163,9 +162,9 @@ const APIMonitoring: React.FC = () => {
                 <p className="text-sm text-gray-600">Status</p>
                 <div className="flex items-center mt-2">
                   {getStatusIcon(summary.overall_status)}
-                  <span className={`ml-2 px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(summary.overall_status)}`}>
+                  <Badge variant="outline" className={`ml-2 ${getStatusColor(summary.overall_status)}`}>
                     {getStatusText(summary.overall_status)}
-                  </span>
+                  </Badge>
                 </div>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">

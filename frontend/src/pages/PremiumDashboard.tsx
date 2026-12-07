@@ -14,6 +14,7 @@ import { api } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { Button, Badge } from '../components/ui';
 
 interface PremiumRiskPrediction {
   risk_score: number;
@@ -156,9 +157,9 @@ const PremiumDashboard: React.FC = () => {
                   <ShieldCheckIcon className="h-6 w-6 text-purple-600 mr-3" />
                   <h2 className="text-xl font-semibold text-gray-900">Personal Risk Prediction</h2>
                 </div>
-                <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full">
+                <Badge variant="secondary">
                   AI-Powered
-                </span>
+                </Badge>
               </div>
 
               {premiumPrediction && (
@@ -200,12 +201,11 @@ const PremiumDashboard: React.FC = () => {
                     <div className="space-y-3">
                       {premiumPrediction.recommendations.slice(0, 3).map((rec, index) => (
                         <div key={index} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
-                          <span className={clsx(
-                            'px-2 py-1 text-xs font-medium rounded-full',
-                            getPriorityColor(rec.priority)
-                          )}>
+                          <Badge variant="outline" className={clsx(
+ getPriorityColor(rec.priority)
+ )}>
                             {rec.priority}
-                          </span>
+                          </Badge>
                           <div className="flex-1">
                             <p className="text-sm font-medium text-gray-900">{rec.action}</p>
                             <p className="text-xs text-gray-600 mt-1">{rec.reason}</p>
@@ -266,12 +266,11 @@ const PremiumDashboard: React.FC = () => {
                   <div className="text-2xl font-bold text-gray-900">
                     {indoorAssessment.indoor_risk_score}
                   </div>
-                  <div className={clsx(
-                    'text-sm font-medium px-2 py-1 rounded-full mt-1',
-                    getRiskColor(indoorAssessment.risk_level)
-                  )}>
+                  <Badge variant="outline" className={clsx('mt-1',
+ getRiskColor(indoorAssessment.risk_level)
+ )}>
                     {indoorAssessment.risk_level.toUpperCase()}
-                  </div>
+                  </Badge>
                 </div>
                 <div className="space-y-2">
                   {Object.entries(indoorAssessment.risk_factors).slice(0, 2).map(([key, value]) => (
@@ -302,9 +301,9 @@ const PremiumDashboard: React.FC = () => {
                 <span className="font-medium">Next Topic:</span> Indoor Air Quality
               </div>
             </div>
-            <button className="w-full mt-3 text-xs bg-blue-50 text-blue-600 py-2 rounded-lg hover:bg-blue-100 transition-colors">
+            <Button variant="secondary" size="sm" className="w-full mt-3">
               Continue Learning
-            </button>
+            </Button>
           </div>
 
           {/* Health Reports */}
@@ -325,9 +324,9 @@ const PremiumDashboard: React.FC = () => {
                 <span className="font-medium">Trend:</span> Improving
               </div>
             </div>
-            <button className="w-full mt-3 text-xs bg-purple-50 text-purple-600 py-2 rounded-lg hover:bg-purple-100 transition-colors">
+            <Button variant="secondary" size="sm" className="w-full mt-3">
               Generate Report
-            </button>
+            </Button>
           </div>
 
           {/* Subscription Status */}
@@ -348,9 +347,9 @@ const PremiumDashboard: React.FC = () => {
                 <span className="font-medium">Expires:</span> Dec 31, 2025
               </div>
             </div>
-            <button className="w-full mt-3 text-xs bg-green-50 text-green-600 py-2 rounded-lg hover:bg-green-100 transition-colors">
+            <Button variant="secondary" size="sm" className="w-full mt-3">
               Manage Billing
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -380,10 +379,10 @@ const PremiumDashboard: React.FC = () => {
                 <div className="text-sm text-purple-100">Powered</div>
               </div>
             </div>
-            <button className="bg-white text-purple-600 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors inline-flex items-center">
+            <Button variant="outline" size="lg">
               Explore All Features
               <ArrowUpRightIcon className="h-4 w-4 ml-2" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
