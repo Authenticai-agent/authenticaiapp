@@ -27,20 +27,20 @@ class HealthKnowledgeBase:
             'moderate': {  # 12-35 µg/m³
                 'impact': 'Fine particles can penetrate deep into lungs',
                 'health_effect': 'May trigger mild symptoms in very sensitive individuals',
-                'quantified': 'Each 10 µg/m³ increase linked to 6% higher asthma symptoms',
+                'quantified': 'Higher PM2.5 levels are linked to more asthma symptoms',
                 'action': 'Sensitive groups should reduce prolonged outdoor exertion'
             },
             'unhealthy_sensitive': {  # 35-55 µg/m³
                 'impact': 'Particles cause airway inflammation within 30-60 minutes',
                 'health_effect': 'Increased coughing, chest tightness in asthma patients',
-                'quantified': 'Lung function can decrease 5-10% after 2 hours exposure',
+                'quantified': 'Lung function can drop after a few hours of exposure',
                 'action': 'Limit outdoor activity to 15-20 minutes, use N95 masks'
             },
             'unhealthy': {  # > 55 µg/m³
                 'impact': 'Severe airway constriction risk',
-                'health_effect': 'Emergency inhaler use increases 40% at this level',
-                'quantified': 'Hospital visits for asthma spike 20% within 24 hours',
-                'action': 'Stay indoors, run air purifiers (reduce indoor PM2.5 by 80%)'
+                'health_effect': 'People with asthma may need their rescue inhaler more often at this level',
+                'quantified': 'Asthma hospital visits rise on high-PM2.5 days',
+                'action': 'Stay indoors and run air purifiers'
             }
         }
         
@@ -52,19 +52,19 @@ class HealthKnowledgeBase:
             },
             'moderate': {  # 70-100 ppb
                 'impact': 'Mild airway irritation possible in sensitive individuals',
-                'timing': 'Ozone peaks 2-6 PM, drops 40% by morning',
+                'timing': 'Ozone usually peaks in the afternoon and is lower in the morning',
                 'action': 'Exercise before 10 AM or after 7 PM'
             },
             'unhealthy_sensitive': {  # 100-150 ppb
                 'impact': 'Causes coughing, chest pain, shortness of breath',
-                'health_effect': 'Reduces lung function by 10-15% during exercise',
-                'timing': 'Peak exposure 12-6 PM causes 3x more symptoms than morning',
-                'action': 'Avoid outdoor exercise 12-6 PM, stay in shade (reduces exposure 25%)'
+                'health_effect': 'Reduces lung function during exercise',
+                'timing': 'Symptoms are more likely during the afternoon peak than in the morning',
+                'action': 'Avoid outdoor exercise 12-6 PM and stay in the shade'
             },
             'unhealthy': {  # > 150 ppb
                 'impact': 'Severe respiratory distress, even at rest',
-                'health_effect': 'Can trigger asthma attacks in 60% of asthmatics',
-                'quantified': 'ER visits increase 30% on high ozone days',
+                'health_effect': 'Can trigger asthma attacks',
+                'quantified': 'Emergency visits for asthma rise on high ozone days',
                 'action': 'Indoor activities only, close windows'
             }
         }
@@ -73,13 +73,13 @@ class HealthKnowledgeBase:
         self.pollen_humidity_facts = {
             'high_pollen_high_humidity': {  # Pollen > 50, Humidity > 65%
                 'impact': 'Humid air makes pollen grains swell and burst, releasing more allergens',
-                'quantified': 'Pollen stays airborne 3x longer in humid conditions',
-                'health_effect': 'Allergy symptoms 50% worse than dry conditions',
-                'action': 'Close windows 10 AM-6 PM (blocks 60% of indoor pollen)'
+                'quantified': 'Humid conditions can make pollen allergy symptoms worse',
+                'health_effect': 'Allergy symptoms may be worse than in dry conditions',
+                'action': 'Close windows 10 AM-6 PM to keep pollen out'
             },
             'high_pollen_low_humidity': {  # Pollen > 50, Humidity < 40%
                 'impact': 'Dry air irritates already inflamed airways',
-                'health_effect': 'Combined effect increases medication use by 35%',
+                'health_effect': 'You may need your allergy medication more today',
                 'action': 'Use saline nasal spray before outdoor activities, stay hydrated'
             }
         }
@@ -88,15 +88,15 @@ class HealthKnowledgeBase:
         self.exercise_guidance = {
             'low_risk': {  # Risk < 25
                 'duration': '45-60 minutes vigorous exercise safe',
-                'benefit': 'Regular cardio reduces asthma symptoms 30% long-term',
-                'location': 'Parks with trees filter PM2.5 by 30-50% vs. streets',
+                'benefit': 'Regular cardio in clean air supports long-term lung health',
+                'location': 'Parks away from traffic usually have cleaner air than streets',
                 'longevity': 'Consistent outdoor exercise adds 3-5 years life expectancy'
             },
             'moderate_risk': {  # Risk 25-50
                 'duration': '20-30 minutes moderate exercise, monitor symptoms',
                 'timing': 'Morning exercise (6-9 AM) when pollutants lowest',
-                'route': 'Choose routes away from traffic (cuts PM2.5 exposure 60%)',
-                'medication': 'Pre-medicate 30 min before exercise (reduces symptoms 70%)'
+                'route': 'Choose routes away from traffic',
+                'medication': 'If your clinician prescribed a pre-exercise inhaler, use it as directed'
             },
             'high_risk': {  # Risk 50-75
                 'duration': 'Limit to 10-15 minutes light activity',
@@ -106,7 +106,7 @@ class HealthKnowledgeBase:
             },
             'very_high_risk': {  # Risk > 75
                 'recommendation': 'Indoor activities only - outdoor exposure can trigger severe symptoms',
-                'indoor_quality': 'Run air purifier on high (keeps indoor air 5x cleaner)',
+                'indoor_quality': 'Run an air purifier on high',
                 'medication': 'Pre-medicate even for indoor day to prevent breakthrough symptoms',
                 'emergency': 'Know your asthma action plan - have emergency contacts ready'
             }
@@ -116,40 +116,40 @@ class HealthKnowledgeBase:
         self.medication_facts = {
             'preventive': {
                 'timing': 'Take controller medication 30 minutes before outdoor activity',
-                'effectiveness': 'Reduces exercise-induced symptoms by 70%',
-                'compliance': 'Daily controller use reduces hospitalizations by 50%'
+                'effectiveness': 'Can reduce exercise-induced symptoms',
+                'compliance': 'Taking your controller medicine as prescribed helps prevent flare-ups'
             },
             'rescue': {
                 'when': 'Use at first sign of symptoms - waiting reduces effectiveness',
                 'carry': 'Keep rescue inhaler in pocket/bag at all times on moderate+ risk days',
-                'technique': 'Proper inhaler technique increases medication delivery by 40%'
+                'technique': 'Good inhaler technique gets more medicine into your lungs'
             }
         }
         
         # Long-term Health & Longevity (from clean air paper)
         self.longevity_facts = {
-            'clean_air_benefit': 'Living in areas with PM2.5 < 12 µg/m³ adds 2-3 years life expectancy',
-            'pollution_cost': 'Each 10 µg/m³ increase in PM2.5 reduces life expectancy by 6 months',
+            'clean_air_benefit': 'Long-term exposure to cleaner air is linked to longer life expectancy',
+            'pollution_cost': 'Long-term exposure to higher PM2.5 is linked to shorter life expectancy',
             'asthma_control': 'Well-controlled asthma (proper medication + air quality awareness) = normal lifespan',
-            'exercise_benefit': 'Regular exercise in clean air reduces asthma symptoms 30% and improves lung function',
-            'indoor_air': 'Using HEPA air purifiers reduces indoor PM2.5 by 80%, cutting respiratory symptoms 40%'
+            'exercise_benefit': 'Regular exercise in clean air supports lung function',
+            'indoor_air': 'HEPA air purifiers lower indoor PM2.5'
         }
         
         # NO2 Health Impacts (from Air Quality Assessment and Management)
         self.no2_facts = {
             'traffic_exposure': {
                 'impact': 'NO2 from traffic peaks within 300m of major roads',
-                'quantified': 'Living near busy roads increases asthma risk by 25%',
-                'action': 'Choose exercise routes >500m from highways (reduces NO2 exposure 70%)'
+                'quantified': 'Living near busy roads is linked to higher asthma risk',
+                'action': 'Choose exercise routes >500m from highways'
             },
             'indoor_sources': {
                 'sources': 'Gas stoves, heaters, and fireplaces emit NO2 indoors',
-                'health_effect': 'Indoor NO2 >40 ppb linked to 30% more respiratory infections',
+                'health_effect': 'Indoor NO2 from gas stoves can irritate airways; ventilate while cooking',
                 'action': 'Use exhaust fans when cooking, switch to electric appliances'
             },
             'combined_effect': {
-                'synergy': 'NO2 + PM2.5 together amplify inflammation by 40% vs. either alone',
-                'vulnerable': 'Children and elderly 2x more sensitive to NO2 effects'
+                'synergy': 'NO2 and PM2.5 together add to airway irritation',
+                'vulnerable': 'Children and older adults are more sensitive to NO2'
             }
         }
         
@@ -158,7 +158,7 @@ class HealthKnowledgeBase:
             'temperature_inversion': {
                 'what': 'Cold air trapped under warm air layer - pollutants can\'t disperse',
                 'when': 'Common in winter mornings and valleys',
-                'impact': 'PM2.5 can be 3-5x higher during inversions',
+                'impact': 'PM2.5 can build up during inversions',
                 'action': 'Check weather forecasts - avoid outdoor exercise during inversions'
             },
             'wind_effects': {
@@ -168,7 +168,7 @@ class HealthKnowledgeBase:
             },
             'rain_benefit': {
                 'immediate': 'Rain washes out PM2.5 and pollen from air within 30 minutes',
-                'quantified': 'Air quality improves 40-60% during and after rain',
+                'quantified': 'Rain often clears some particles from the air',
                 'timing': 'Best outdoor exercise window: 1-3 hours after rain stops'
             }
         }
@@ -176,18 +176,18 @@ class HealthKnowledgeBase:
         # Vulnerable Populations (from outdoor air pollution and lungs)
         self.vulnerable_groups = {
             'children': {
-                'why': 'Lungs still developing, breathe 50% more air per kg body weight',
-                'risk': '2-3x more susceptible to air pollution effects than adults',
+                'why': 'Lungs are still developing and children breathe more air for their body weight',
+                'risk': 'More susceptible to air pollution effects than adults',
                 'protection': 'Limit outdoor play when AQI >100, ensure indoor air quality'
             },
             'elderly': {
                 'why': 'Reduced lung capacity, often have pre-existing conditions',
-                'risk': 'Hospital admissions increase 15% per 10 µg/m³ PM2.5 rise',
+                'risk': 'Hospital admissions rise as PM2.5 rises',
                 'protection': 'Stay indoors on high pollution days, use air purifiers'
             },
             'pregnant_women': {
                 'why': 'Air pollution affects fetal development',
-                'risk': 'High PM2.5 exposure linked to 8% lower birth weight',
+                'risk': 'High PM2.5 exposure during pregnancy is linked to lower birth weight',
                 'protection': 'Avoid traffic areas, use N95 masks in polluted cities'
             }
         }
@@ -197,12 +197,12 @@ class HealthKnowledgeBase:
             'antioxidants': {
                 'foods': 'Berries, leafy greens, nuts, green tea',
                 'benefit': 'Antioxidants neutralize free radicals from air pollution',
-                'quantified': 'High antioxidant diet reduces pollution-related inflammation 35%'
+                'quantified': 'A diet rich in fruit and vegetables supports overall health'
             },
             'omega3': {
                 'foods': 'Fatty fish, flaxseeds, walnuts',
                 'benefit': 'Omega-3s reduce airway inflammation',
-                'quantified': 'Regular omega-3 intake cuts asthma symptoms 25%'
+                'quantified': 'Omega-3 sources like fish are part of a balanced diet'
             },
             'vitamin_c': {
                 'foods': 'Citrus fruits, bell peppers, broccoli',
@@ -212,24 +212,24 @@ class HealthKnowledgeBase:
             'hydration': {
                 'amount': '8-10 glasses water daily, more on high pollution days',
                 'benefit': 'Helps mucus membranes trap and clear pollutants',
-                'quantified': 'Proper hydration reduces respiratory symptoms 20%'
+                'quantified': 'Staying hydrated keeps airway mucus thinner'
             }
         }
         
         # Sleep & Recovery (from asthma management)
         self.sleep_recovery = {
             'importance': {
-                'immune': 'Sleep <7 hours weakens immune response to pollutants by 40%',
+                'immune': 'Adults need 7 or more hours of sleep a night',
                 'inflammation': 'Quality sleep reduces airway inflammation overnight',
-                'medication': 'Well-rested patients need 30% less rescue medication'
+                'medication': 'Good sleep supports better asthma control'
             },
             'bedroom_air': {
-                'purifier': 'Run air purifier in bedroom - improves sleep quality 25%',
-                'humidity': 'Keep bedroom humidity 40-50% for optimal breathing',
-                'allergens': 'Wash bedding weekly in hot water (kills 95% of dust mites)'
+                'purifier': 'Run an air purifier in the bedroom',
+                'humidity': 'Keep bedroom humidity between 30% and 50%, the range the EPA recommends',
+                'allergens': 'Wash bedding weekly in hot water to kill dust mites'
             },
             'timing': {
-                'consistency': 'Regular sleep schedule improves asthma control 35%',
+                'consistency': 'A regular sleep schedule supports asthma control',
                 'duration': '7-9 hours optimal for respiratory health',
                 'quality': 'Deep sleep crucial for lung tissue repair and recovery'
             }
@@ -312,7 +312,7 @@ class HealthKnowledgeBase:
     def get_so2_health_effect(self, so2: float) -> str:
         """Get SO2 health effects"""
         if so2 > 75:
-            return "SO2 causes airway constriction within minutes. Can trigger severe asthma attacks. Hospital visits increase 15% at this level."
+            return "SO2 causes airway constriction within minutes and can trigger severe asthma attacks."
         elif so2 > 40:
             return "SO2 irritates airways and worsens existing respiratory conditions. Sensitive individuals may experience breathing difficulty."
         return ""
@@ -349,7 +349,7 @@ class HealthKnowledgeBase:
         if pm25 > 25 and ozone > 80:
             interactions.append({
                 'combo': 'PM2.5 + Ozone',
-                'effect': 'Amplifies airway inflammation by 40%. Doubles risk of asthma attacks.',
+                'effect': 'Together they add to airway inflammation and raise the risk of asthma attacks.',
                 'mechanism': 'Particles carry ozone deeper into lungs, causing oxidative stress'
             })
         
@@ -357,7 +357,7 @@ class HealthKnowledgeBase:
         if pm25 > 20 and no2 > 40:
             interactions.append({
                 'combo': 'PM2.5 + NO2',
-                'effect': 'Traffic pollution cocktail increases respiratory infections by 30%.',
+                'effect': 'Traffic pollution together is linked to more respiratory infections.',
                 'mechanism': 'NO2 makes airways more permeable to particles, worsening inflammation'
             })
         
@@ -373,7 +373,7 @@ class HealthKnowledgeBase:
         if pm25 > 30 and so2 > 50:
             interactions.append({
                 'combo': 'PM2.5 + SO2',
-                'effect': 'Particles absorb SO2, delivering it deep into lungs. Hospital admissions increase 25%.',
+                'effect': 'Particles absorb SO2, delivering it deep into lungs.',
                 'mechanism': 'SO2 adsorbs onto particles, bypassing upper airway defenses'
             })
         

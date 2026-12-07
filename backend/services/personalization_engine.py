@@ -116,16 +116,22 @@ class UserSimilarityEngine:
     def _calculate_profile_similarity(self, profile1: Dict, profile2: Dict) -> float:
         """Calculate similarity between user profiles"""
         try:
+            # Each part counts only when both users recorded it; unrecorded
+            # severity or age is not assumed
+            weighted_parts = []
+            
             # Asthma severity similarity
             severity_map = {'none': 0, 'mild': 1, 'moderate': 2, 'severe': 3, 'very_severe': 4}
-            severity1 = severity_map.get(profile1.get('asthma_severity', 'none'), 0)
-            severity2 = severity_map.get(profile2.get('asthma_severity', 'none'), 0)
-            severity_sim = 1.0 - abs(severity1 - severity2) / 4.0
+            severity1 = severity_map.get(profile1.get('asthma_severity'))
+            severity2 = severity_map.get(profile2.get('asthma_severity'))
+            if severity1 is not None and severity2 is not None:
+                weighted_parts.append((1.0 - abs(severity1 - severity2) / 4.0, 0.3))
             
             # Age similarity (normalized)
-            age1 = profile1.get('age', 30)
-            age2 = profile2.get('age', 30)
-            age_sim = 1.0 - abs(age1 - age2) / 50.0  # Assume max age difference of 50
+            age1 = profile1.get('age')
+            age2 = profile2.get('age')
+            if age1 is not None and age2 is not None:
+                weighted_parts.append((1.0 - abs(age1 - age2) / 50.0, 0.2))  # Max age difference of 50
             
             # Allergies similarity (Jaccard)
             allergies1 = set(profile1.get('allergies', []))
@@ -143,12 +149,13 @@ class UserSimilarityEngine:
             else:
                 trigger_sim = 1.0
             
-            # Weighted average
+            weighted_parts.append((allergy_sim, 0.25))
+            weighted_parts.append((trigger_sim, 0.25))
+            
+            # Weighted average over the parts that are known
             total_sim = (
-                severity_sim * 0.3 +
-                age_sim * 0.2 +
-                allergy_sim * 0.25 +
-                trigger_sim * 0.25
+                sum(sim * weight for sim, weight in weighted_parts)
+                / sum(weight for _, weight in weighted_parts)
             )
             
             return max(0.0, min(1.0, total_sim))

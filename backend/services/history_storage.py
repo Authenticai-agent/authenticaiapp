@@ -209,9 +209,11 @@ class HistoryStorageEngine:
         recommendations = self.get_recommendation_history(user_id)
         locations = self.get_location_history(user_id)
         
-        # Calculate accuracy metrics (would be enhanced with real tracking)
-        avg_prediction_accuracy = sum(p.get('confidence', 0.8) for p in predictions) / len(predictions) if predictions else 0
-        avg_risk_accuracy = sum(p.get('risk_score', 50) for p in predictions) / len(predictions) if predictions else 50
+        # Averages use only predictions that recorded the value; none recorded means None
+        confidences = [p['confidence'] for p in predictions if p.get('confidence') is not None]
+        risk_scores = [p['risk_score'] for p in predictions if p.get('risk_score') is not None]
+        avg_prediction_accuracy = sum(confidences) / len(confidences) if confidences else None
+        avg_risk_accuracy = sum(risk_scores) / len(risk_scores) if risk_scores else None
         
         return {
             'user_id': user_id,
@@ -219,8 +221,8 @@ class HistoryStorageEngine:
                 'total_predictions': len(predictions),
                 'total_recommendations': len(recommendations),
                 'location_changes': len(locations),
-                'avg_prediction_accuracy': round(avg_prediction_accuracy * 100, 1),
-                'avg_risk_assessment': round(avg_risk_accuracy, 1),
+                'avg_prediction_accuracy': round(avg_prediction_accuracy * 100, 1) if avg_prediction_accuracy is not None else None,
+                'avg_risk_assessment': round(avg_risk_accuracy, 1) if avg_risk_accuracy is not None else None,
                 'most_common_risk_factor': self._get_most_common_risk_factor(predictions),
                 'most_effective_recommendation': self._get_most_effective_recommendation(recommendations)
             },

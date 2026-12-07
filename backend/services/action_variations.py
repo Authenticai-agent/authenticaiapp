@@ -34,8 +34,8 @@ class ActionPlanVariations:
             "😷 Fit test N95 mask - pinch nose bridge for proper seal",
             "😷 Replace N95 after 8 hours of use or if damp",
             "😷 KN95 mask acceptable alternative to N95",
-            "😷 Avoid cloth masks - only 10-30% effective for PM2.5",
-            "😷 Surgical mask better than nothing - 60% effective",
+            "😷 Avoid cloth masks - they filter PM2.5 poorly",
+            "😷 A surgical mask is better than nothing, but an N95 fits and filters better",
             "😷 Check mask seal - no air leaking around edges",
             "😷 Wear mask even for brief outdoor exposure",
             "😷 Keep spare masks in car and bag",
@@ -89,7 +89,7 @@ class ActionPlanVariations:
             "⏰ Weekends often have lower traffic pollution",
             
             # Route optimization (15)
-            "🚶 Choose routes >500m from highways - reduces exposure 70%",
+            "🚶 Choose routes >500m from highways to cut traffic pollution exposure",
             "🚶 Walk in parks away from traffic",
             "🚶 Use residential streets instead of main roads",
             "🚶 Avoid construction zones and industrial areas",
@@ -110,7 +110,7 @@ class ActionPlanVariations:
             "😷 Consider mask for exercise if symptoms appear",
             "😷 Keep mask handy in case conditions worsen",
             "💨 Breathe through nose to filter particles naturally",
-            "💨 Reduce exercise intensity by 30% to lower breathing rate",
+            "💨 Lower your exercise intensity to slow your breathing rate",
             "💨 Take walking breaks every 10 minutes",
             "💨 Practice pursed-lip breathing during activity",
             "💨 Monitor breathing - stop if any difficulty",
@@ -132,11 +132,11 @@ class ActionPlanVariations:
         self.ozone_high_actions = [
             # Timing avoidance (15)
             "☀️ Avoid 12-6 PM when ozone peaks - levels 3x higher",
-            "☀️ Exercise 6-9 AM when ozone 40% lower",
+            "☀️ Exercise 6-9 AM, before ozone builds up",
             "☀️ Stay indoors during afternoon heat",
             "☀️ Plan outdoor activities before 10 AM",
             "☀️ Evening after 7 PM safer than afternoon",
-            "☀️ Cloudy days have 30% less ozone",
+            "☀️ Cloudy days usually have less ozone",
             "☀️ Ozone highest on hot, sunny, stagnant days",
             "☀️ Check hourly ozone forecast",
             "☀️ Avoid outdoor exercise on code orange days",
@@ -148,14 +148,14 @@ class ActionPlanVariations:
             "☀️ Wait for weather front to clear ozone",
             
             # Shade & location (15)
-            "🌳 Stay in shade - reduces ozone exposure 25%",
+            "🌳 Stay in shade when you can",
             "🌳 Tree cover filters ozone naturally",
             "🌳 Parks with mature trees offer protection",
             "🌳 Avoid open fields during peak sun",
             "🌳 Covered walkways reduce exposure",
             "🌳 Indoor shopping malls safe alternative",
             "🌳 Shaded trails better than exposed paths",
-            "🌳 Forest walks filter ozone 30%",
+            "🌳 Green spaces away from traffic are better for walks",
             "🌳 Avoid reflective surfaces that intensify heat",
             "🌳 Seek north-facing slopes in afternoon",
             "🌳 Use umbrellas for portable shade",
@@ -165,7 +165,7 @@ class ActionPlanVariations:
             "🌳 Basement activities during peak hours",
             
             # Activity modification (20)
-            "🏃 Reduce exercise intensity 50% during high ozone",
+            "🏃 Keep exercise light while ozone is high",
             "🏃 Walk instead of jog to lower breathing rate",
             "🏃 Take frequent breaks every 5-10 minutes",
             "🏃 Shorten outdoor workout from 45 to 20 minutes",
@@ -199,7 +199,7 @@ class ActionPlanVariations:
             "🌸 Windy days spread pollen - stay indoors",
             "🌸 Grass cutting releases pollen - avoid freshly mowed areas",
             "🌸 Flowering trees peak different times - know your triggers",
-            "🌸 Evening pollen levels 50% lower than morning",
+            "🌸 Pollen is often lower in the evening than the morning",
             "🌸 Cloudy days have less pollen than sunny",
             "🌸 Urban areas have less pollen than rural",
             "🌸 Concrete areas safer than grassy fields",
@@ -288,7 +288,7 @@ class ActionPlanVariations:
             "💪 Build up to longer endurance sessions",
             
             # Enjoyment & wellness (15)
-            "🌞 Enjoy sunshine - vitamin D boosts immunity 40%",
+            "🌞 Enjoy some sunshine",
             "🌞 Practice outdoor meditation or yoga",
             "🌞 Have picnic in park",
             "🌞 Outdoor tai chi or qigong",
@@ -331,7 +331,7 @@ class ActionPlanVariations:
             "🥵 Take frequent shade breaks",
             "🥵 Use cooling towel on neck",
             "🥵 Avoid peak heat hours 11 AM - 4 PM",
-            "🥵 Reduce intensity by 30% in heat",
+            "🥵 Lower your intensity in the heat",
             "🥵 Watch for heat exhaustion symptoms",
             "🥵 Wear sunscreen to prevent skin stress",
             "🥵 Use electrolyte drinks, not just water",
@@ -342,7 +342,7 @@ class ActionPlanVariations:
             "🥵 Monitor heart rate - heat increases it 10-20 bpm",
             
             # Humidity effects (20)
-            "💧 High humidity makes breathing harder - reduce intensity 40%",
+            "💧 High humidity makes breathing harder - lower your intensity",
             "💧 Dehumidifier indoors maintains 30-50% humidity",
             "💧 Low humidity dries airways - use humidifier",
             "💧 Humid air holds pollen longer - avoid outdoor activity",
@@ -371,9 +371,10 @@ class ActionPlanVariations:
         pm25 = environmental_data.get('pm25', 0)
         ozone = environmental_data.get('ozone', 0)
         pollen = environmental_data.get('pollen_index', 0)
-        humidity = environmental_data.get('humidity', 50)
-        temp_c = environmental_data.get('temperature', 20)  # Celsius
-        temp_f = (temp_c * 9/5) + 32  # Convert to Fahrenheit
+        # Missing readings stay None: advice that depends on them is left out
+        humidity = environmental_data.get('humidity')
+        temp_c = environmental_data.get('temperature')  # Celsius
+        temp_f = (temp_c * 9/5) + 32 if temp_c is not None else None  # Fahrenheit
         
         # Select actions based on primary risk
         if primary_risk == 'pm25':
@@ -393,7 +394,9 @@ class ActionPlanVariations:
         
         else:
             # Weather-based actions - USE FAHRENHEIT for temperature checks
-            if temp_f < 40 or temp_f > 85 or humidity > 65:
+            too_cold_or_hot = temp_f is not None and (temp_f < 40 or temp_f > 85)
+            too_humid = humidity is not None and humidity > 65
+            if too_cold_or_hot or too_humid:
                 actions = random.sample(self.weather_actions, 3)
             else:
                 actions = random.sample(self.excellent_actions, 3)
@@ -401,6 +404,16 @@ class ActionPlanVariations:
         # CRITICAL: Filter out contradictory advice based on ACTUAL conditions
         filtered_actions = []
         for action in actions:
+            is_humidity_advice = 'humidity' in action.lower()
+            is_cold_advice = '🥶' in action or 'cold' in action.lower()
+            is_heat_advice = '🥵' in action or 'heat' in action.lower()
+            
+            # Without a reading, advice about it can't be checked: leave it out
+            if is_humidity_advice and humidity is None:
+                continue
+            if (is_cold_advice or is_heat_advice) and temp_f is None:
+                continue
+            
             # Skip humidity advice that contradicts current conditions
             if 'Humidity <30%' in action and humidity > 50:
                 continue  # Don't tell them to add moisture when it's already humid
@@ -412,24 +425,23 @@ class ActionPlanVariations:
                 continue
             
             # Skip COLD weather advice when it's NOT cold (>50°F / 10°C)
-            if ('🥶' in action or 'cold' in action.lower() or 'Cold' in action) and temp_f > 50:
+            if is_cold_advice and temp_f > 50:
                 continue  # Don't give cold weather advice when it's warm
             
             # Skip HOT weather advice when it's NOT hot (<75°F / 24°C)
-            if ('🥵' in action or 'heat' in action.lower() or 'Heat' in action) and temp_f < 75:
+            if is_heat_advice and temp_f < 75:
                 continue  # Don't give hot weather advice when it's cool
             
             filtered_actions.append(action)
         
         # If we filtered too many, add context-appropriate ones
-        while len(filtered_actions) < 3:
+        if len(filtered_actions) < 3 and humidity is not None:
             if humidity > 65:
                 filtered_actions.append(f"💧 Current humidity {humidity}% is high - use dehumidifier indoors (optimal 30-50%)")
             elif humidity < 30:
                 filtered_actions.append(f"💧 Current humidity {humidity}% is low - use humidifier to prevent airway dryness")
             else:
                 filtered_actions.append("💧 Humidity levels are optimal for breathing comfort")
-            break
         
         return filtered_actions[:3]
 

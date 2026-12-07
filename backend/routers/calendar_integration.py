@@ -400,14 +400,15 @@ def prepare_appointment_context(
     # Weather info
     temp = weather.get("temperature", "N/A")
     condition = weather.get("condition", "N/A")
-    precipitation = weather.get("precipitation_chance", 0)
+    precipitation = weather.get("precipitation_chance")
+    precipitation_text = f"{precipitation}%" if precipitation is not None else "N/A"
     
     # Air quality info
     aqi = air_quality.get("aqi", "N/A")
     pm25 = air_quality.get("pm25", "N/A")
     
     # User health info
-    asthma = user_profile.get("asthma_severity", "none")
+    asthma = user_profile.get("asthma_severity") or "not recorded"
     conditions = user_profile.get("health_conditions", [])
     age = user_profile.get("age", "N/A")
     
@@ -421,7 +422,7 @@ APPOINTMENT:
 WEATHER FORECAST:
 - Temperature: {temp}°F
 - Condition: {condition}
-- Chance of Rain: {precipitation}%
+- Chance of Rain: {precipitation_text}
 
 AIR QUALITY:
 - AQI: {aqi}

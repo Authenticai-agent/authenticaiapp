@@ -59,14 +59,14 @@ class PersonalizedActionEngine:
                     'action': 'Run HEPA filter {duration} hours when PM2.5 peaks at {value} μg/m³',
                     'timing': '2-6 PM',
                     'duration': 4,
-                    'benefit': 'Reduces PM2.5 exposure by ~72% in your household size',
+                    'benefit': 'Cuts the fine particles you breathe indoors',
                     'urgency': 'high'
                 },
                 {
                     'action': 'Close windows during {timing} - PM2.5 at {value} μg/m³',
                     'timing': '2-6 PM',
                     'duration': 4,
-                    'benefit': 'Reduces indoor PM2.5 by 60-80%',
+                    'benefit': 'Lowers indoor PM2.5',
                     'urgency': 'medium'
                 }
             ],
@@ -82,7 +82,7 @@ class PersonalizedActionEngine:
                     'action': 'Switch AC to recirculation {timing} - ozone at {value} ppb',
                     'timing': '3-6 PM',
                     'duration': 3,
-                    'benefit': 'Reduces ozone exposure by 40-50%',
+                    'benefit': 'Lowers your ozone exposure',
                     'urgency': 'medium'
                 }
             ],
@@ -91,14 +91,14 @@ class PersonalizedActionEngine:
                     'action': 'Keep windows closed until {timing} - pollen levels {value}/5',
                     'timing': '8 PM',
                     'duration': 8,
-                    'benefit': 'Reduces pollen exposure by 60% during peak hours',
+                    'benefit': 'Keeps pollen out during peak hours',
                     'urgency': 'medium'
                 },
                 {
                     'action': 'Shower after outdoor activities - pollen levels {value}/5',
                     'timing': 'After outdoor activities',
                     'duration': 0.5,
-                    'benefit': 'Removes 80% of pollen from skin and hair',
+                    'benefit': 'Washes pollen off skin and hair',
                     'urgency': 'low'
                 }
             ],
@@ -107,14 +107,14 @@ class PersonalizedActionEngine:
                     'action': 'Run bathroom fan {duration} minutes after showering',
                     'timing': 'After showering',
                     'duration': 30,
-                    'benefit': 'Reduces indoor humidity by 15-20%',
+                    'benefit': 'Lowers indoor humidity',
                     'urgency': 'medium'
                 },
                 {
                     'action': 'Use dehumidifier {timing} - humidity at {value}%',
                     'timing': 'Evening hours',
                     'duration': 4,
-                    'benefit': 'Maintains optimal 40-50% humidity',
+                    'benefit': 'Keeps indoor humidity in the 30-50% range the EPA recommends',
                     'urgency': 'low'
                 }
             ]
@@ -171,14 +171,10 @@ class PersonalizedActionEngine:
             # Optimize action selection using RL
             optimized_actions = self._optimize_with_rl(actions, user_context, user_id)
             
-            # Calculate personalized benefits
-            personalized_benefits = self._calculate_personalized_benefits(optimized_actions, user_context)
-            
             return {
                 'actions': optimized_actions,
                 'total_actions': len(optimized_actions),
                 'high_priority': len([a for a in optimized_actions if a.get('urgency') == 'high']),
-                'personalized_benefits': personalized_benefits,
                 'user_cluster': user_cluster,
                 'confidence': self._calculate_confidence(user_context, user_id),
                 'generated_at': datetime.utcnow().isoformat()
@@ -190,7 +186,6 @@ class PersonalizedActionEngine:
                 'actions': [],
                 'total_actions': 0,
                 'high_priority': 0,
-                'personalized_benefits': {},
                 'user_cluster': 'unknown',
                 'confidence': 0.5,
                 'generated_at': datetime.utcnow().isoformat()
@@ -210,8 +205,8 @@ class PersonalizedActionEngine:
                     action_preferences[action_type] = avg_rating
             
             return {
-                'age': user_profile.get('age', 30),
-                'asthma_severity': user_profile.get('asthma_severity', 'moderate'),
+                'age': user_profile.get('age'),
+                'asthma_severity': user_profile.get('asthma_severity') or 'unknown',
                 'allergies': user_profile.get('allergies', []),
                 'triggers': user_profile.get('triggers', []),
                 'household_risks': user_profile.get('household_info', {}).get('risks', []),
@@ -224,8 +219,8 @@ class PersonalizedActionEngine:
         except Exception as e:
             logger.error(f"Error extracting user context: {e}")
             return {
-                'age': 30,
-                'asthma_severity': 'moderate',
+                'age': None,
+                'asthma_severity': 'unknown',
                 'allergies': [],
                 'triggers': [],
                 'household_risks': [],
@@ -247,44 +242,43 @@ class PersonalizedActionEngine:
             # Pollen context
             pollen = environmental_data.get('pollen', {})
             
-            return {
-                'pm25': air_quality.get('pm25', 0),
-                'pm10': air_quality.get('pm10', 0),
-                'ozone': air_quality.get('ozone', 0),
-                'no2': air_quality.get('no2', 0),
-                'temperature': weather.get('temperature', 20),
-                'humidity': weather.get('humidity', 50),
-                'wind_speed': weather.get('wind_speed', 5),
-                'pollen_tree': pollen.get('tree', 0),
-                'pollen_grass': pollen.get('grass', 0),
-                'pollen_weed': pollen.get('weed', 0),
-                'pollen_mold': pollen.get('mold', 0),
-                'aqi': air_quality.get('aqi', 50)
+            context = {
+                'pm25': air_quality.get('pm25'),
+                'pm10': air_quality.get('pm10'),
+                'ozone': air_quality.get('ozone'),
+                'no2': air_quality.get('no2'),
+                'temperature': weather.get('temperature'),
+                'humidity': weather.get('humidity'),
+                'wind_speed': weather.get('wind_speed'),
+                'pollen_tree': pollen.get('tree'),
+                'pollen_grass': pollen.get('grass'),
+                'pollen_weed': pollen.get('weed'),
+                'pollen_mold': pollen.get('mold'),
+                'aqi': air_quality.get('aqi')
             }
+            # Leave out readings the sources did not return; actions that
+            # depend on them are skipped instead of using assumed values.
+            return {key: value for key, value in context.items() if value is not None}
             
         except Exception as e:
             logger.error(f"Error extracting environmental context: {e}")
-            return {
-                'pm25': 0, 'pm10': 0, 'ozone': 0, 'no2': 0,
-                'temperature': 20, 'humidity': 50, 'wind_speed': 5,
-                'pollen_tree': 0, 'pollen_grass': 0, 'pollen_weed': 0, 'pollen_mold': 0,
-                'aqi': 50
-            }
+            return {}
     
     def _get_user_cluster(self, user_context: Dict[str, Any]) -> str:
         """Get user cluster for collaborative filtering"""
         try:
             # Simple clustering based on user characteristics
-            age = user_context.get('age', 30)
-            asthma_severity = user_context.get('asthma_severity', 'moderate')
+            # Age and severity are only used when the user recorded them
+            age = user_context.get('age')
+            asthma_severity = user_context.get('asthma_severity') or 'unknown'
             trigger_count = len(user_context.get('triggers', []))
             
             # Define clusters
-            if age < 25 and asthma_severity in ['mild', 'moderate']:
+            if age is not None and age < 25 and asthma_severity in ['mild', 'moderate']:
                 return 'young_mild'
-            elif age >= 25 and age < 50 and asthma_severity == 'moderate':
+            elif age is not None and 25 <= age < 50 and asthma_severity == 'moderate':
                 return 'adult_moderate'
-            elif age >= 50 and asthma_severity in ['moderate', 'severe']:
+            elif age is not None and age >= 50 and asthma_severity in ['moderate', 'severe']:
                 return 'senior_moderate_severe'
             elif trigger_count > 3:
                 return 'high_trigger_sensitivity'
@@ -353,7 +347,7 @@ class PersonalizedActionEngine:
                     actions.append(action)
             
             # Humidity actions
-            if env_context.get('humidity', 50) > 70:
+            if env_context.get('humidity') is not None and env_context['humidity'] > 70:
                 humidity_actions = self.action_templates['humidity']
                 for action_template in humidity_actions:
                     action = action_template.copy()
@@ -457,61 +451,6 @@ class PersonalizedActionEngine:
             logger.error(f"Error optimizing with RL: {e}")
             return actions[:5] if actions else []
     
-    def _calculate_personalized_benefits(self, actions: List[Dict[str, Any]], 
-                                       user_context: Dict[str, Any]) -> Dict[str, Any]:
-        """Calculate personalized benefits based on user profile"""
-        try:
-            total_benefit = 0
-            benefit_breakdown = {}
-            
-            for action in actions:
-                action_type = action.get('type', '')
-                urgency = action.get('urgency', 'medium')
-                
-                # Base benefit by action type
-                base_benefits = {
-                    'pm25': 25,
-                    'ozone': 20,
-                    'pollen': 15,
-                    'humidity': 10
-                }
-                
-                base_benefit = base_benefits.get(action_type, 10)
-                
-                # Urgency multiplier
-                urgency_multiplier = {'high': 1.5, 'medium': 1.0, 'low': 0.7}.get(urgency, 1.0)
-                
-                # User-specific multiplier
-                user_multiplier = 1.0
-                if action_type in user_context.get('triggers', []):
-                    user_multiplier = 1.3
-                
-                action_benefit = base_benefit * urgency_multiplier * user_multiplier
-                total_benefit += action_benefit
-                
-                benefit_breakdown[action_type] = {
-                    'benefit': action_benefit,
-                    'base': base_benefit,
-                    'urgency_multiplier': urgency_multiplier,
-                    'user_multiplier': user_multiplier
-                }
-            
-            return {
-                'total_benefit': total_benefit,
-                'estimated_risk_reduction': f"{min(80, total_benefit)}%",
-                'breakdown': benefit_breakdown,
-                'confidence': self._calculate_confidence(user_context, user_context.get('user_id', 'default'))
-            }
-            
-        except Exception as e:
-            logger.error(f"Error calculating personalized benefits: {e}")
-            return {
-                'total_benefit': 0,
-                'estimated_risk_reduction': "0%",
-                'breakdown': {},
-                'confidence': 0.5
-            }
-    
     def _calculate_confidence(self, user_context: Dict[str, Any], user_id: str) -> float:
         """Calculate confidence in recommendations based on user data"""
         try:
@@ -532,7 +471,7 @@ class PersonalizedActionEngine:
             profile_completeness = 0
             if user_context.get('age'):
                 profile_completeness += 0.1
-            if user_context.get('asthma_severity'):
+            if user_context.get('asthma_severity') not in (None, 'unknown'):
                 profile_completeness += 0.1
             if user_context.get('allergies'):
                 profile_completeness += 0.1

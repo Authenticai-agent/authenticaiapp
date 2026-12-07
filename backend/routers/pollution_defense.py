@@ -420,7 +420,7 @@ def get_mask_recommendation(aqi: float, user_profile: Dict) -> Dict[str, Any]:
 def get_route_advice(aqi: float, severity: str) -> List[str]:
     """Get route planning advice"""
     advice = [
-        "Stay 1-2 meters from the curb to reduce exposure by 20-40%",
+        "Walk on the side of the sidewalk farther from the curb",
         "Choose side streets or park edges when possible",
         "Walk on the upwind side of traffic"
     ]
@@ -438,7 +438,7 @@ def get_route_advice(aqi: float, severity: str) -> List[str]:
 def get_breathing_strategy(user_profile: Dict) -> Dict[str, Any]:
     """Get breathing strategy recommendations"""
     return {
-        "primary": "Breathe through your nose, not mouth - nasal passages filter ~30% of particulates",
+        "primary": "Breathe through your nose, not your mouth - your nose filters some particles",
         "pace": "Keep an easy to moderate pace - avoid deep or rapid breathing",
         "technique": "Use 4-4-4-4 box breathing during rest breaks",
         "warning": "If you feel wheezing or shortness of breath, stop and rest indoors" if user_profile.get("is_sensitive") else None
