@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusIcon } from '@heroicons/react/24/outline';
+import { Card, Badge } from './ui';
 
 interface TomorrowOutlookProps {
   currentAQI?: number | null;
@@ -58,7 +59,7 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
   const hasForecastData = tomorrowAQI != null || tomorrowPM25 != null || tomorrowOzone != null;
 
   return (
-    <div className="card">
+    <Card className="p-6">
       <h3 className="text-lg font-semibold text-gray-900 mb-4">📅 Tomorrow's Outlook</h3>
       
       {!hasForecastData ? (
@@ -75,12 +76,12 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
                 <p className="text-sm font-medium text-gray-700">Air Quality Index</p>
                 <p className="text-xs text-gray-500">Today: {fmt(currentAQI)}</p>
               </div>
-              <div className={`flex items-center space-x-2 px-3 py-1 rounded-full ${getTrendColor(aqiTrend)}`}>
+              <Badge variant="outline" className={`${getTrendColor(aqiTrend)}`}>
                 {getTrendIcon(aqiTrend)}
                 <span className="text-sm font-semibold">
                   {fmt(tomorrowAQI)}
                 </span>
-              </div>
+              </Badge>
             </div>
 
             {/* PM2.5 Trend */}
@@ -89,12 +90,12 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
                 <p className="text-sm font-medium text-gray-700">PM2.5 Particles</p>
                 <p className="text-xs text-gray-500">Today: {fmt(currentPM25, 1)} μg/m³</p>
               </div>
-              <div className={`flex items-center space-x-2 px-3 py-1 rounded-full ${getTrendColor(pm25Trend)}`}>
+              <Badge variant="outline" className={`${getTrendColor(pm25Trend)}`}>
                 {getTrendIcon(pm25Trend)}
                 <span className="text-sm font-semibold">
                   {fmt(tomorrowPM25, 1)}
                 </span>
-              </div>
+              </Badge>
             </div>
 
             {/* Ozone Trend */}
@@ -103,12 +104,12 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
                 <p className="text-sm font-medium text-gray-700">Ozone Level</p>
                 <p className="text-xs text-gray-500">Today: {fmt(currentOzone)} μg/m³</p>
               </div>
-              <div className={`flex items-center space-x-2 px-3 py-1 rounded-full ${getTrendColor(ozoneTrend)}`}>
+              <Badge variant="outline" className={`${getTrendColor(ozoneTrend)}`}>
                 {getTrendIcon(ozoneTrend)}
                 <span className="text-sm font-semibold">
                   {fmt(tomorrowOzone)}
                 </span>
-              </div>
+              </Badge>
             </div>
           </div>
 
@@ -122,7 +123,7 @@ const TomorrowOutlook: React.FC<TomorrowOutlookProps> = ({
           </div>
         </>
       )}
-    </div>
+    </Card>
   );
 };
 

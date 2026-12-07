@@ -11,6 +11,7 @@ import {
   BellIcon,
   SparklesIcon
 } from '@heroicons/react/24/outline';
+import { Button, buttonVariants } from '../components/ui';
 
 const PremiumFeatures: React.FC = () => {
   const { currentLocation } = useGlobalLocation();
@@ -81,18 +82,13 @@ const PremiumFeatures: React.FC = () => {
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
-                  <button
+                  <Button variant="tab" aria-pressed={activeTab === tab.id} className="h-auto flex-1 flex-col gap-1 px-6 py-4"
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 py-4 px-6 text-center border-b-2 font-medium text-sm transition ${
-                      activeTab === tab.id
-                        ? 'border-blue-500 text-blue-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                    }`}
                   >
                     <Icon className="w-5 h-5 mx-auto mb-1" />
                     {tab.name}
-                  </button>
+                  </Button>
                 );
               })}
             </nav>
@@ -143,13 +139,13 @@ const PremiumFeatures: React.FC = () => {
             <div className="flex justify-center gap-4">
               <a
                 href="/pricing"
-                className="px-8 py-3 bg-white text-blue-600 font-bold rounded-lg hover:bg-gray-100 transition"
+                className={buttonVariants({ size: 'lg' })}
               >
                 View Pricing
               </a>
               <a
                 href="/dashboard"
-                className="px-8 py-3 bg-blue-700 text-white font-bold rounded-lg hover:bg-blue-800 transition border-2 border-white"
+                className={buttonVariants({ variant: 'outline', size: 'lg' })}
               >
                 Back to Dashboard
               </a>

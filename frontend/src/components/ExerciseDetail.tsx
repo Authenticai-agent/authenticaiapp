@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import ProfessionalAvatar from './ProfessionalAvatar';
 import './ExerciseDetail.css';
 import './ProfessionalAvatar.css';
+import { Button } from './ui';
 
 interface ExerciseDetailProps {
   exercise: string;
@@ -148,9 +149,9 @@ const ExerciseDetail: React.FC<ExerciseDetailProps> = ({ exercise, index, onClos
   return (
     <div className="exercise-detail-overlay" onClick={onClose}>
       <div className="exercise-detail-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="close-button" onClick={onClose}>
+        <Button variant="ghost" size="icon" className="absolute right-3 top-3" onClick={onClose}>
           <X className="w-6 h-6" />
-        </button>
+        </Button>
         
         <div className="exercise-header">
           <span className="exercise-number">{index + 1}</span>

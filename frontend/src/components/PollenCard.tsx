@@ -1,6 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import { BeakerIcon } from '@heroicons/react/24/outline';
+import { Card, Badge } from './ui';
 
 // Pollen section of the comprehensive environmental data. Levels are
 // 0 none, 1 low, 2 moderate, 3 high, 4 very high. Outside Europe there is no
@@ -36,16 +37,16 @@ const LEVEL_STYLE = [
 const RISK_INDEX: Record<string, number> = { none: 0, low: 1, moderate: 2, high: 3, very_high: 4 };
 
 const Pill: React.FC<{ level: number }> = ({ level }) => (
-  <span className={clsx('px-2 py-1 text-xs font-medium rounded-full', LEVEL_STYLE[level] || LEVEL_STYLE[0])}>
+  <Badge variant="outline" className={clsx( LEVEL_STYLE[level] || LEVEL_STYLE[0])}>
     {LEVEL_TEXT[level] || 'None'}
-  </span>
+  </Badge>
 );
 
 const PollenCard: React.FC<{ pollen?: PollenData | null }> = ({ pollen }) => {
   const available = !!pollen?.available;
   const species = (pollen?.species || []).filter((s) => s.grains_per_m3 != null && s.grains_per_m3 > 0);
   return (
-    <div className="card">
+    <Card className="p-6">
       <div className="flex items-center mb-4">
         <BeakerIcon className="h-6 w-6 text-green-500 mr-2" />
         <h3 className="text-lg font-semibold text-gray-900">Pollen</h3>
@@ -78,7 +79,7 @@ const PollenCard: React.FC<{ pollen?: PollenData | null }> = ({ pollen }) => {
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

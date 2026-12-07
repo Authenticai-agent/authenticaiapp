@@ -3,6 +3,7 @@ import { MessageCircle, Send, Mail, User, CheckCircle } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
+import { Button, Input, Textarea } from '../components/ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -91,12 +92,10 @@ const Feedback: React.FC = () => {
               <p className="text-gray-600 mb-6">
                 Thank you for reaching out. We'll get back to you as soon as possible.
               </p>
-              <button
-                onClick={() => setSubmitted(false)}
-                className="text-blue-600 hover:text-blue-700 font-medium"
-              >
+              <Button variant="link"
+                onClick={() => setSubmitted(false)}>
                 Send another message
-              </button>
+              </Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -109,13 +108,13 @@ const Feedback: React.FC = () => {
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <User className="h-5 w-5 text-gray-400" />
                   </div>
-                  <input
+                  <Input
                     type="text"
                     id="name"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    className="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="w-full pl-12 pr-4"
                     placeholder="John Doe"
                     required
                   />
@@ -131,13 +130,13 @@ const Feedback: React.FC = () => {
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <Mail className="h-5 w-5 text-gray-400" />
                   </div>
-                  <input
+                  <Input
                     type="email"
                     id="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="w-full pl-12 pr-4"
                     placeholder="john@example.com"
                     required
                   />
@@ -149,13 +148,13 @@ const Feedback: React.FC = () => {
                 <label htmlFor="message" className="block text-sm font-semibold text-gray-700 mb-2">
                   Your Message
                 </label>
-                <textarea
+                <Textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   rows={6}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+                  className="w-full resize-none"
                   placeholder="Tell us what's on your mind..."
                   required
                 />
@@ -165,10 +164,10 @@ const Feedback: React.FC = () => {
               </div>
 
               {/* Submit Button */}
-              <button
+              <Button size="lg"
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-6 rounded-lg font-semibold text-lg hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                className="w-full"
               >
                 {loading ? (
                   <>
@@ -181,7 +180,7 @@ const Feedback: React.FC = () => {
                     <span>Send Message</span>
                   </>
                 )}
-              </button>
+              </Button>
             </form>
           )}
         </div>

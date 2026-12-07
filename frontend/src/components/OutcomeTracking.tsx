@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { Button, Input, Label, Textarea, Dialog, DialogContent, DialogTitle } from './ui';
 
 interface OutcomeTrackingProps {
   onClose: () => void;
@@ -67,68 +68,61 @@ const OutcomeTracking: React.FC<OutcomeTrackingProps> = ({ onClose }) => {
 
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DialogContent hideClose className="max-w-md p-0">
         <div className="p-6">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">
+            <DialogTitle>
               {getEventTypeIcon()} Share Your Success Story
-            </h3>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
-            >
+            </DialogTitle>
+            <Button variant="ghost" size="icon"
+              onClick={onClose}>
               ✕
-            </button>
+            </Button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label>
                 What happened?
-              </label>
+              </Label>
               <div className="space-y-2">
                 {[
                   { value: 'flare_up_prevented', label: '🛡️ Prevented a flare-up', desc: 'I avoided a breathing problem' },
                   { value: 'symptom_reduced', label: '📉 Reduced symptoms', desc: 'I felt better after following advice' },
                   { value: 'medication_avoided', label: '💊 Avoided medication', desc: 'I didn\'t need my rescue inhaler' }
                 ].map((type) => (
-                  <button
+                  <Button variant="tile" aria-pressed={eventType === type.value} className="w-full flex-col items-start gap-0 p-3"
                     key={type.value}
                     type="button"
                     onClick={() => setEventType(type.value as any)}
-                    className={`w-full p-3 text-left rounded-lg border-2 transition-colors ${
-                      eventType === type.value
-                        ? 'border-green-500 bg-green-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
                   >
                     <div className="font-medium text-sm">{type.label}</div>
                     <div className="text-xs text-gray-500">{type.desc}</div>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label>
                 What helped you? *
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 value={preventionMethod}
                 onChange={(e) => setPreventionMethod(e.target.value)}
                 placeholder="e.g., Used air purifier, stayed indoors, took medication early"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="w-full"
                 maxLength={255}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Severity Before (1-10)
-                </label>
+                </Label>
                 <input
                   type="range"
                   min="1"
@@ -140,9 +134,9 @@ const OutcomeTracking: React.FC<OutcomeTrackingProps> = ({ onClose }) => {
                 <div className="text-center text-sm text-gray-600">{severityBefore}</div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Severity After (1-10)
-                </label>
+                </Label>
                 <input
                   type="range"
                   min="1"
@@ -157,44 +151,44 @@ const OutcomeTracking: React.FC<OutcomeTrackingProps> = ({ onClose }) => {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Time Saved (minutes)
-                </label>
-                <input
+                </Label>
+                <Input
                   type="number"
                   min="0"
                   value={timeSaved}
                   onChange={(e) => setTimeSaved(parseInt(e.target.value) || 0)}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Label>
                   Cost Saved ($)
-                </label>
-                <input
+                </Label>
+                <Input
                   type="number"
                   min="0"
                   step="0.01"
                   value={costSaved}
                   onChange={(e) => setCostSaved(parseFloat(e.target.value) || 0)}
                   placeholder="0.00"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label>
                 Additional Notes (optional)
-              </label>
-              <textarea
+              </Label>
+              <Textarea
                 value={userNotes}
                 onChange={(e) => setUserNotes(e.target.value)}
                 placeholder="Tell us more about what happened..."
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="w-full"
                 maxLength={500}
               />
               <div className="text-xs text-gray-500 mt-1">
@@ -203,29 +197,24 @@ const OutcomeTracking: React.FC<OutcomeTrackingProps> = ({ onClose }) => {
             </div>
 
             <div className="flex space-x-3 pt-4">
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button className="flex-1"
                 type="submit"
                 disabled={isSubmitting || !preventionMethod.trim()}
-                className={`flex-1 px-4 py-2 text-white rounded-md transition-colors ${
-                  isSubmitting || !preventionMethod.trim()
-                    ? 'bg-gray-300 cursor-not-allowed'
-                    : 'bg-green-500 hover:bg-green-600'
-                }`}
               >
                 {isSubmitting ? 'Submitting...' : 'Share Success'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

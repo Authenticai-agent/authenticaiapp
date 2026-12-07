@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { LightBulbIcon, ArrowRightIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { Button, Card } from './ui';
 
 const microTips = [
   "The US EPA says indoor levels of some pollutants are often 2 to 5 times higher than outdoor levels.",
@@ -204,34 +205,32 @@ const EducationalMicroTips: React.FC = () => {
   };
 
   return (
-    <div className="card bg-gradient-to-br from-blue-50 to-purple-50">
+    <Card className="p-6">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center">
           <LightBulbIcon className="w-5 h-5 text-yellow-500 mr-2" />
           <h3 className="text-sm font-semibold text-gray-900">Did You Know?</h3>
         </div>
         <div className="flex items-center space-x-2">
-          <button
+          <Button variant="link"
             onClick={showPreviousTip}
-            className="text-xs text-blue-600 hover:text-blue-700 flex items-center p-1 hover:bg-blue-100 rounded"
-            aria-label="Previous tip"
-          >
+            
+            aria-label="Previous tip">
             <ArrowLeftIcon className="w-4 h-4" />
-          </button>
-          <button
+          </Button>
+          <Button variant="link"
             onClick={showNextTip}
-            className="text-xs text-blue-600 hover:text-blue-700 flex items-center p-1 hover:bg-blue-100 rounded"
-            aria-label="Next tip"
-          >
+            
+            aria-label="Next tip">
             <ArrowRightIcon className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </div>
       
       <p className="text-sm text-gray-700 leading-relaxed">
         {currentTip}
       </p>
-    </div>
+    </Card>
   );
 };
 

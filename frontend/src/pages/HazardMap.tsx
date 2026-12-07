@@ -9,6 +9,7 @@ import { CitySearchDropdown } from '../components/CitySearchDropdown';
 import type { NaturalHazards } from '../components/NaturalHazardCards';
 import LocationLabel from '../components/LocationLabel';
 import EvergreenHero from '../components/EvergreenHero';
+import { Card } from '../components/ui';
 
 // One map for fires (NASA FIRMS), smoke plumes (NOAA HMS), earthquakes,
 // storms and volcanoes, plus the user's saved places. Tiles are free
@@ -150,7 +151,7 @@ const HazardMap: React.FC = () => {
         {!center ? (
           <p className="text-sm text-gray-500">Search for a city to show the map.</p>
         ) : (
-          <div className="card p-2">
+          <Card className="p-2">
             <div style={{ height: '65vh' }} className="rounded overflow-hidden">
               <MapContainer center={center} zoom={7} style={{ height: '100%', width: '100%' }} scrollWheelZoom>
                 <Recenter center={center} />
@@ -240,7 +241,7 @@ const HazardMap: React.FC = () => {
               {firesNote && <p>{firesNote}</p>}
               <p>Fires from NASA FIRMS (about 110 km around the center). Earthquakes from USGS, storms and volcanoes from GDACS and USGS.</p>
             </div>
-          </div>
+          </Card>
         )}
       </div>
     </div>

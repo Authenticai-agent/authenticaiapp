@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { airQualityAPI } from '../services/api';
+import { Card } from './ui';
 
 // Shape of GET /air-quality/window-advice.
 type Rating = 'good' | 'fair' | 'closed';
@@ -54,14 +55,14 @@ export const hourLabel = (time: string) => {
 
 export const WindowAdviceView: React.FC<{ advice: WindowAdvice | null; loading?: boolean }> = ({ advice, loading }) => {
   if (loading && !advice) {
-    return <div className="card mb-8"><p className="text-sm text-gray-500">Checking when to open the windows&hellip;</p></div>;
+    return <Card className="p-6 mb-8"><p className="text-sm text-gray-500">Checking when to open the windows&hellip;</p></Card>;
   }
   if (!advice || !advice.available || !advice.verdict) {
     return (
-      <div className="card mb-8">
+      <Card className="p-6 mb-8">
         <h3 className="text-lg font-semibold text-gray-900 mb-1">Open the windows?</h3>
         <p className="text-sm text-gray-500">{advice?.note || 'Window advice is unavailable right now.'}</p>
-      </div>
+      </Card>
     );
   }
   const hours = advice.hours || [];

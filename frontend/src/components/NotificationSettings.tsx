@@ -7,6 +7,7 @@ import {
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import LoadingSpinner from './LoadingSpinner';
+import { Button, Switch, Input, Badge } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -172,18 +173,11 @@ const NotificationSettings: React.FC = () => {
               Receive alerts for poor air quality
             </p>
           </div>
-          <button
-            onClick={() => setSettings({ ...settings, enabled: !settings.enabled })}
-            className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors ${
-              settings.enabled ? 'bg-blue-600' : 'bg-gray-300'
-            }`}
-          >
-            <span
-              className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
-                settings.enabled ? 'translate-x-7' : 'translate-x-1'
-              }`}
-            />
-          </button>
+          <Switch
+            checked={settings.enabled}
+            onCheckedChange={(enabled) => setSettings({ ...settings, enabled })}
+            aria-label="Enable notifications"
+          />
         </div>
       </div>
 
@@ -237,28 +231,28 @@ const NotificationSettings: React.FC = () => {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-xs text-gray-600 mb-2">Start Time</label>
-            <input
+            <Input
               type="time"
               value={settings.quiet_hours_start}
               onChange={(e) => setSettings({ 
                 ...settings, 
                 quiet_hours_start: e.target.value 
               })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full"
               disabled={!settings.enabled}
             />
           </div>
 
           <div>
             <label className="block text-xs text-gray-600 mb-2">End Time</label>
-            <input
+            <Input
               type="time"
               value={settings.quiet_hours_end}
               onChange={(e) => setSettings({ 
                 ...settings, 
                 quiet_hours_end: e.target.value 
               })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full"
               disabled={!settings.enabled}
             />
           </div>
@@ -277,21 +271,16 @@ const NotificationSettings: React.FC = () => {
         
         <div className="flex gap-2">
           {[1, 2, 3, 5].map((num) => (
-            <button
+            <Button variant="outline" size="lg" aria-pressed={settings.max_daily_notifications === num} className="flex-1"
               key={num}
               onClick={() => setSettings({ 
                 ...settings, 
                 max_daily_notifications: num 
               })}
               disabled={!settings.enabled}
-              className={`flex-1 px-4 py-3 rounded-lg font-semibold transition ${
-                settings.max_daily_notifications === num
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {num}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -301,10 +290,10 @@ const NotificationSettings: React.FC = () => {
       </div>
 
       {/* Save Button */}
-      <button
+      <Button size="lg"
         onClick={saveSettings}
         disabled={saving}
-        className="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+        className="w-full"
       >
         {saving ? (
           <>
@@ -317,7 +306,7 @@ const NotificationSettings: React.FC = () => {
             Save Settings
           </>
         )}
-      </button>
+      </Button>
 
       {/* Notification History */}
       <div className="mt-6 pt-6 border-t border-gray-200">
@@ -353,13 +342,13 @@ const NotificationSettings: React.FC = () => {
                       {new Date(log.sent_at).toLocaleString()}
                     </p>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                    log.aqi <= 100 ? 'bg-yellow-100 text-yellow-800' :
-                    log.aqi <= 150 ? 'bg-orange-100 text-orange-800' :
-                    'bg-red-100 text-red-800'
-                  }`}>
+                  <Badge variant="outline" className={`${
+ log.aqi <= 100 ? 'bg-yellow-100 text-yellow-800' :
+ log.aqi <= 150 ? 'bg-orange-100 text-orange-800' :
+ 'bg-red-100 text-red-800'
+ }`}>
                     {getAQICategory(log.aqi)}
-                  </span>
+                  </Badge>
                 </div>
               ))
             )}

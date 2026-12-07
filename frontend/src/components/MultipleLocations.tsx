@@ -11,6 +11,7 @@ import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
 import LoadingSpinner from './LoadingSpinner';
 import CitySearch from './CitySearch';
+import { Button, Input, Label, Badge } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -297,13 +298,11 @@ const MultipleLocations: React.FC = () => {
         </div>
         
         {locations.length < 5 && !showAddForm && (
-          <button
-            onClick={() => setShowAddForm(true)}
-            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-          >
+          <Button
+            onClick={() => setShowAddForm(true)}>
             <PlusIcon className="w-5 h-5 mr-2" />
             Add Location
-          </button>
+          </Button>
         )}
       </div>
 
@@ -314,24 +313,22 @@ const MultipleLocations: React.FC = () => {
             <h3 className="text-lg font-semibold">
               {editingId ? 'Edit Location' : 'Add New Location'}
             </h3>
-            <button
+            <Button variant="ghost" size="icon"
               onClick={() => {
                 setShowAddForm(false);
                 setEditingId(null);
                 setFormData({ name: '', lat: '', lon: '', address: '' });
-              }}
-              className="text-gray-500 hover:text-gray-700"
-            >
+              }}>
               <XMarkIcon className="w-6 h-6" />
-            </button>
+            </Button>
           </div>
 
           <div className="space-y-4">
             {/* City Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label>
                 🔍 Search for a City
-              </label>
+              </Label>
               <CitySearch
                 placeholder="Type city name (e.g., West Chester, OH or Cincinnati, OH)"
                 onSelectCity={(city) => {
@@ -361,75 +358,73 @@ const MultipleLocations: React.FC = () => {
 
             {/* Manual Entry */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label>
                 Location Name *
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 placeholder="e.g., Home, Office, Mom's House"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <Label>
                   Latitude *
-                </label>
-                <input
+                </Label>
+                <Input
                   type="number"
                   step="any"
                   placeholder="41.8781"
                   value={formData.lat}
                   onChange={(e) => setFormData({ ...formData, lat: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <Label>
                   Longitude *
-                </label>
-                <input
+                </Label>
+                <Input
                   type="number"
                   step="any"
                   placeholder="-87.6298"
                   value={formData.lon}
                   onChange={(e) => setFormData({ ...formData, lon: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label>
                 Address (Optional)
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 placeholder="Auto-filled from city search or enter manually"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full"
               />
             </div>
 
             <div className="flex gap-3">
-              <button
-                onClick={getCurrentLocation}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
-              >
+              <Button variant="secondary"
+                onClick={getCurrentLocation}>
                 Use Current Location
-              </button>
+              </Button>
 
-              <button
+              <Button
                 onClick={() => editingId ? updateLocation(editingId) : addLocation()}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                className="flex-1"
               >
                 {editingId ? 'Update Location' : 'Add Location'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -440,12 +435,10 @@ const MultipleLocations: React.FC = () => {
         <div className="text-center py-12">
           <MapPinIcon className="w-16 h-16 mx-auto text-gray-300 mb-4" />
           <p className="text-gray-600 mb-4">No saved locations yet</p>
-          <button
-            onClick={() => setShowAddForm(true)}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-          >
+          <Button
+            onClick={() => setShowAddForm(true)}>
             Add Your First Location
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -473,9 +466,9 @@ const MultipleLocations: React.FC = () => {
                     <span className="text-3xl font-bold text-gray-800">
                       {location.air_quality.aqi}
                     </span>
-                    <span className={`px-3 py-1 rounded-full text-white text-sm font-semibold ${getAQIColor(location.air_quality.aqi)}`}>
+                    <Badge variant="outline" className={`text-white ${getAQIColor(location.air_quality.aqi)}`}>
                       {location.air_quality.category}
-                    </span>
+                    </Badge>
                   </div>
                   <p className="text-sm text-gray-600">
                     PM2.5: {location.air_quality.pm25.toFixed(1)} µg/m³
@@ -499,17 +492,17 @@ const MultipleLocations: React.FC = () => {
               {/* Actions */}
               <div className="flex gap-2">
                 {!location.is_primary && (
-                  <button
+                  <Button variant="secondary" size="sm"
                     onClick={() => setPrimaryLocation(location.id)}
-                    className="flex-1 px-3 py-1 bg-yellow-100 text-yellow-700 rounded hover:bg-yellow-200 transition text-sm flex items-center justify-center"
+                    className="flex-1"
                     title="Set as primary"
                   >
                     <StarIcon className="w-4 h-4 mr-1" />
                     Set Primary
-                  </button>
+                  </Button>
                 )}
                 
-                <button
+                <Button variant="secondary" size="sm"
                   onClick={() => {
                     setEditingId(location.id);
                     setFormData({
@@ -519,19 +512,17 @@ const MultipleLocations: React.FC = () => {
                       address: location.address || ''
                     });
                   }}
-                  className="px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition text-sm"
-                  title="Edit"
-                >
+                  
+                  title="Edit">
                   <PencilIcon className="w-4 h-4" />
-                </button>
+                </Button>
                 
-                <button
+                <Button variant="destructive" size="sm"
                   onClick={() => deleteLocation(location.id)}
-                  className="px-3 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200 transition text-sm"
-                  title="Delete"
-                >
+                  
+                  title="Delete">
                   <TrashIcon className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             </div>
           ))}

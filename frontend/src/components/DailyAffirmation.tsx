@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Volume2, CheckCircle } from 'lucide-react';
 import axios from 'axios';
+import { Button, Badge } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -135,12 +136,12 @@ const DailyAffirmation: React.FC = () => {
             "{data.affirmation.affirmation}"
           </p>
           <div className="flex items-center justify-center gap-2 mt-3">
-            <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
+            <Badge variant="secondary">
               {data.affirmation.category}
-            </span>
-            <span className="px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-medium">
+            </Badge>
+            <Badge variant="secondary">
               {data.affirmation.focus}
-            </span>
+            </Badge>
           </div>
         </div>
 
@@ -168,13 +169,13 @@ const DailyAffirmation: React.FC = () => {
 
         {/* Completion Button */}
         {!completed ? (
-          <button
+          <Button size="lg"
             onClick={handleComplete}
-            className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-lg font-bold text-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-md flex items-center justify-center space-x-2"
+            className="w-full"
           >
             <CheckCircle className="w-5 h-5" />
             <span>I've Completed My 5 Repetitions</span>
-          </button>
+          </Button>
         ) : (
           <div className="bg-green-100 border-2 border-green-400 rounded-lg p-4 text-center">
             <p className="text-green-800 font-semibold flex items-center justify-center space-x-2">

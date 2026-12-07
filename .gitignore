@@ -119,3 +119,6 @@ dump.rdb
 
 # Linux
 *~
+
+# Frontend shared helpers (shadcn/ui cn())
+!frontend/src/lib/

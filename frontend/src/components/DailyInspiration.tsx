@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, RefreshCw } from 'lucide-react';
 import axios from 'axios';
+import { Button, Badge } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -76,13 +77,12 @@ const DailyInspiration: React.FC = () => {
             <Sparkles className="w-5 h-5 text-white" />
             <h3 className="text-white font-semibold">Daily Inspiration</h3>
           </div>
-          <button
+          <Button variant="ghost" size="icon"
             onClick={fetchInspiration}
-            className="text-white hover:bg-white/20 p-2 rounded-full transition-colors"
-            title="Get new inspiration"
-          >
+            
+            title="Get new inspiration">
             <RefreshCw className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -97,9 +97,9 @@ const DailyInspiration: React.FC = () => {
         
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-500">— {inspiration.author}</p>
-          <span className={`px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${getCategoryColor(inspiration.category)} text-white`}>
+          <Badge variant="gold">
             {inspiration.category}
-          </span>
+          </Badge>
         </div>
       </div>
     </div>

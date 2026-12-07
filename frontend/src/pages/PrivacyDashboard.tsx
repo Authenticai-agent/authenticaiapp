@@ -1,27 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Button,
-  Switch,
-  Label,
-  Badge,
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '../components/ui';
+import { Card, CardContent, CardHeader, CardTitle, Tabs, TabsContent, TabsList, TabsTrigger, Button, Switch, Label, Badge, Alert, AlertDescription, AlertTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, NativeSelect } from '../components/ui';
 import { 
   Shield, 
   Eye, 
@@ -308,18 +286,18 @@ const PrivacyDashboard: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <Label htmlFor="retention-period">Data Retention Period</Label>
-                        <select
+                        <NativeSelect
                           id="retention-period"
                           value={privacySettings.data_retention_period.toString()}
                           onChange={(e) => handleSettingsUpdate({ data_retention_period: parseInt(e.target.value) })}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full"
                         >
                           <option value="90">3 months</option>
                           <option value="180">6 months</option>
                           <option value="365">1 year</option>
                           <option value="730">2 years</option>
                           <option value="1825">5 years</option>
-                        </select>
+                        </NativeSelect>
                         <div className="text-sm text-gray-500 mt-1">
                           How long to keep your data after account deletion
                         </div>
@@ -327,16 +305,16 @@ const PrivacyDashboard: React.FC = () => {
 
                       <div>
                         <Label htmlFor="export-format">Export Format Preference</Label>
-                        <select
+                        <NativeSelect
                           id="export-format"
                           value={privacySettings.export_format_preference}
                           onChange={(e) => handleSettingsUpdate({ export_format_preference: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full"
                         >
                           <option value="json">JSON</option>
                           <option value="csv">CSV</option>
                           <option value="xml">XML</option>
-                        </select>
+                        </NativeSelect>
                         <div className="text-sm text-gray-500 mt-1">
                           Format for data exports
                         </div>

@@ -7,6 +7,7 @@ import { paymentsAPI } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { Button, Card, Label, Dialog, DialogContent, DialogTitle, Badge } from '../components/ui';
 
 const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY || '');
 
@@ -115,7 +116,7 @@ const Subscription: React.FC = () => {
 
         {/* Current Usage Stats */}
         {usageStats && (
-          <div className="card mb-8">
+          <Card className="p-6 mb-8">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Usage</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="text-center">
@@ -143,12 +144,12 @@ const Subscription: React.FC = () => {
                 </p>
               </div>
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Current Subscription */}
         {currentSubscription && (
-          <div className="card mb-8">
+          <Card className="p-6 mb-8">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">Current Subscription</h3>
@@ -163,15 +164,13 @@ const Subscription: React.FC = () => {
                 )}
               </div>
               {currentSubscription.status === 'active' && (
-                <button
-                  onClick={cancelSubscription}
-                  className="btn-outline text-danger-600 border-danger-300 hover:bg-danger-50"
-                >
+                <Button variant="outline" className="border-destructive/60 text-destructive"
+                  onClick={cancelSubscription}>
                   Cancel Subscription
-                </button>
+                </Button>
               )}
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Pricing Plans */}
@@ -218,9 +217,9 @@ const Subscription: React.FC = () => {
 
             {user?.subscription_tier === 'free' && (
               <div className="mt-6">
-                <div className="btn-outline w-full opacity-50 cursor-not-allowed">
+                <Button variant="outline" className="w-full" disabled>
                   Current Plan
-                </div>
+                </Button>
               </div>
             )}
           </div>
@@ -231,9 +230,9 @@ const Subscription: React.FC = () => {
             user?.subscription_tier === 'premium' ? 'border-primary-500 bg-primary-50' : 'border-primary-500'
           )}>
             <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-              <span className="bg-primary-600 text-white px-3 py-1 text-sm font-medium rounded-full">
+              <Badge>
                 Most Popular
-              </span>
+              </Badge>
             </div>
             
             <div className="text-center">
@@ -284,17 +283,17 @@ const Subscription: React.FC = () => {
 
             <div className="mt-6">
               {user?.subscription_tier === 'premium' ? (
-                <div className="btn-outline w-full opacity-50 cursor-not-allowed">
+                <Button variant="outline" className="w-full" disabled>
                   Current Plan
-                </div>
+                </Button>
               ) : (
-                <button
+                <Button
                   onClick={() => setSelectedPlan('premium')}
-                  className="btn-primary w-full"
+                  className="w-full"
                 >
                   <SparklesIcon className="h-4 w-4 mr-2" />
                   Upgrade to Premium
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -352,16 +351,16 @@ const Subscription: React.FC = () => {
 
             <div className="mt-6">
               {user?.subscription_tier === 'enterprise' ? (
-                <div className="btn-outline w-full opacity-50 cursor-not-allowed">
+                <Button variant="outline" className="w-full" disabled>
                   Current Plan
-                </div>
+                </Button>
               ) : (
-                <button
+                <Button variant="secondary"
                   onClick={() => setSelectedPlan('enterprise')}
-                  className="btn-secondary w-full"
+                  className="w-full"
                 >
                   Upgrade to Enterprise
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -448,17 +447,15 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DialogContent hideClose className="max-w-sm">
         <div className="mt-3">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-medium text-gray-900">Subscribe to {planName}</h3>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600"
-            >
+            <DialogTitle>Subscribe to {planName}</DialogTitle>
+            <Button variant="ghost" size="icon"
+              onClick={onClose}>
               <XMarkIcon className="h-6 w-6" />
-            </button>
+            </Button>
           </div>
           
           <div className="mb-6 p-4 bg-gray-50 rounded-lg">
@@ -472,10 +469,10 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
 
           <form onSubmit={handleSubmit}>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <Label>
                 <CreditCardIcon className="h-4 w-4 inline mr-1" />
                 Payment Information
-              </label>
+              </Label>
               <div className="p-3 border border-gray-300 rounded-md">
                 <CardElement
                   options={{
@@ -494,25 +491,21 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
 
             <div className="flex justify-end space-x-3">
-              <button
+              <Button variant="outline"
                 type="button"
-                onClick={onClose}
-                className="btn-outline"
-              >
+                onClick={onClose}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                disabled={loading || !stripe}
-                className="btn-primary"
-              >
+                disabled={loading || !stripe}>
                 {loading ? <LoadingSpinner size="sm" /> : `Subscribe for $${(planPrice / 100).toFixed(2)}/mo`}
-              </button>
+              </Button>
             </div>
           </form>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

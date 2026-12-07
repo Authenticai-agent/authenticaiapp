@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { Button, buttonVariants, Badge } from '../components/ui';
 
 const ManageDonation: React.FC = () => {
   const { user } = useAuth();
@@ -149,15 +150,15 @@ const ManageDonation: React.FC = () => {
                             <h3 className="text-lg font-semibold">
                               Donation #{donations.length - index}
                             </h3>
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                              donation.status === 'active' 
-                                ? 'bg-green-100 text-green-800' 
-                                : donation.status === 'cancelled'
-                                ? 'bg-gray-100 text-gray-800'
-                                : 'bg-yellow-100 text-yellow-800'
-                            }`}>
+                            <Badge variant="outline" className={`${
+ donation.status === 'active' 
+ ? 'bg-green-100 text-green-800' 
+ : donation.status === 'cancelled'
+ ? 'bg-gray-100 text-gray-800'
+ : 'bg-yellow-100 text-yellow-800'
+ }`}>
                               {donation.status}
-                            </span>
+                            </Badge>
                           </div>
                           <p className="text-2xl font-bold text-emerald-600">
                             ${donation.amount.toFixed(2)}
@@ -195,13 +196,11 @@ const ManageDonation: React.FC = () => {
                               </p>
                             </div>
                           ) : (
-                            <button
+                            <Button size="sm"
                               onClick={() => handleStopDonation(donation.id)}
-                              disabled={stopping === donation.id}
-                              className="px-4 py-2 bg-gray-600 text-white text-sm rounded-lg hover:bg-gray-700 disabled:bg-gray-400 transition-colors"
-                            >
+                              disabled={stopping === donation.id}>
                               {stopping === donation.id ? 'Stopping...' : 'Stop Recurring Donation'}
-                            </button>
+                            </Button>
                           )}
                         </>
                       )}
@@ -217,7 +216,7 @@ const ManageDonation: React.FC = () => {
                 </p>
                 <a
                   href="/dashboard"
-                  className="inline-flex items-center px-4 py-2 border-2 border-emerald-300 text-sm font-medium rounded-md text-emerald-700 bg-white hover:bg-emerald-50"
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
                 >
                   Add Another Donation
                 </a>

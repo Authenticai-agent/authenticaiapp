@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ClockIcon, MapPinIcon, ChartBarIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { Button, Badge } from './ui';
 
 interface PredictionHistory {
   id: string;
@@ -121,26 +122,16 @@ export const HistoryDisplay: React.FC<HistoryDisplayProps> = ({ userId, classNam
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">3-Day History</h3>
           <div className="flex space-x-1">
-            <button
+            <Button variant="tab" size="sm" aria-pressed={activeTab === 'predictions'}
               onClick={() => setActiveTab('predictions')}
-              className={`px-3 py-1 text-sm font-medium rounded-md transition-colors ${
-                activeTab === 'predictions'
-                  ? 'bg-purple-100 text-purple-800'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
             >
               Predictions ({predictions.length})
-            </button>
-            <button
+            </Button>
+            <Button variant="tab" size="sm" aria-pressed={activeTab === 'recommendations'}
               onClick={() => setActiveTab('recommendations')}
-              className={`px-3 py-1 text-sm font-medium rounded-md transition-colors ${
-                activeTab === 'recommendations'
-                  ? 'bg-purple-100 text-purple-800'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
             >
               Recommendations ({recommendations.length})
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -165,9 +156,9 @@ export const HistoryDisplay: React.FC<HistoryDisplayProps> = ({ userId, classNam
                         <span className="text-sm font-medium text-gray-900">
                           {prediction.location_name}
                         </span>
-                        <span className={`px-2 py-1 text-xs rounded-full ${getRiskBadgeClass(prediction.risk_level)}`}>
+                        <Badge variant="outline" className={`${getRiskBadgeClass(prediction.risk_level)}`}>
                           {prediction.risk_level}
-                        </span>
+                        </Badge>
                       </div>
                       
                       <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">
@@ -229,9 +220,9 @@ export const HistoryDisplay: React.FC<HistoryDisplayProps> = ({ userId, classNam
                         <span className="text-sm font-medium text-gray-900">
                           {recommendation.location_name}
                         </span>
-                        <span className={`px-2 py-1 text-xs rounded-full ${getRiskBadgeClass(recommendation.risk_score > 60 ? 'high' : 'moderate')}`}>
+                        <Badge variant="outline" className={`${getRiskBadgeClass(recommendation.risk_score > 60 ? 'high' : 'moderate')}`}>
                           Risk: {recommendation.risk_score}/100
-                        </span>
+                        </Badge>
                       </div>
                       
                       <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">

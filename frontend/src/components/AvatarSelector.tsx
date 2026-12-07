@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CameraIcon, UserCircleIcon } from '@heroicons/react/24/outline';
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
+import { Button } from './ui';
 
 interface AvatarSelectorProps {
   currentAvatar?: string;
@@ -86,7 +87,7 @@ const AvatarSelector: React.FC<AvatarSelectorProps> = ({ currentAvatar, onAvatar
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative w-32 h-32 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden hover:ring-4 hover:ring-blue-500 transition-all group"
+        className="relative w-32 h-32 rounded-full bg-secondary flex items-center justify-center overflow-hidden hover:ring-4 hover:ring-ring focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring transition-all group"
       >
         {getAvatarDisplay()}
         
@@ -110,14 +111,14 @@ const AvatarSelector: React.FC<AvatarSelectorProps> = ({ currentAvatar, onAvatar
                   type="button"
                   key={avatar.id}
                   onClick={() => handlePresetSelect(avatar.id)}
-                  className={`relative w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-3xl hover:ring-2 hover:ring-blue-500 transition-all ${
-                    currentAvatar === avatar.id ? 'ring-2 ring-blue-600' : ''
+                  className={`relative w-14 h-14 rounded-full bg-secondary flex items-center justify-center text-3xl hover:ring-2 hover:ring-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all ${
+                    currentAvatar === avatar.id ? 'ring-2 ring-gold' : ''
                   }`}
                   title={avatar.label}
                 >
                   {avatar.emoji}
                   {currentAvatar === avatar.id && (
-                    <CheckCircleIcon className="absolute -top-1 -right-1 w-5 h-5 text-blue-600 bg-white rounded-full" />
+                    <CheckCircleIcon className="absolute -top-1 -right-1 w-5 h-5 text-gold bg-background rounded-full" />
                   )}
                 </button>
               ))}
@@ -153,13 +154,13 @@ const AvatarSelector: React.FC<AvatarSelectorProps> = ({ currentAvatar, onAvatar
           </div>
 
           {/* Close button */}
-          <button
+          <Button variant="ghost" size="sm"
             type="button"
             onClick={() => setIsOpen(false)}
-            className="mt-3 w-full py-2 text-sm text-gray-600 hover:text-gray-800"
+            className="mt-3 w-full"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       )}
 

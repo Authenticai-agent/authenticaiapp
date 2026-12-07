@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin, Cloud, Wind, AlertCircle, X, Check } from 'lucide-react';
 import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
+import { Button } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -145,12 +146,10 @@ const AppointmentReminder: React.FC<AppointmentReminderProps> = ({ userId, locat
           </div>
         </div>
         {selectedAppointment && (
-          <button
-            onClick={() => dismissReminder(selectedAppointment.id)}
-            className="text-gray-400 hover:text-gray-600"
-          >
+          <Button variant="ghost" size="icon"
+            onClick={() => dismissReminder(selectedAppointment.id)}>
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -158,14 +157,9 @@ const AppointmentReminder: React.FC<AppointmentReminderProps> = ({ userId, locat
       {appointments.length > 1 && (
         <div className="mb-4 space-y-2">
           {appointments.map((appt) => (
-            <button
+            <Button variant="tile" aria-pressed={selectedAppointment?.id === appt.id} className="w-full p-3"
               key={appt.id}
               onClick={() => fetchRecommendation(appt)}
-              className={`w-full text-left p-3 rounded-lg transition-colors ${
-                selectedAppointment?.id === appt.id
-                  ? 'bg-blue-100 border-2 border-blue-500'
-                  : 'bg-white hover:bg-gray-50 border-2 border-transparent'
-              }`}
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -176,7 +170,7 @@ const AppointmentReminder: React.FC<AppointmentReminderProps> = ({ userId, locat
                   <MapPin className="w-4 h-4 text-blue-600" />
                 )}
               </div>
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -213,13 +207,13 @@ const AppointmentReminder: React.FC<AppointmentReminderProps> = ({ userId, locat
 
           {/* Action Buttons */}
           <div className="flex gap-2 pt-2">
-            <button
+            <Button variant="secondary"
               onClick={() => dismissReminder(selectedAppointment.id)}
-              className="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center"
+              className="flex-1"
             >
               <Check className="w-4 h-4 mr-2" />
               Got it!
-            </button>
+            </Button>
           </div>
         </div>
       )}

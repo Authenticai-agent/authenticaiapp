@@ -1,17 +1,17 @@
 import React from 'react';
 import { useThemeMode } from '../contexts/ThemeModeContext';
+import { Button } from './ui';
 
 /** Switches between night (dark) and day (light). Lives in the dark navbar and footer. */
 const ThemeToggle: React.FC<{ className?: string; showLabel?: boolean }> = ({ className = '', showLabel = true }) => {
   const { mode, toggle } = useThemeMode();
   const next = mode === 'night' ? 'day' : 'night';
   return (
-    <button
+    <Button variant="outline" size="sm" className={`px-3 ${className}`}
       type="button"
       onClick={toggle}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      className={`inline-flex items-center gap-2 border border-bone/40 px-3 text-bone transition-colors hover:border-sand hover:text-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-sand ${className}`}
     >
       {mode === 'night' ? (
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
@@ -24,7 +24,7 @@ const ThemeToggle: React.FC<{ className?: string; showLabel?: boolean }> = ({ cl
         </svg>
       )}
       {showLabel && <span className="eg-label">{mode === 'night' ? 'Night' : 'Day'}</span>}
-    </button>
+    </Button>
   );
 };
 

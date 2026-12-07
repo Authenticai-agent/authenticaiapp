@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { collectWellnessData } from '../utils/wellnessDataCollector';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../contexts/AuthContext';
+import { Button } from './ui';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api/v1';
 
@@ -102,35 +103,25 @@ ${report}
 
       {/* Report Type Selection */}
       <div className="flex gap-3 mb-6">
-        <button
+        <Button variant="outline" size="lg" aria-pressed={reportType === 'weekly'} className="flex-1"
           onClick={() => setReportType('weekly')}
-          className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all ${
-            reportType === 'weekly'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
         >
           <Calendar className="inline-block w-4 h-4 mr-2" />
           Weekly Report
-        </button>
-        <button
+        </Button>
+        <Button variant="outline" size="lg" aria-pressed={reportType === 'monthly'} className="flex-1"
           onClick={() => setReportType('monthly')}
-          className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all ${
-            reportType === 'monthly'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
         >
           <Calendar className="inline-block w-4 h-4 mr-2" />
           Monthly Report
-        </button>
+        </Button>
       </div>
 
       {/* Generate Button */}
-      <button
+      <Button size="lg"
         onClick={generateReport}
         disabled={loading}
-        className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-lg font-bold text-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed mb-6"
+        className="w-full mb-6"
       >
         {loading ? (
           <span className="flex items-center justify-center">
@@ -143,7 +134,7 @@ ${report}
         ) : (
           `Generate ${reportType === 'weekly' ? 'Weekly' : 'Monthly'} Report`
         )}
-      </button>
+      </Button>
 
       {/* Report Display */}
       {report && reportData && (
@@ -158,13 +149,11 @@ ${report}
                 {reportData.start_date} to {reportData.end_date}
               </p>
             </div>
-            <button
-              onClick={downloadReport}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-            >
+            <Button variant="secondary"
+              onClick={downloadReport}>
               <Download className="w-4 h-4" />
               <span className="text-sm font-medium">Download</span>
-            </button>
+            </Button>
           </div>
 
           {/* Quick Stats */}

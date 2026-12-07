@@ -24,6 +24,7 @@ import LocationLabel from '../components/LocationLabel';
 import EvergreenHero from '../components/EvergreenHero';
 import PollenCard, { PollenData } from '../components/PollenCard';
 import NaturalHazardCards, { HazardAlertsBanner, NaturalHazards, SpaceWeatherRows, Speed, WindDirection } from '../components/NaturalHazardCards';
+import { Button, Card, Badge } from '../components/ui';
 
 interface ComprehensiveEnvironmentalData {
   location: { lat: number; lon: number };
@@ -340,7 +341,7 @@ const AirQuality: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Air Quality Card */}
           <div className="lg:col-span-2">
-            <div className="card">
+            <Card className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center">
                   <CloudIcon className="h-8 w-8 text-gray-400 mr-3" />
@@ -349,12 +350,11 @@ const AirQuality: React.FC = () => {
                     <p className="text-sm text-gray-500">Current conditions</p>
                   </div>
                 </div>
-                <span className={clsx(
-                  'px-3 py-1 text-sm font-medium rounded-full',
-                  getAQIColor(air_quality.aqi)
-                )}>
+                <Badge variant="outline" className={clsx(
+ getAQIColor(air_quality.aqi)
+ )}>
                   {getAQIDescription(air_quality.aqi)}
-                </span>
+                </Badge>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -400,12 +400,12 @@ const AirQuality: React.FC = () => {
                   {getHealthRecommendation(air_quality.aqi)}
                 </p>
               </div>
-            </div>
+            </Card>
           </div>
 
           {/* Weather Card */}
           <div>
-            <div className="card">
+            <Card className="p-6">
               <div className="flex items-center mb-4">
                 <SunIcon className="h-6 w-6 text-yellow-500 mr-2" />
                 <h3 className="text-lg font-semibold text-gray-900">Weather</h3>
@@ -455,7 +455,7 @@ const AirQuality: React.FC = () => {
                   <p className="text-sm text-gray-600 capitalize">{weather.description}</p>
                 </div>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
 
@@ -465,7 +465,7 @@ const AirQuality: React.FC = () => {
           <PollenCard pollen={pollen} />
 
           {/* PurpleAir VOC Card */}
-          <div className="card">
+          <Card className="p-6">
             <div className="flex items-center mb-4">
               <BeakerIcon className="h-6 w-6 text-purple-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">VOCs & Sensors</h3>
@@ -489,12 +489,11 @@ const AirQuality: React.FC = () => {
               )}
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Data Quality</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full capitalize',
-                  getRiskLevelColor(purpleair.data_quality || 'no_data')
-                )}>
+                <Badge variant="outline" className={clsx('capitalize',
+ getRiskLevelColor(purpleair.data_quality ||'no_data')
+ )}>
                   {(purpleair.data_quality || 'no_data').replace('_', ' ')}
-                </span>
+                </Badge>
               </div>
               {purpleair.closest_sensors && purpleair.closest_sensors.length > 0 && (
                 <div className="pt-2 border-t">
@@ -504,10 +503,10 @@ const AirQuality: React.FC = () => {
                 </div>
               )}
             </div>
-          </div>
+          </Card>
 
           {/* Fire Risk Card */}
-          <div className="card">
+          <Card className="p-6">
             <div className="flex items-center mb-4">
               <FireIcon className="h-6 w-6 text-red-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">Fire Risk</h3>
@@ -528,12 +527,11 @@ const AirQuality: React.FC = () => {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Risk Level</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full capitalize',
-                  getRiskLevelColor(forest_fires?.fire_risk_level)
-                )}>
+                <Badge variant="outline" className={clsx('capitalize',
+ getRiskLevelColor(forest_fires?.fire_risk_level)
+ )}>
                   {forest_fires?.fire_risk_level || 'Unknown'}
-                </span>
+                </Badge>
               </div>
               {(forest_fires?.max_confidence ?? 0) > 0 && (
                 <div className="flex justify-between">
@@ -542,10 +540,10 @@ const AirQuality: React.FC = () => {
                 </div>
               )}
             </div>
-          </div>
+          </Card>
 
           {/* Precipitation Card */}
-          <div className="card">
+          <Card className="p-6">
             <div className="flex items-center mb-4">
               <CloudArrowDownIcon className="h-6 w-6 text-blue-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">Precipitation</h3>
@@ -561,18 +559,17 @@ const AirQuality: React.FC = () => {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Intensity</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full capitalize',
-                  getRiskLevelColor(precipitation.precipitation_intensity)
-                )}>
+                <Badge variant="outline" className={clsx('capitalize',
+ getRiskLevelColor(precipitation.precipitation_intensity)
+ )}>
                   {precipitation.precipitation_intensity}
-                </span>
+                </Badge>
               </div>
             </div>
-          </div>
+          </Card>
 
           {/* Solar Activity Card */}
-          <div className="card">
+          <Card className="p-6">
             <div className="flex items-center mb-4">
               <EyeIcon className="h-6 w-6 text-purple-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">Solar Activity</h3>
@@ -580,12 +577,11 @@ const AirQuality: React.FC = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Storm Level</span>
-                <span className={clsx(
-                  'px-2 py-1 text-xs font-medium rounded-full capitalize',
-                  getRiskLevelColor(solar_magnetic?.storm_level)
-                )}>
+                <Badge variant="outline" className={clsx('capitalize',
+ getRiskLevelColor(solar_magnetic?.storm_level)
+ )}>
                   {solar_magnetic?.storm_level || 'Unknown'}
-                </span>
+                </Badge>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Activity</span>
@@ -605,7 +601,7 @@ const AirQuality: React.FC = () => {
               )}
               <SpaceWeatherRows data={hazards?.space_weather} />
             </div>
-          </div>
+          </Card>
         </div>
 
         <div id="hazards" className="scroll-mt-24">
@@ -614,12 +610,10 @@ const AirQuality: React.FC = () => {
 
         {/* Refresh Button */}
         <div className="text-center">
-          <button
-            onClick={() => loadEnvironmentalData()}
-            className="btn btn-primary"
-          >
+          <Button
+            onClick={() => loadEnvironmentalData()}>
             Refresh Data
-          </button>
+          </Button>
         </div>
       </div>
     </div>

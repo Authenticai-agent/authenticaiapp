@@ -10,6 +10,7 @@ import { coachingAPI } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { Button, Card, NativeSelect, Badge } from '../components/ui';
 
 interface CoachingSession {
   id: string;
@@ -145,36 +146,30 @@ const Coaching: React.FC = () => {
         {/* Tab Navigation */}
         <div className="mb-6">
           <div className="sm:hidden">
-            <select
+            <NativeSelect
               value={activeTab}
               onChange={(e) => setActiveTab(e.target.value as any)}
-              className="input"
+              
             >
               {tabs.map((tab) => (
                 <option key={tab.id} value={tab.id}>
                   {tab.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="hidden sm:block">
             <nav className="flex space-x-8">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
-                  <button
+                  <Button variant="tab" aria-pressed={activeTab === tab.id} className="px-1"
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={clsx(
-                      'flex items-center space-x-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200',
-                      activeTab === tab.id
-                        ? 'border-primary-500 text-primary-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                    )}
                   >
                     <Icon className="h-4 w-4" />
                     <span>{tab.name}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </nav>
@@ -185,7 +180,7 @@ const Coaching: React.FC = () => {
         <div className="space-y-6">
           {/* Daily Briefing Tab */}
           {activeTab === 'briefing' && (
-            <div className="card">
+            <Card className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900">Daily Health Briefing</h2>
@@ -193,18 +188,16 @@ const Coaching: React.FC = () => {
                     Get your personalized daily health summary with ML-powered insights
                   </p>
                 </div>
-                <button
+                <Button
                   onClick={generateDailyBriefing}
-                  disabled={loading}
-                  className="btn-primary flex items-center space-x-2"
-                >
+                  disabled={loading}>
                   {loading ? (
                     <LoadingSpinner size="sm" />
                   ) : (
                     <SparklesIcon className="h-4 w-4" />
                   )}
                   <span>Generate Briefing</span>
-                </button>
+                </Button>
               </div>
 
               {dailyBriefing ? (
@@ -233,12 +226,12 @@ const Coaching: React.FC = () => {
                   </p>
                 </div>
               )}
-            </div>
+            </Card>
           )}
 
           {/* Today's Recommendations Tab */}
           {activeTab === 'recommendations' && (
-            <div className="card">
+            <Card className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900">Today's Recommendations</h2>
@@ -246,18 +239,16 @@ const Coaching: React.FC = () => {
                     Actionable health recommendations based on current conditions
                   </p>
                 </div>
-                <button
+                <Button
                   onClick={generateTodaysRecommendations}
-                  disabled={loading}
-                  className="btn-primary flex items-center space-x-2"
-                >
+                  disabled={loading}>
                   {loading ? (
                     <LoadingSpinner size="sm" />
                   ) : (
                     <LightBulbIcon className="h-4 w-4" />
                   )}
                   <span>Get Recommendations</span>
-                </button>
+                </Button>
               </div>
 
               {todaysRecommendations ? (
@@ -286,12 +277,12 @@ const Coaching: React.FC = () => {
                   </p>
                 </div>
               )}
-            </div>
+            </Card>
           )}
 
           {/* Real-time Briefing Tab */}
           {activeTab === 'realtime' && (
-            <div className="card">
+            <Card className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900">Real-time Briefing</h2>
@@ -299,18 +290,16 @@ const Coaching: React.FC = () => {
                     Get instant health guidance based on current environmental conditions
                   </p>
                 </div>
-                <button
+                <Button
                   onClick={generateRealTimeBriefing}
-                  disabled={loading}
-                  className="btn-primary flex items-center space-x-2"
-                >
+                  disabled={loading}>
                   {loading ? (
                     <LoadingSpinner size="sm" />
                   ) : (
                     <ClockIcon className="h-4 w-4" />
                   )}
                   <span>Get Real-time Briefing</span>
-                </button>
+                </Button>
               </div>
 
               {realTimeBriefing ? (
@@ -339,12 +328,12 @@ const Coaching: React.FC = () => {
                   </p>
                 </div>
               )}
-            </div>
+            </Card>
           )}
 
           {/* History Tab */}
           {activeTab === 'history' && (
-            <div className="card">
+            <Card className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900">Coaching History</h2>
@@ -352,13 +341,11 @@ const Coaching: React.FC = () => {
                     View your previous coaching sessions and recommendations
                   </p>
                 </div>
-                <button
-                  onClick={loadSessions}
-                  className="btn-secondary flex items-center space-x-2"
-                >
+                <Button variant="secondary"
+                  onClick={loadSessions}>
                   <ChatBubbleLeftRightIcon className="h-4 w-4" />
                   <span>Refresh</span>
-                </button>
+                </Button>
               </div>
 
               {sessions.length > 0 ? (
@@ -368,14 +355,11 @@ const Coaching: React.FC = () => {
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-2">
-                            <span className={clsx(
-                              'px-2 py-1 text-xs font-medium rounded-full',
-                              session.session_type === 'daily_briefing' ? 'bg-blue-100 text-blue-800' :
-                              session.session_type === 'recommendations' ? 'bg-green-100 text-green-800' :
-                              'bg-gray-100 text-gray-800'
-                            )}>
+                            <Badge variant="outline" className={clsx(
+ session.session_type ==='daily_briefing'?'bg-blue-100 text-blue-800':
+ session.session_type ==='recommendations'?'bg-green-100 text-green-800':'bg-gray-100 text-gray-800')}>
                               {session.session_type.replace('_', ' ')}
-                            </span>
+                            </Badge>
                             <span className="text-xs text-gray-500">
                               {new Date(session.created_at).toLocaleString()}
                             </span>
@@ -397,7 +381,7 @@ const Coaching: React.FC = () => {
                   </p>
                 </div>
               )}
-            </div>
+            </Card>
           )}
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
   HomeModernIcon,
 } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
+import { Card, Badge as UiBadge } from './ui';
 
 // Shape of GET /air-quality/hazards. Every section has `available`; when it is
 // false, `note` says why (for example: only published for the United States).
@@ -184,9 +185,9 @@ const LEVEL_TEXT: Record<string, string> = {
 };
 
 export const Badge: React.FC<{ level?: string | null; text?: string }> = ({ level, text }) => (
-  <span className={clsx('px-2 py-1 text-xs font-medium rounded-full capitalize', levelColor(level))}>
+  <UiBadge variant="outline" className={levelColor(level)}>
     {text || (level ? LEVEL_TEXT[level] || level : 'Unknown')}
-  </span>
+  </UiBadge>
 );
 
 export const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
@@ -301,7 +302,7 @@ export const HazardAlertsBanner: React.FC<{ hazards: NaturalHazards | null }> = 
 // --- Cards --------------------------------------------------------------------
 
 const EarthquakeCard: React.FC<{ data: NaturalHazards['earthquakes'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={GlobeAmericasIcon} color="text-amber-600" title="Earthquakes" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -321,11 +322,11 @@ const EarthquakeCard: React.FC<{ data: NaturalHazards['earthquakes'] }> = ({ dat
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const FloodCard: React.FC<{ data: NaturalHazards['flood'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={CloudArrowDownIcon} color="text-blue-600" title="Floods" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -337,11 +338,11 @@ const FloodCard: React.FC<{ data: NaturalHazards['flood'] }> = ({ data }) => (
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const SnowWindCard: React.FC<{ data: NaturalHazards['snow_wind'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={CloudIcon} color="text-sky-500" title="Snow & Wind" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -358,11 +359,11 @@ const SnowWindCard: React.FC<{ data: NaturalHazards['snow_wind'] }> = ({ data })
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const AvalancheCard: React.FC<{ data: NaturalHazards['avalanche'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={ExclamationTriangleIcon} color="text-slate-600" title="Avalanche" />
     {!data?.available ? <Unavailable note={data?.note} /> : !data.in_forecast_zone ? (
       <div className="space-y-3">
@@ -384,11 +385,11 @@ const AvalancheCard: React.FC<{ data: NaturalHazards['avalanche'] }> = ({ data }
         ) : <Source text={data.source} />}
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const DroughtCard: React.FC<{ data: NaturalHazards['drought'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={SunIcon} color="text-orange-500" title="Drought" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -404,11 +405,11 @@ const DroughtCard: React.FC<{ data: NaturalHazards['drought'] }> = ({ data }) =>
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const TropicalCard: React.FC<{ data: NaturalHazards['tropical_cyclones'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={ArrowPathIcon} color="text-cyan-600" title="Hurricanes & Tropical Storms" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -428,11 +429,11 @@ const TropicalCard: React.FC<{ data: NaturalHazards['tropical_cyclones'] }> = ({
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const TornadoCard: React.FC<{ data: NaturalHazards['tornado'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={BoltIcon} color="text-purple-600" title="Tornadoes" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -445,11 +446,11 @@ const TornadoCard: React.FC<{ data: NaturalHazards['tornado'] }> = ({ data }) =>
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const TsunamiCard: React.FC<{ data: NaturalHazards['tsunami'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={LifebuoyIcon} color="text-blue-700" title="Tsunamis" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -470,11 +471,11 @@ const TsunamiCard: React.FC<{ data: NaturalHazards['tsunami'] }> = ({ data }) =>
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const VolcanoCard: React.FC<{ data: NaturalHazards['volcano'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={FireIcon} color="text-red-600" title="Volcanoes" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -493,11 +494,11 @@ const VolcanoCard: React.FC<{ data: NaturalHazards['volcano'] }> = ({ data }) =>
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const TemperatureCard: React.FC<{ data: NaturalHazards['temperature'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={ArrowsUpDownIcon} color="text-rose-500" title="Extreme Heat & Cold" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -513,11 +514,11 @@ const TemperatureCard: React.FC<{ data: NaturalHazards['temperature'] }> = ({ da
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const SmokeCard: React.FC<{ data: NaturalHazards['smoke'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={CloudIcon} color="text-gray-600" title="Wildfire Smoke" />
     {!data?.available ? <Unavailable note={data?.note} /> : (
       <div className="space-y-3">
@@ -530,11 +531,11 @@ const SmokeCard: React.FC<{ data: NaturalHazards['smoke'] }> = ({ data }) => (
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 const RadonCard: React.FC<{ data: NaturalHazards['radon'] }> = ({ data }) => (
-  <div className="card">
+  <Card className="p-6">
     <CardHeader icon={HomeModernIcon} color="text-amber-700" title="Radon" />
     {!data?.available ? (
       <div className="space-y-2">
@@ -559,7 +560,7 @@ const RadonCard: React.FC<{ data: NaturalHazards['radon'] }> = ({ data }) => (
         <Source text={data.source} />
       </div>
     )}
-  </div>
+  </Card>
 );
 
 export const NaturalHazardCards: React.FC<{ hazards: NaturalHazards | null; loading: boolean }> = ({ hazards, loading }) => {
