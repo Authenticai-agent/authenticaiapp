@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { FaceSmileIcon, UserGroupIcon } from '@heroicons/react/24/outline';
+import React, { useEffect, useState } from 'react';
 import { getTodayDate } from '../utils/dailyReset';
 import { Button, Card } from './ui';
 
@@ -9,167 +8,95 @@ interface DayFeeling {
   label: string;
 }
 
-const CommunityGoodDayChallenge: React.FC = () => {
-  const [selectedFeeling, setSelectedFeeling] = useState<string | null>(null);
-  const [submittedToday, setSubmittedToday] = useState(false);
-  const [communityStats, setCommunityStats] = useState({ great: 0, good: 0, okay: 0 });
+const STORAGE_KEY = 'dailyFeelings';
 
-  const feelings = [
-    { emoji: '😃', label: 'Great!', value: 'great', color: 'bg-green-50 border-green-500 text-green-700' },
-    { emoji: '😊', label: 'Good', value: 'good', color: 'bg-blue-50 border-blue-500 text-blue-700' },
-    { emoji: '😐', label: 'Okay', value: 'okay', color: 'bg-yellow-50 border-yellow-500 text-yellow-700' },
-  ];
+const FEELINGS = [
+  { emoji: '😃', label: 'Great!', name: 'Great days', color: '#5E9E6B' },
+  { emoji: '😊', label: 'Good', name: 'Good days', color: '#7FA7C9' },
+  { emoji: '😐', label: 'Okay', name: 'Okay days', color: '#C9A43A' },
+];
+
+const readFeelings = (): DayFeeling[] => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+// The answers from the last 7 calendar days, today included.
+const lastSevenDays = (all: DayFeeling[]) => {
+  const cutoff = new Date();
+  cutoff.setUTCDate(cutoff.getUTCDate() - 6);
+  const from = cutoff.toISOString().split('T')[0];
+  return all.filter(f => f.date >= from);
+};
+
+/**
+ * Good Day Challenge. The counts are this person's own answers, saved in this
+ * browser. Nothing here is shared or compared with other people.
+ */
+const CommunityGoodDayChallenge: React.FC = () => {
+  const [feelings, setFeelings] = useState<DayFeeling[]>([]);
 
   useEffect(() => {
-    // Load today's submission
-    const storedFeelings = localStorage.getItem('dailyFeelings');
-    const feelings: DayFeeling[] = storedFeelings ? JSON.parse(storedFeelings) : [];
-    
-    const today = getTodayDate();
-    const todayFeeling = feelings.find(f => f.date === today);
-    
-    if (todayFeeling) {
-      setSelectedFeeling(todayFeeling.label);
-      setSubmittedToday(true);
-    }
-
-    // Calculate community stats (simulated - in production, fetch from backend)
-    const last7Days = feelings.slice(-7);
-    const stats = {
-      great: last7Days.filter(f => f.label === 'Great!').length,
-      good: last7Days.filter(f => f.label === 'Good').length,
-      okay: last7Days.filter(f => f.label === 'Okay').length,
-    };
-    setCommunityStats(stats);
+    setFeelings(readFeelings());
   }, []);
 
-  const handleSubmit = (emoji: string, label: string) => {
-    const storedFeelings = localStorage.getItem('dailyFeelings');
-    const feelings: DayFeeling[] = storedFeelings ? JSON.parse(storedFeelings) : [];
-    
-    const today = getTodayDate();
-    const newFeeling = { date: today, emoji, label };
-    
-    const existingIndex = feelings.findIndex(f => f.date === today);
-    if (existingIndex >= 0) {
-      feelings[existingIndex] = newFeeling;
-    } else {
-      feelings.push(newFeeling);
-    }
-    
-    // Keep only last 30 days
-    const recentFeelings = feelings.slice(-30);
-    localStorage.setItem('dailyFeelings', JSON.stringify(recentFeelings));
-    
-    setSelectedFeeling(label);
-    setSubmittedToday(true);
+  const today = getTodayDate();
+  const todays = feelings.find(f => f.date === today);
+  const week = lastSevenDays(feelings);
+  const counts = FEELINGS.map(f => week.filter(w => w.label === f.label).length);
 
-    // Update community stats
-    const last7Days = recentFeelings.slice(-7);
-    const stats = {
-      great: last7Days.filter(f => f.label === 'Great!').length,
-      good: last7Days.filter(f => f.label === 'Good').length,
-      okay: last7Days.filter(f => f.label === 'Okay').length,
-    };
-    setCommunityStats(stats);
+  const choose = (emoji: string, label: string) => {
+    const next = readFeelings().filter(f => f.date !== today);
+    next.push({ date: today, emoji, label });
+    next.sort((a, b) => (a.date < b.date ? -1 : 1));
+    const kept = next.slice(-30);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(kept)); } catch { /* storage blocked */ }
+    setFeelings(kept);
   };
 
-  const totalResponses = communityStats.great + communityStats.good + communityStats.okay;
-
   return (
-    <Card className="p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-          <FaceSmileIcon className="w-5 h-5 mr-2 text-purple-600" />
-          Good Day Challenge
-        </h3>
-        <UserGroupIcon className="w-5 h-5 text-gray-400" />
+    <Card className="flex h-full flex-col p-6">
+      <h3 className="m-0 text-lg font-semibold tracking-tight text-foreground">Good Day Challenge</h3>
+      <p className="m-0 mt-0.5 text-sm text-muted-foreground">
+        {todays ? 'You can change today\'s answer any time.' : 'How do you feel today?'}
+      </p>
+
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        {FEELINGS.map(f => (
+          <Button
+            key={f.label}
+            variant="tile"
+            aria-pressed={todays?.label === f.label}
+            className="flex-col gap-1 px-2 py-4 text-center"
+            onClick={() => choose(f.emoji, f.label)}
+          >
+            <span className="text-3xl leading-none" aria-hidden>{f.emoji}</span>
+            <span className="text-xs font-semibold">{f.label}</span>
+          </Button>
+        ))}
       </div>
 
-      <div>
-        <p className="text-sm text-gray-600 mb-4 text-center">
-          {submittedToday ? 'Change how you felt today?' : 'How did you feel today?'}
-        </p>
-        <div className="grid grid-cols-3 gap-3">
-          {feelings.map((feeling) => (
-            <Button variant="tile" aria-pressed={selectedFeeling === feeling.label} className="flex-col gap-0 px-2 py-4 text-center"
-              key={feeling.value}
-              onClick={() => handleSubmit(feeling.emoji, feeling.label)}
-            >
-              <div className="text-3xl mb-2">{feeling.emoji}</div>
-              <p className="text-xs font-semibold">{feeling.label}</p>
-              {selectedFeeling === feeling.label && (
-                <div className="text-xs text-purple-600 mt-1">✓ Selected</div>
-              )}
-            </Button>
-          ))}
-        </div>
-        {submittedToday && (
-          <p className="text-xs text-gray-500 text-center mt-3">
-            Thanks for sharing! You can change your selection anytime.
+      {week.length > 0 && (
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="m-0 mb-3 text-xs text-muted-foreground">
+            Your answers, last 7 days ({week.length} of 7 answered). Saved only in this browser.
           </p>
-        )}
-      </div>
-
-      {/* Community Insights */}
-      {totalResponses > 0 && (
-        <div className="mt-4 pt-4 border-t border-gray-200">
-          <p className="text-xs text-gray-500 mb-3">Your 7-Day Pattern</p>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <span className="text-lg">😃</span>
-                <span className="text-xs text-gray-600">Great days</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-green-500"
-                    style={{ width: `${(communityStats.great / totalResponses) * 100}%` }}
-                  />
-                </div>
-                <span className="text-xs font-semibold text-gray-700 w-6">{communityStats.great}</span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <span className="text-lg">😊</span>
-                <span className="text-xs text-gray-600">Good days</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-blue-500"
-                    style={{ width: `${(communityStats.good / totalResponses) * 100}%` }}
-                  />
-                </div>
-                <span className="text-xs font-semibold text-gray-700 w-6">{communityStats.good}</span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <span className="text-lg">😐</span>
-                <span className="text-xs text-gray-600">Okay days</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-yellow-500"
-                    style={{ width: `${(communityStats.okay / totalResponses) * 100}%` }}
-                  />
-                </div>
-                <span className="text-xs font-semibold text-gray-700 w-6">{communityStats.okay}</span>
-              </div>
-            </div>
-          </div>
-
-          {communityStats.great >= 5 && (
-            <div className="mt-3 p-2 bg-green-50 rounded-lg">
-              <p className="text-xs text-green-700 text-center">
-                🎉 You're having a great week! Keep it up!
-              </p>
-            </div>
-          )}
+          <ul className="m-0 list-none space-y-2 p-0">
+            {FEELINGS.map((f, i) => (
+              <li key={f.label} className="grid grid-cols-[1.5rem_6rem_minmax(0,1fr)_1.5rem] items-center gap-2 text-sm">
+                <span aria-hidden>{f.emoji}</span>
+                <span className="text-muted-foreground">{f.name}</span>
+                <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <span className="block h-full rounded-full" style={{ width: `${(counts[i] / 7) * 100}%`, background: f.color }} />
+                </span>
+                <span className="text-right tabular-nums text-foreground">{counts[i]}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </Card>

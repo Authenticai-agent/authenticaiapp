@@ -13,6 +13,8 @@ import toast from 'react-hot-toast';
 import { canGenerateBriefing, incrementBriefingCount, getRemainingBriefings, syncUsageFromBackend } from '../utils/briefingLimit';
 import clsx from 'clsx';
 import AppointmentReminder from '../components/AppointmentReminder';
+import CommunityGoodDayChallenge from '../components/CommunityGoodDayChallenge';
+import EducationalMicroTips from '../components/EducationalMicroTips';
 import GoogleCalendarConnect from '../components/GoogleCalendarConnect';
 import EvergreenHero, { HazardIconRow } from '../components/EvergreenHero';
 import { CitySearchDropdown } from '../components/CitySearchDropdown';
@@ -749,27 +751,29 @@ const Dashboard: React.FC = () => {
           </Card>
         </section>
 
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            {user?.id && effectiveLocation ? (
-              <div className="space-y-4">
-                <GoogleCalendarConnect
-                  onConnect={() => {
-                    // Refresh the component to check connection status
-                    window.location.reload();
-                  }}
-                />
-                <AppointmentReminder
-                  userId={user.id}
-                  location={{ lat: effectiveLocation.lat, lon: effectiveLocation.lon }}
-                />
-              </div>
-            ) : (
-              <TipOfTheDay />
-            )}
+        {/* Your day: check-in, a sourced fact and an indoor tip */}
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <CommunityGoodDayChallenge />
+          <EducationalMicroTips />
+          <div className="md:col-span-2 lg:col-span-1">
+            <TipOfTheDay />
           </div>
-          {user?.id && effectiveLocation ? <TipOfTheDay /> : null}
         </section>
+
+        {user?.id && effectiveLocation && (
+          <section className="space-y-4">
+            <GoogleCalendarConnect
+              onConnect={() => {
+                // Refresh the component to check connection status
+                window.location.reload();
+              }}
+            />
+            <AppointmentReminder
+              userId={user.id}
+              location={{ lat: effectiveLocation.lat, lon: effectiveLocation.lon }}
+            />
+          </section>
+        )}
 
         <SupportStrip />
       </div>
