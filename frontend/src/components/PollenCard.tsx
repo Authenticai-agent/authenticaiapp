@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { BeakerIcon } from '@heroicons/react/24/outline';
 import { Card, Badge } from './ui';
+import { airQualityAPI } from '../services/api';
 
-// Pollen section of the comprehensive environmental data. Levels are
-// 0 none, 1 low, 2 moderate, 3 high, 4 very high. Outside Europe there is no
-// free pollen forecast, so `available` is false and `note` says so.
+// Pollen card. Levels are 0 none, 1 low, 2 moderate, 3 high, 4 very high.
+// Europe comes with the environmental data (Open-Meteo, grains/m³). Outside
+// Europe that data says unavailable, so the card asks GET /air-quality/pollen,
+// which uses Google's Pollen API (an index per plant, no grain counts).
 export interface PollenSpecies {
   name: string;
   group: 'tree' | 'grass' | 'weed';
   grains_per_m3: number | null;
+  category?: string | null;
   level: 'none' | 'low' | 'moderate' | 'high' | 'very_high';
 }
 
@@ -24,6 +27,7 @@ export interface PollenData {
   overall_risk?: string | null;
   forecast_date?: string | null;
   species?: PollenSpecies[];
+  advice?: string[];
 }
 
 const LEVEL_TEXT = ['None', 'Low', 'Moderate', 'High', 'Very high'];
@@ -42,9 +46,30 @@ const Pill: React.FC<{ level: number }> = ({ level }) => (
   </Badge>
 );
 
-const PollenCard: React.FC<{ pollen?: PollenData | null }> = ({ pollen }) => {
+const LEVEL_WORD: Record<string, string> = { none: 'none', low: 'low', moderate: 'moderate', high: 'high', very_high: 'very high' };
+
+const PollenCard: React.FC<{ pollen?: PollenData | null; lat?: number; lon?: number }> = ({ pollen: fromPage, lat, lon }) => {
+  const [fetched, setFetched] = useState<PollenData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const needsLookup = !fromPage?.available && lat != null && lon != null;
+
+  useEffect(() => {
+    setFetched(null);
+    if (!needsLookup) return;
+    let cancelled = false;
+    setLoading(true);
+    airQualityAPI
+      .getPollen(lat as number, lon as number)
+      .then((res) => { if (!cancelled) setFetched(res?.data || null); })
+      .catch(() => { if (!cancelled) setFetched(null); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [needsLookup, lat, lon]);
+
+  const pollen = fetched || fromPage;
   const available = !!pollen?.available;
-  const species = (pollen?.species || []).filter((s) => s.grains_per_m3 != null && s.grains_per_m3 > 0);
+  const counted = (pollen?.species || []).filter((s) => s.grains_per_m3 != null && s.grains_per_m3 > 0);
+  const indexed = (pollen?.species || []).filter((s) => s.grains_per_m3 == null && s.level !== 'none');
   return (
     <Card className="p-6">
       <div className="flex items-center mb-4">
@@ -54,7 +79,9 @@ const PollenCard: React.FC<{ pollen?: PollenData | null }> = ({ pollen }) => {
       {!available ? (
         <div className="text-center">
           <div className="text-2xl font-bold text-gray-400">&ndash;</div>
-          <div className="text-xs text-gray-500 mt-1">{pollen?.note || 'Pollen data is not available for this location.'}</div>
+          <div className="text-xs text-gray-500 mt-1">
+            {loading ? 'Checking pollen for this location…' : pollen?.note || 'Pollen data is not available for this location.'}
+          </div>
         </div>
       ) : (
         <div className="space-y-3">
@@ -64,10 +91,20 @@ const PollenCard: React.FC<{ pollen?: PollenData | null }> = ({ pollen }) => {
               <Pill level={pollen?.[group] ?? 0} />
             </div>
           ))}
-          {species.length > 0 && (
+          {counted.length > 0 && (
             <div className="text-xs text-gray-600">
-              {species.map((s) => `${s.name} ${Math.round(s.grains_per_m3 as number)}`).join(', ')} grains/m³ at today's peak
+              {counted.map((s) => `${s.name} ${Math.round(s.grains_per_m3 as number)}`).join(', ')} grains/m³ at today's peak
             </div>
+          )}
+          {indexed.length > 0 && (
+            <div className="text-xs text-gray-600">
+              {indexed.slice(0, 5).map((s) => `${s.name} ${LEVEL_WORD[s.level] || s.level}`).join(', ')}
+            </div>
+          )}
+          {(pollen?.advice || []).length > 0 && (
+            <ul className="text-xs text-gray-600 list-disc pl-4">
+              {(pollen?.advice || []).map((a) => <li key={a}>{a}</li>)}
+            </ul>
           )}
           <div className="pt-2 border-t">
             <div className="flex justify-between items-center">
