@@ -405,7 +405,7 @@ const AirQuality: React.FC = () => {
 
           {/* Weather Card */}
           <div>
-            <Card className="p-6">
+            <Card id="weather" className="p-6 scroll-mt-24">
               <div className="flex items-center mb-4">
                 <SunIcon className="h-6 w-6 text-yellow-500 mr-2" />
                 <h3 className="text-lg font-semibold text-gray-900">Weather</h3>
@@ -465,7 +465,7 @@ const AirQuality: React.FC = () => {
           <PollenCard pollen={pollen} lat={environmentalData.location?.lat} lon={environmentalData.location?.lon} />
 
           {/* PurpleAir VOC Card */}
-          <Card className="p-6">
+          <Card id="vocs" className="p-6 scroll-mt-24">
             <div className="flex items-center mb-4">
               <BeakerIcon className="h-6 w-6 text-purple-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">VOCs & Sensors</h3>
@@ -506,7 +506,7 @@ const AirQuality: React.FC = () => {
           </Card>
 
           {/* Fire Risk Card */}
-          <Card className="p-6">
+          <Card id="fire-risk" className="p-6 scroll-mt-24">
             <div className="flex items-center mb-4">
               <FireIcon className="h-6 w-6 text-red-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">Fire Risk</h3>
@@ -543,7 +543,7 @@ const AirQuality: React.FC = () => {
           </Card>
 
           {/* Precipitation Card */}
-          <Card className="p-6">
+          <Card id="precipitation" className="p-6 scroll-mt-24">
             <div className="flex items-center mb-4">
               <CloudArrowDownIcon className="h-6 w-6 text-blue-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">Precipitation</h3>
@@ -569,7 +569,7 @@ const AirQuality: React.FC = () => {
           </Card>
 
           {/* Solar Activity Card */}
-          <Card className="p-6">
+          <Card id="solar" className="p-6 scroll-mt-24">
             <div className="flex items-center mb-4">
               <EyeIcon className="h-6 w-6 text-purple-500 mr-2" />
               <h3 className="text-lg font-semibold text-gray-900">Solar Activity</h3>

@@ -374,7 +374,7 @@ def test_google_pollen_request_and_no_key(monkeypatch):
 
 def test_google_pollen_quota_used_up_and_errors(monkeypatch):
     out = _google(lambda r: httpx.Response(429), monkeypatch)
-    assert out["available"] is False and out["quota_exhausted"] is True and "used up" in out["note"]
+    assert out["available"] is False and out["quota_exhausted"] is True and "free limit" in out["note"]
     assert "not published" in _google(lambda r: httpx.Response(400), monkeypatch)["note"]
     assert "did not respond" in _google(lambda r: httpx.Response(500), monkeypatch)["note"]
 
