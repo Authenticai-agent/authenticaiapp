@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { HomeIcon } from '@heroicons/react/24/outline';
 import { Card } from './ui';
 
-const indoorWellnessTips = [
+export const indoorWellnessTips = [
   { icon: '🌬️', tip: 'Open windows for 10 minutes in early morning when outdoor air is cleanest.' },
   { icon: '💨', tip: 'Run kitchen exhaust fan while cooking to prevent NO₂ buildup from gas stoves.' },
   { icon: '🚿', tip: 'Shower after outdoor activities to remove pollen from hair and skin.' },
