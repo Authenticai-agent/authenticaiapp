@@ -4,9 +4,12 @@ Open-Meteo's free CAMS pollen covers Europe only. For everywhere else Google
 is the one source a paid app may use at no cost: the first 5,000 calls a
 month are free (Pollen Usage SKU, Pro tier), then $10 per 1,000.
 
-To keep it free, cap the "Pollen API" quota at 5,000 requests a month in
-Google Cloud. Once the cap is hit Google answers 429, and the card says the
-month's free lookups are used up instead of billing.
+To keep it free, cap the "Pollen API" quota in Google Cloud. Google sets
+these caps per day and per minute, not per month, so 160 requests a day
+stays under 5,000 a month. Once a cap is hit, or if a cap is set to 0,
+Google answers 429 and the card says the pollen limit is reached instead
+of billing. The 429 reason Google gives is logged, so a cap of 0 shows up
+in the server log.
 
 Google's terms say:
 - Pollen data may not be cached or stored, so nothing here is cached.
@@ -45,8 +48,8 @@ PLANT_GROUP = {
 }
 
 NO_KEY = "US pollen is not switched on yet: the Google Pollen API key is not set."
-USED_UP = ("This month's free pollen lookups are used up, so pollen is not "
-           "available until the 1st of next month.")
+USED_UP = ("Pollen lookups have reached the free limit set for this app. "
+           "Pollen comes back when the limit resets.")
 NOT_COVERED = "Pollen forecasts are not published for this location."
 DOWN = "The pollen forecast did not respond. Try again in a few minutes."
 
@@ -138,6 +141,12 @@ async def get_google_pollen(client: httpx.AsyncClient, lat: float, lon: float) -
     except httpx.HTTPError:
         return {"available": False, "note": DOWN, "source": SOURCE, "species": []}
     if resp.status_code == 429:
+        # Google's reason tells a spent quota from a cap of 0. It never holds the key.
+        try:
+            reason = (resp.json().get("error") or {}).get("message")
+        except ValueError:
+            reason = None
+        logger.warning("Google Pollen API answered 429: %s", reason or "no reason given")
         return {"available": False, "note": USED_UP, "source": SOURCE, "species": [], "quota_exhausted": True}
     if resp.status_code == 400:
         return {"available": False, "note": NOT_COVERED, "source": SOURCE, "species": []}

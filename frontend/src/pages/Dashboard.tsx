@@ -575,8 +575,12 @@ const Dashboard: React.FC = () => {
               { icon: 'smoke', label: 'Wildfire smoke', note: 'Plumes and fires', to: '/map' },
               { icon: 'pollen', label: 'Pollen', note: 'Tree, grass, weed', to: '/air-quality#conditions' },
               { icon: 'radon', label: 'Radon', note: 'Your county zone', to: '/air-quality#hazards' },
+              { icon: 'weather', label: 'Weather', note: 'Temperature, wind, UV', to: '/air-quality#weather' },
+              { icon: 'vocs', label: 'VOCs', note: 'Nearby sensors', to: '/air-quality#vocs' },
+              { icon: 'fire', label: 'Fire risk', note: 'Fires within 100 km', to: '/air-quality#fire-risk' },
+              { icon: 'rain', label: 'Precipitation', note: 'Rain and snow, 24h', to: '/air-quality#precipitation' },
+              { icon: 'solar', label: 'Solar activity', note: 'Storms, flares, Kp', to: '/air-quality#solar' },
               { icon: 'quake', label: 'Natural hazards', note: 'Quakes, floods, storms', to: '/air-quality#hazards' },
-              { icon: 'map', label: 'Map', note: 'Everything nearby', to: '/map' },
             ]}
           />
         }

@@ -97,6 +97,11 @@ const ICONS: Record<string, React.ReactNode> = {
   quake: <path d="M2 18h7l3-8 4 16 4-12 3 4h9" />,
   window: <><rect x="6" y="5" width="22" height="24" /><path d="M17 5v24M6 17h11" /><path d="M22 12c2 0 3-1 3-3M22 19c3 0 5-2 5-5" /></>,
   map: <><path d="M3 8l9-4 10 4 9-4v22l-9 4-10-4-9 4z" /><path d="M12 4v22M22 8v22" /></>,
+  weather: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M3 12h2M5.6 5.6l1.4 1.4M18.4 5.6L17 7" /><path d="M14 27h13a4 4 0 0 0 0-8 6 6 0 0 0-11.6-1.5A4.8 4.8 0 0 0 14 27z" /></>,
+  vocs: <><path d="M13 4h8M14 4v9l-7 13a2 2 0 0 0 1.8 3h16.4a2 2 0 0 0 1.8-3L20 13V4" /><path d="M10 22h14" /></>,
+  fire: <><path d="M17 3c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 1 3 3 4 3 4s-1-6 1-11z" /><path d="M17 31a3 3 0 0 0 3-3c0-2-3-4-3-6-1 2-3 4-3 6a3 3 0 0 0 3 3z" /></>,
+  rain: <><path d="M9 19h16a5 5 0 0 0 0-10 7 7 0 0 0-13.4-1.5A5.5 5.5 0 0 0 9 19z" /><path d="M11 23l-2 5M17 23l-2 5M23 23l-2 5" /></>,
+  solar: <><circle cx="17" cy="17" r="5" /><ellipse cx="17" cy="17" rx="14" ry="6" transform="rotate(-25 17 17)" /></>,
 };
 
 export interface HazardLink {
@@ -107,7 +112,7 @@ export interface HazardLink {
 }
 
 export const HazardIconRow: React.FC<{ items: HazardLink[] }> = ({ items }) => (
-  <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-8 px-0 pt-9 pb-11 text-center sm:grid-cols-3 lg:grid-cols-6">
+  <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-8 px-0 pt-9 pb-11 text-center sm:grid-cols-3 lg:grid-cols-5">
     {items.map((item) => (
       <li key={item.label}>
         <Link to={item.to} className="group flex flex-col items-center gap-3 text-bone no-underline">
