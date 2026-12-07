@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils';
 
 const Tabs = TabsPrimitive.Root;
 
-/** Underlined tab row: letter-spaced labels, gold rule under the active tab. */
+/** Pill tab row: the active tab sits on a raised pill inside a muted track. */
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
@@ -12,7 +12,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     data-slot="tabs-list"
-    className={cn('inline-flex w-full items-stretch gap-1 overflow-x-auto border-b border-border text-muted-foreground', className)}
+    className={cn('inline-flex w-full items-stretch gap-1 overflow-x-auto rounded-full bg-muted p-1 text-muted-foreground', className)}
     {...props}
   />
 ));
@@ -26,7 +26,7 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     data-slot="tabs-trigger"
     className={cn(
-      '-mb-px inline-flex items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-4 py-3 font-label text-[11px] font-semibold uppercase tracking-[0.24em] transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-gold data-[state=active]:text-foreground [&_svg]:shrink-0 [&_svg:not([class*=w-])]:size-4',
+      'inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 font-label text-[11px] font-semibold uppercase tracking-[0.24em] transition-[color,background-color,box-shadow] duration-200 ease-out-soft hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm [&_svg]:shrink-0 [&_svg:not([class*=w-])]:size-4',
       className
     )}
     {...props}
@@ -41,7 +41,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     data-slot="tabs-content"
-    className={cn('mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
+    className={cn('mt-4 animate-in fade-in-0 duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
     {...props}
   />
 ));

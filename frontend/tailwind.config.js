@@ -88,8 +88,12 @@ module.exports = {
       },
       borderRadius: {
         lg: 'var(--radius)',
-        md: 'var(--radius)',
-        sm: 'var(--radius)',
+        md: 'calc(var(--radius) - 4px)',
+        sm: 'calc(var(--radius) - 8px)',
+      },
+      transitionTimingFunction: {
+        // ease-out-quint: quick response, soft landing
+        'out-soft': 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',

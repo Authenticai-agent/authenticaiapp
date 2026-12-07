@@ -35,7 +35,7 @@
     --input: 51 4.1% 66.5%;
     --ring: 42 36% 66.3%;
     --gold: 42 36% 66.3%;
-    --radius: 2px;
+    --radius: 1rem;
   }
 
   .eg-day {
@@ -124,7 +124,6 @@
   input[type="checkbox"],
   input[type="radio"] {
     min-height: 0;
-    border-radius: 0;
     border-color: hsl(var(--input));
     background-color: transparent;
     color: hsl(var(--gold));
@@ -154,7 +153,7 @@
    * New code should use <Button>, <Card>, <Input> and <Label> instead.
    */
   .btn {
-    @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-none px-6 font-label text-[11px] font-semibold uppercase tracking-[0.24em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 font-label text-[11px] font-semibold uppercase tracking-[0.24em] transition-[color,background-color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary,
   .btn-success { @apply btn bg-primary text-primary-foreground hover:bg-primary-hover; }
@@ -164,11 +163,11 @@
   .btn-outline { @apply btn border border-input bg-transparent text-foreground hover:bg-accent; }
 
   .card {
-    @apply rounded-sm border border-border bg-card p-6 text-card-foreground;
+    @apply rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm;
   }
 
   .input {
-    @apply flex h-11 w-full rounded-none border border-input bg-transparent px-3 py-2 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    @apply flex h-11 w-full rounded-full border border-input bg-transparent px-3 py-2 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
   }
 
   .label {

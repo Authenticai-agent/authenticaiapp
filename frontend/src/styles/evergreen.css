@@ -51,7 +51,6 @@ html.theme-evergreen, html.theme-evergreen body { background-color: var(--eg-bg)
 .theme-evergreen .min-h-screen[class*='bg-gradient-to-'] { background-color: var(--eg-bg); }
 .theme-evergreen .shadow, .theme-evergreen .shadow-sm, .theme-evergreen .shadow-md, .theme-evergreen .shadow-lg, .theme-evergreen .shadow-xl, .theme-evergreen .shadow-2xl { box-shadow: none; }
 .theme-evergreen .border:not([data-slot]), .theme-evergreen .border-t, .theme-evergreen .border-b, .theme-evergreen .border-l, .theme-evergreen .border-r, .theme-evergreen .border-gray-100, .theme-evergreen .border-gray-200, .theme-evergreen .border-gray-300, .theme-evergreen .divide-gray-200 > * + *, .theme-evergreen .divide-gray-100 > * + * { border-color: var(--eg-line); }
-.theme-evergreen .rounded-lg, .theme-evergreen .rounded-xl, .theme-evergreen .rounded-2xl { border-radius: 2px; }
 /* shadcn/ui components (marked with data-slot) style themselves from the tokens in index.css; the overrides below skip them. */
 
 /* Text */
@@ -130,12 +129,12 @@ html.theme-evergreen, html.theme-evergreen body { background-color: var(--eg-bg)
 .eg-night .text-violet-600, .eg-night .text-violet-700, .eg-night .text-violet-800, .eg-night .text-violet-900 { color: #c4b5fd; }
 
 /* Controls */
-.theme-evergreen input:not([type=checkbox]):not([type=radio]):not([type=range]):not([data-slot]), .theme-evergreen select:not([data-slot]), .theme-evergreen textarea:not([data-slot]) { background-color: transparent; color: var(--eg-text); border: 1px solid var(--eg-field-line); border-radius: 0; }
+.theme-evergreen input:not([type=checkbox]):not([type=radio]):not([type=range]):not([data-slot]), .theme-evergreen select:not([data-slot]), .theme-evergreen textarea:not([data-slot]) { background-color: transparent; color: var(--eg-text); border: 1px solid var(--eg-field-line); border-radius: 0.75rem; }
 .theme-evergreen select option { background-color: var(--eg-panel); color: var(--eg-text); }
 .theme-evergreen input::placeholder, .theme-evergreen textarea::placeholder { color: var(--eg-muted); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 18px; }
 .theme-evergreen input:not([data-slot]):focus, .theme-evergreen select:not([data-slot]):focus, .theme-evergreen textarea:not([data-slot]):focus { outline: 2px solid var(--eg-accent); outline-offset: 2px; border-color: var(--eg-text); box-shadow: none; }
 .theme-evergreen input[type=checkbox], .theme-evergreen input[type=radio], .theme-evergreen input[type=range] { accent-color: var(--eg-accent); }
-.theme-evergreen .bg-primary-600, .theme-evergreen .bg-blue-600, .theme-evergreen .bg-indigo-600 { background: var(--eg-btn-bg); color: var(--eg-btn-fg); border-radius: 0; box-shadow: none; }
+.theme-evergreen .bg-primary-600, .theme-evergreen .bg-blue-600, .theme-evergreen .bg-indigo-600 { background: var(--eg-btn-bg); color: var(--eg-btn-fg); box-shadow: none; }
 .theme-evergreen .hover\:bg-primary-700:hover, .theme-evergreen .hover\:bg-blue-700:hover, .theme-evergreen .hover\:bg-indigo-700:hover { background: var(--eg-btn-hover); }
 
 /* Floating panels (dropdowns, menus, modals) need an opaque surface */
@@ -154,7 +153,7 @@ html.theme-evergreen, html.theme-evergreen body { background-color: var(--eg-bg)
 
 /* Bold colored gradient banners and buttons (white text on purple/blue) become dark forest bands in both modes */
 .theme-evergreen [class*='bg-gradient-to-'][class*='text-white'] { background-image: none; background-color: #16211B; color: #F2EFE8; border: 1px solid rgba(242, 239, 232, 0.16); }
-.theme-evergreen button[class*='bg-gradient-to-'][class*='text-white'], .theme-evergreen a[class*='bg-gradient-to-'][class*='text-white'] { background-color: var(--eg-btn-bg); color: var(--eg-btn-fg); border-radius: 0; transform: none; }
+.theme-evergreen button[class*='bg-gradient-to-'][class*='text-white'], .theme-evergreen a[class*='bg-gradient-to-'][class*='text-white'] { background-color: var(--eg-btn-bg); color: var(--eg-btn-fg); border-radius: 9999px; transform: none; }
 .theme-evergreen button[class*='bg-gradient-to-'][class*='text-white'] *, .theme-evergreen a[class*='bg-gradient-to-'][class*='text-white'] * { color: inherit; }
 .theme-evergreen [class*='bg-gradient-to-'][class*='text-white'] .text-gray-900, .theme-evergreen [class*='bg-gradient-to-'][class*='text-white'] .text-gray-700 { color: #F2EFE8; }
 /* Solid primary buttons follow the mode's button colors, text included */
